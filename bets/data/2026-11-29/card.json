@@ -301,5 +301,15 @@
   "Odds credits are at 104, just above the 100 floor for late checks.",
   "Card built about 80 minutes before the 1 PM kickoffs, before the 1 PM inactives were out."
  ],
- "credits_left": 104
+ "credits_left": 104,
+ "late_checks": [
+  {
+   "at": "2026-11-29T20:00:09Z",
+   "games": [
+    "SEA @ SF"
+   ],
+   "scratched": [],
+   "note": "Kupp under 22.5 holds: no injury designation for Kupp, and Smith-Njigba (ankle) and Darnold (quad) are both off the Week 12 report, so his role behind JSN is unchanged; weather does not argue against an under. Official inactives page could not be fetched from the sandbox."
+  }
+ ]
 }
