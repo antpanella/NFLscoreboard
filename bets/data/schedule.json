@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-29T18:17:22Z",
+ "updated": "2026-11-29T20:52:41Z",
  "events": [
   {
    "id": "6a05021bdb6bab24b9bb381ffff10f0c",
@@ -57,9 +57,9 @@
   },
   {
    "id": "c64ceba13ede564e8658693e3171e7f9",
-   "commence": "2026-11-29T21:05:00Z",
+   "commence": "2026-11-29T21:10:00Z",
    "et_date": "2026-11-29",
-   "kickoff_et": "Sun 4:05 PM ET",
+   "kickoff_et": "Sun 4:10 PM ET",
    "home": "Los Angeles Chargers",
    "away": "New England Patriots",
    "game": "NE @ LAC"
