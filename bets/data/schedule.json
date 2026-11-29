@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-29T22:07:59Z",
+ "updated": "2026-11-29T22:13:01Z",
  "events": [
   {
    "id": "c64ceba13ede564e8658693e3171e7f9",
@@ -72,6 +72,33 @@
    "home": "Chicago Bears",
    "away": "Jacksonville Jaguars",
    "game": "JAX @ CHI"
+  },
+  {
+   "id": "9a55467e1cd6310ae2af20d8154612e1",
+   "commence": "2026-12-06T18:00:00Z",
+   "et_date": "2026-12-06",
+   "kickoff_et": "Sun 1:00 PM ET",
+   "home": "Denver Broncos",
+   "away": "Miami Dolphins",
+   "game": "MIA @ DEN"
+  },
+  {
+   "id": "1ccb61b811b7aae4270df22a67e6459f",
+   "commence": "2026-12-06T18:00:00Z",
+   "et_date": "2026-12-06",
+   "kickoff_et": "Sun 1:00 PM ET",
+   "home": "New Orleans Saints",
+   "away": "Green Bay Packers",
+   "game": "GB @ NO"
+  },
+  {
+   "id": "26bf8e165d2d273ed0772a355f07ab16",
+   "commence": "2026-12-07T01:20:00Z",
+   "et_date": "2026-12-06",
+   "kickoff_et": "Sun 8:20 PM ET",
+   "home": "Pittsburgh Steelers",
+   "away": "Houston Texans",
+   "game": "HOU @ PIT"
   }
  ]
 }
