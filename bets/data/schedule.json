@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-29T22:23:14Z",
+ "updated": "2026-11-29T22:38:17Z",
  "events": [
   {
    "id": "c64ceba13ede564e8658693e3171e7f9",
@@ -99,6 +99,15 @@
    "home": "New Orleans Saints",
    "away": "Green Bay Packers",
    "game": "GB @ NO"
+  },
+  {
+   "id": "c186c605febd6370b292469c9151cfb3",
+   "commence": "2026-12-06T21:25:00Z",
+   "et_date": "2026-12-06",
+   "kickoff_et": "Sun 4:25 PM ET",
+   "home": "Minnesota Vikings",
+   "away": "Carolina Panthers",
+   "game": "CAR @ MIN"
   },
   {
    "id": "26bf8e165d2d273ed0772a355f07ab16",
