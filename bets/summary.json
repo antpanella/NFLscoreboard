@@ -1,15 +1,15 @@
 {
- "updated": "2026-11-29T20:00:09Z",
+ "updated": "2026-11-29T21:17:47Z",
  "season": {
-  "picks": 51,
-  "won": 16,
+  "picks": 52,
+  "won": 17,
   "lost": 35,
   "push": 0,
-  "units": -11.27,
-  "roi": -0.3045,
-  "avg_ev_at_bet": 0.0878,
-  "avg_clv": 0.0671,
-  "clv_n": 38
+  "units": -10.41,
+  "roi": -0.2738,
+  "avg_ev_at_bet": 0.0868,
+  "avg_clv": 0.0647,
+  "clv_n": 39
  },
  "by_type": {
   "anytime TD": {
@@ -46,18 +46,18 @@
    "clv_n": 0
   },
   "yardage props": {
-   "picks": 24,
-   "won": 15,
+   "picks": 25,
+   "won": 16,
    "lost": 9,
    "push": 0,
-   "units": 3.43,
-   "roi": 0.1716,
-   "avg_ev_at_bet": 0.0621,
-   "avg_clv": 0.0446,
-   "clv_n": 21
+   "units": 4.29,
+   "roi": 0.2045,
+   "avg_ev_at_bet": 0.0609,
+   "avg_clv": 0.0413,
+   "clv_n": 22
   }
  },
- "pending": 4,
+ "pending": 3,
  "scratched": 3,
  "void": 0,
  "to_check": []

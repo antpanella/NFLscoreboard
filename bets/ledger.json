@@ -2137,8 +2137,14 @@
   "reason": "Pinnacle has the over at DK's exact 28.5; no designation for Warren, and with Alec Pierce sidelined he is the Colts' top passing option.",
   "date": "2026-11-29",
   "recorded_at": "2026-11-29T16:45:01Z",
-  "result": null,
-  "pl": null
+  "result": "win",
+  "pl": 0.862,
+  "result_note": "63 rec yds",
+  "close_fair_prob": 0.5227,
+  "close_fair_price": -110,
+  "close_source": "pinnacle",
+  "clv": -0.0267,
+  "graded_at": "2026-11-29T21:17:47Z"
  },
  {
   "id": "db5ec959",
