@@ -1,15 +1,6 @@
 {
- "updated": "2026-11-27T23:17:58Z",
+ "updated": "2026-11-29T17:52:14Z",
  "events": [
-  {
-   "id": "6a05021bdb6bab24b9bb381ffff10f0c",
-   "commence": "2026-11-29T18:00:00Z",
-   "et_date": "2026-11-29",
-   "kickoff_et": "Sun 1:00 PM ET",
-   "home": "Minnesota Vikings",
-   "away": "Atlanta Falcons",
-   "game": "ATL @ MIN"
-  },
   {
    "id": "60d0c074801985c1062795362a24200e",
    "commence": "2026-11-29T18:00:00Z",
@@ -18,24 +9,6 @@
    "home": "Houston Texans",
    "away": "Baltimore Ravens",
    "game": "BAL @ HOU"
-  },
-  {
-   "id": "f7d3ae7a8fe2438cef7d7d7bc67e31db",
-   "commence": "2026-11-29T18:00:00Z",
-   "et_date": "2026-11-29",
-   "kickoff_et": "Sun 1:00 PM ET",
-   "home": "Cincinnati Bengals",
-   "away": "New Orleans Saints",
-   "game": "NO @ CIN"
-  },
-  {
-   "id": "e9da808e36e1b7475698a57465ad4519",
-   "commence": "2026-11-29T18:00:00Z",
-   "et_date": "2026-11-29",
-   "kickoff_et": "Sun 1:00 PM ET",
-   "home": "Indianapolis Colts",
-   "away": "New York Giants",
-   "game": "NYG @ IND"
   },
   {
    "id": "81a8fee5b649a3ad5ad59e9528f2f376",
@@ -47,10 +20,37 @@
    "game": "TEN @ JAX"
   },
   {
-   "id": "5ea0e3ea5944b0ad5169f21c0787b331",
-   "commence": "2026-11-29T18:00:00Z",
+   "id": "6a05021bdb6bab24b9bb381ffff10f0c",
+   "commence": "2026-11-29T18:05:00Z",
    "et_date": "2026-11-29",
-   "kickoff_et": "Sun 1:00 PM ET",
+   "kickoff_et": "Sun 1:05 PM ET",
+   "home": "Minnesota Vikings",
+   "away": "Atlanta Falcons",
+   "game": "ATL @ MIN"
+  },
+  {
+   "id": "f7d3ae7a8fe2438cef7d7d7bc67e31db",
+   "commence": "2026-11-29T18:05:00Z",
+   "et_date": "2026-11-29",
+   "kickoff_et": "Sun 1:05 PM ET",
+   "home": "Cincinnati Bengals",
+   "away": "New Orleans Saints",
+   "game": "NO @ CIN"
+  },
+  {
+   "id": "e9da808e36e1b7475698a57465ad4519",
+   "commence": "2026-11-29T18:05:00Z",
+   "et_date": "2026-11-29",
+   "kickoff_et": "Sun 1:05 PM ET",
+   "home": "Indianapolis Colts",
+   "away": "New York Giants",
+   "game": "NYG @ IND"
+  },
+  {
+   "id": "5ea0e3ea5944b0ad5169f21c0787b331",
+   "commence": "2026-11-29T18:05:00Z",
+   "et_date": "2026-11-29",
+   "kickoff_et": "Sun 1:05 PM ET",
    "home": "Miami Dolphins",
    "away": "New York Jets",
    "game": "NYJ @ MIA"
