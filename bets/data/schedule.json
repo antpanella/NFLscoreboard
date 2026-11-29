@@ -1,24 +1,6 @@
 {
- "updated": "2026-11-29T21:27:51Z",
+ "updated": "2026-11-29T21:37:54Z",
  "events": [
-  {
-   "id": "5ea0e3ea5944b0ad5169f21c0787b331",
-   "commence": "2026-11-29T18:02:45Z",
-   "et_date": "2026-11-29",
-   "kickoff_et": "Sun 1:02 PM ET",
-   "home": "Miami Dolphins",
-   "away": "New York Jets",
-   "game": "NYJ @ MIA"
-  },
-  {
-   "id": "60d0c074801985c1062795362a24200e",
-   "commence": "2026-11-29T18:02:56Z",
-   "et_date": "2026-11-29",
-   "kickoff_et": "Sun 1:02 PM ET",
-   "home": "Houston Texans",
-   "away": "Baltimore Ravens",
-   "game": "BAL @ HOU"
-  },
   {
    "id": "c64ceba13ede564e8658693e3171e7f9",
    "commence": "2026-11-29T21:05:27Z",
