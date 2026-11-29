@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-29T21:37:54Z",
+ "updated": "2026-11-29T22:07:59Z",
  "events": [
   {
    "id": "c64ceba13ede564e8658693e3171e7f9",
@@ -54,6 +54,24 @@
    "home": "Los Angeles Rams",
    "away": "Kansas City Chiefs",
    "game": "KC @ LAR"
+  },
+  {
+   "id": "c94419ba8fb818fc36a5b21b526aab75",
+   "commence": "2026-12-06T18:00:00Z",
+   "et_date": "2026-12-06",
+   "kickoff_et": "Sun 1:00 PM ET",
+   "home": "Atlanta Falcons",
+   "away": "Detroit Lions",
+   "game": "DET @ ATL"
+  },
+  {
+   "id": "0236f9aa68d65ea03bd1ca025b749c20",
+   "commence": "2026-12-06T18:00:00Z",
+   "et_date": "2026-12-06",
+   "kickoff_et": "Sun 1:00 PM ET",
+   "home": "Chicago Bears",
+   "away": "Jacksonville Jaguars",
+   "game": "JAX @ CHI"
   }
  ]
 }
