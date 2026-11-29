@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-29T22:38:17Z",
+ "updated": "2026-11-29T23:08:22Z",
  "events": [
   {
    "id": "c64ceba13ede564e8658693e3171e7f9",
@@ -101,6 +101,51 @@
    "game": "GB @ NO"
   },
   {
+   "id": "f8a92363386bd337975650879086cca6",
+   "commence": "2026-12-06T18:00:00Z",
+   "et_date": "2026-12-06",
+   "kickoff_et": "Sun 1:00 PM ET",
+   "home": "Tampa Bay Buccaneers",
+   "away": "Los Angeles Chargers",
+   "game": "LAC @ TB"
+  },
+  {
+   "id": "a5495c3360b3bb13da76ba23a675c9ef",
+   "commence": "2026-12-06T18:00:00Z",
+   "et_date": "2026-12-06",
+   "kickoff_et": "Sun 1:00 PM ET",
+   "home": "New York Giants",
+   "away": "San Francisco 49ers",
+   "game": "SF @ NYG"
+  },
+  {
+   "id": "ae3429e95ee704c7fd001cade20072d0",
+   "commence": "2026-12-06T18:00:00Z",
+   "et_date": "2026-12-06",
+   "kickoff_et": "Sun 1:00 PM ET",
+   "home": "Tennessee Titans",
+   "away": "Washington Commanders",
+   "game": "WSH @ TEN"
+  },
+  {
+   "id": "f4897f48a5351881280f7598bd826408",
+   "commence": "2026-12-06T21:05:00Z",
+   "et_date": "2026-12-06",
+   "kickoff_et": "Sun 4:05 PM ET",
+   "home": "Arizona Cardinals",
+   "away": "Philadelphia Eagles",
+   "game": "PHI @ ARI"
+  },
+  {
+   "id": "4116dbff75ab7957b69c2152f204b74d",
+   "commence": "2026-12-06T21:25:00Z",
+   "et_date": "2026-12-06",
+   "kickoff_et": "Sun 4:25 PM ET",
+   "home": "New England Patriots",
+   "away": "Buffalo Bills",
+   "game": "BUF @ NE"
+  },
+  {
    "id": "c186c605febd6370b292469c9151cfb3",
    "commence": "2026-12-06T21:25:00Z",
    "et_date": "2026-12-06",
@@ -117,6 +162,15 @@
    "home": "Pittsburgh Steelers",
    "away": "Houston Texans",
    "game": "HOU @ PIT"
+  },
+  {
+   "id": "0db4646c964ecdff19957373fe707546",
+   "commence": "2026-12-08T01:15:00Z",
+   "et_date": "2026-12-07",
+   "kickoff_et": "Mon 8:15 PM ET",
+   "home": "Seattle Seahawks",
+   "away": "Dallas Cowboys",
+   "game": "DAL @ SEA"
   }
  ]
 }
