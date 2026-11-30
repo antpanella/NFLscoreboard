@@ -2201,8 +2201,14 @@
   "reason": "Pinnacle sits at 20.5; no injury for Kupp but his volume is thin behind Smith-Njigba. Near the adjusted threshold, so half size.",
   "date": "2026-11-29",
   "recorded_at": "2026-11-29T16:45:01Z",
-  "result": null,
-  "pl": null
+  "result": "loss",
+  "pl": -0.5,
+  "result_note": "38 rec yds",
+  "close_fair_prob": 0.5597,
+  "close_fair_price": -127,
+  "close_source": "pinnacle-adjusted",
+  "clv": 0.0463,
+  "graded_at": "2026-11-30T00:43:37Z"
  },
  {
   "id": "pd1ccdfc",
