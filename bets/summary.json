@@ -1,12 +1,12 @@
 {
- "updated": "2026-11-30T00:43:38Z",
+ "updated": "2026-11-30T04:39:26Z",
  "season": {
-  "picks": 53,
-  "won": 17,
+  "picks": 55,
+  "won": 19,
   "lost": 36,
   "push": 0,
-  "units": -10.91,
-  "roi": -0.2833,
+  "units": -8.77,
+  "roi": -0.2192,
   "avg_ev_at_bet": 0.086,
   "avg_clv": 0.0642,
   "clv_n": 40
@@ -35,29 +35,29 @@
    "clv_n": 2
   },
   "parlays": {
-   "picks": 6,
-   "won": 0,
+   "picks": 7,
+   "won": 1,
    "lost": 6,
    "push": 0,
-   "units": -3.0,
-   "roi": -1.0,
-   "avg_ev_at_bet": 0.1691,
+   "units": -1.75,
+   "roi": -0.4986,
+   "avg_ev_at_bet": 0.1598,
    "avg_clv": null,
    "clv_n": 0
   },
   "yardage props": {
-   "picks": 26,
-   "won": 16,
+   "picks": 27,
+   "won": 17,
    "lost": 10,
    "push": 0,
-   "units": 3.79,
-   "roi": 0.1765,
-   "avg_ev_at_bet": 0.0603,
+   "units": 4.68,
+   "roi": 0.208,
+   "avg_ev_at_bet": 0.0607,
    "avg_clv": 0.0416,
    "clv_n": 23
   }
  },
- "pending": 2,
+ "pending": 0,
  "scratched": 3,
  "void": 0,
  "to_check": []
