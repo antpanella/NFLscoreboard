@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-30T04:39:26Z",
+ "updated": "2026-11-30T23:57:17Z",
  "season": {
   "picks": 55,
   "won": 19,
@@ -57,7 +57,7 @@
    "clv_n": 23
   }
  },
- "pending": 0,
+ "pending": 1,
  "scratched": 3,
  "void": 0,
  "to_check": []

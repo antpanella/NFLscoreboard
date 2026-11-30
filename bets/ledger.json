@@ -2281,5 +2281,33 @@
   "result": "win",
   "pl": 1.255,
   "graded_at": "2026-11-30T04:39:26Z"
+ },
+ {
+  "id": "307f7d24",
+  "event_id": "2cdaecba7c0bff9b58a48a82e6ee17a7",
+  "game": "CAR @ TB",
+  "home": "Tampa Bay Buccaneers",
+  "away": "Carolina Panthers",
+  "commence": "2026-12-01T01:15:00Z",
+  "market": "player_anytime_td",
+  "subject": "John Metchie III",
+  "side": "Yes",
+  "point": null,
+  "label": "John Metchie III anytime TD",
+  "dk_price": 900,
+  "fair_prob": 0.1056,
+  "fair_price": 847,
+  "ev": 0.0563,
+  "source": "pinnacle",
+  "dk_updated": "2026-11-30T23:55:59Z",
+  "pin_vig": 0.0566,
+  "pin_updated": "2026-11-30T23:55:53Z",
+  "kind": "single",
+  "units": 0.5,
+  "reason": "DK +900 against Pinnacle's no-vig +847 at the same update minute; Metchie is active with no injury designation and gets WR and return snaps, so the gap is a plain price difference on a longshot.",
+  "date": "2026-11-30",
+  "recorded_at": "2026-11-30T23:57:17Z",
+  "result": null,
+  "pl": null
  }
 ]
