@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-30T01:38:55Z",
+ "updated": "2026-11-30T04:34:25Z",
  "events": [
   {
    "id": "eaa993c3d62d6b5aeb6142cdd7862fd5",
@@ -45,6 +45,15 @@
    "home": "Chicago Bears",
    "away": "Jacksonville Jaguars",
    "game": "JAX @ CHI"
+  },
+  {
+   "id": "b447fab53534af892f98a74eae26c1c6",
+   "commence": "2026-12-06T18:00:00Z",
+   "et_date": "2026-12-06",
+   "kickoff_et": "Sun 1:00 PM ET",
+   "home": "Cleveland Browns",
+   "away": "Cincinnati Bengals",
+   "game": "CIN @ CLE"
   },
   {
    "id": "9a55467e1cd6310ae2af20d8154612e1",
