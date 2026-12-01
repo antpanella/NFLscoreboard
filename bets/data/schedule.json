@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-01T04:32:01Z",
+ "updated": "2026-12-01T04:42:04Z",
  "events": [
   {
    "id": "06e52a676b516186989e3b181a37c8a7",
@@ -54,6 +54,15 @@
    "home": "New Orleans Saints",
    "away": "Green Bay Packers",
    "game": "GB @ NO"
+  },
+  {
+   "id": "f8a92363386bd337975650879086cca6",
+   "commence": "2026-12-06T18:00:00Z",
+   "et_date": "2026-12-06",
+   "kickoff_et": "Sun 1:00 PM ET",
+   "home": "Tampa Bay Buccaneers",
+   "away": "Los Angeles Chargers",
+   "game": "LAC @ TB"
   },
   {
    "id": "a5495c3360b3bb13da76ba23a675c9ef",
