@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-01T01:16:41Z",
+ "updated": "2026-12-01T01:36:44Z",
  "events": [
   {
    "id": "2cdaecba7c0bff9b58a48a82e6ee17a7",
@@ -65,15 +65,6 @@
    "game": "GB @ NO"
   },
   {
-   "id": "f8a92363386bd337975650879086cca6",
-   "commence": "2026-12-06T18:00:00Z",
-   "et_date": "2026-12-06",
-   "kickoff_et": "Sun 1:00 PM ET",
-   "home": "Tampa Bay Buccaneers",
-   "away": "Los Angeles Chargers",
-   "game": "LAC @ TB"
-  },
-  {
    "id": "a5495c3360b3bb13da76ba23a675c9ef",
    "commence": "2026-12-06T18:00:00Z",
    "et_date": "2026-12-06",
@@ -108,15 +99,6 @@
    "home": "New England Patriots",
    "away": "Buffalo Bills",
    "game": "BUF @ NE"
-  },
-  {
-   "id": "c186c605febd6370b292469c9151cfb3",
-   "commence": "2026-12-06T21:25:00Z",
-   "et_date": "2026-12-06",
-   "kickoff_et": "Sun 4:25 PM ET",
-   "home": "Minnesota Vikings",
-   "away": "Carolina Panthers",
-   "game": "CAR @ MIN"
   },
   {
    "id": "26bf8e165d2d273ed0772a355f07ab16",
