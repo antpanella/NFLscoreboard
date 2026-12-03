@@ -1,0 +1,101 @@
+{
+ "date": "2026-12-03",
+ "generated_at": "2026-12-03T23:57:06Z",
+ "headline": "One game, thin edges: two small anytime-TD longshots on depth receivers whose roles grow with injuries, both at Pinnacle's exact number. No game lines or yardage props cleared the bar.",
+ "total_units": 1.0,
+ "games": [
+  {
+   "event_id": "06e52a676b516186989e3b181a37c8a7",
+   "game": "KC @ LAR",
+   "kickoff_et": "Thu 8:15 PM ET",
+   "commence": "2026-12-04T01:15:00Z",
+   "draftkings": true,
+   "pinnacle": true,
+   "props_pulled": true,
+   "selections": 119,
+   "picks": [
+    "774905f3",
+    "5624125a"
+   ],
+   "note": "Two 0.5u TD longshots. Game lines and yardage props were tight (the best was Emmett Johnson under 22.5 rush yds at +2.6% pinnacle-adjusted, below the 4.5% bar). SoFi is indoors."
+  }
+ ],
+ "picks": [
+  {
+   "id": "774905f3",
+   "event_id": "06e52a676b516186989e3b181a37c8a7",
+   "game": "KC @ LAR",
+   "home": "Los Angeles Rams",
+   "away": "Kansas City Chiefs",
+   "commence": "2026-12-04T01:15:00Z",
+   "market": "player_anytime_td",
+   "subject": "Cyrus Allen",
+   "side": "Yes",
+   "point": null,
+   "label": "Cyrus Allen anytime TD",
+   "dk_price": 1200,
+   "fair_prob": 0.0984,
+   "fair_price": 916,
+   "ev": 0.2793,
+   "source": "pinnacle",
+   "dk_updated": "2026-12-03T23:55:15Z",
+   "pin_vig": 0.0476,
+   "pin_updated": "2026-12-03T23:55:08Z",
+   "kind": "single",
+   "units": 0.5,
+   "reason": "With Jalen Royals out, rookie Cyrus Allen's snaps go up; Pinnacle prices him at +916 while DraftKings still hangs +1200.",
+   "date": "2026-12-03",
+   "recorded_at": "2026-12-03T23:57:06Z",
+   "result": null,
+   "pl": null
+  },
+  {
+   "id": "5624125a",
+   "event_id": "06e52a676b516186989e3b181a37c8a7",
+   "game": "KC @ LAR",
+   "home": "Los Angeles Rams",
+   "away": "Kansas City Chiefs",
+   "commence": "2026-12-04T01:15:00Z",
+   "market": "player_anytime_td",
+   "subject": "Tutu Atwell",
+   "side": "Yes",
+   "point": null,
+   "label": "Tutu Atwell anytime TD",
+   "dk_price": 1200,
+   "fair_prob": 0.0854,
+   "fair_price": 1071,
+   "ev": 0.11,
+   "source": "pinnacle",
+   "dk_updated": "2026-12-03T23:55:15Z",
+   "pin_vig": 0.0476,
+   "pin_updated": "2026-12-03T23:55:08Z",
+   "kind": "single",
+   "units": 0.5,
+   "reason": "With Nacua and Adams out, Atwell is the Rams' deep threat (9 targets over the last two games); Pinnacle has +1071 against DraftKings' +1200.",
+   "date": "2026-12-03",
+   "recorded_at": "2026-12-03T23:57:06Z",
+   "result": null,
+   "pl": null
+  }
+ ],
+ "passed": [
+  {
+   "label": "CJ Daniels anytime TD +900",
+   "why": "+24.6% on paper, but his snap share is falling and he had no targets last week; I can't explain Pinnacle's 12.5%, and he would be over the 2-TD cap anyway."
+  },
+  {
+   "label": "Xavier Smith anytime TD +800",
+   "why": "+5.1%, just over the bar; a returner recently re-signed with a minimal offensive role. Over the TD cap."
+  },
+  {
+   "label": "Emmett Johnson under 22.5 rush yds -115",
+   "why": "+2.6% pinnacle-adjusted, under the 4.5% threshold."
+  }
+ ],
+ "notes": [
+  "schedule.json was last updated 2026-12-02 11:11Z (about 37 h before this run), so the watcher/schedule Action may be stuck. The odds pull itself ran fine (credits left 487).",
+  "Single-game day: no parlays possible (no same-game parlays). Total exposure 1u.",
+  "Built about 80 minutes before kickoff, after inactives were due; I couldn't find an official inactives list, so confirm Allen and Atwell are active before betting."
+ ],
+ "credits_left": 487
+}
