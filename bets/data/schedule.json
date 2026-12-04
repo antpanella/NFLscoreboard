@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-04T04:21:44Z",
+ "updated": "2026-12-04T04:31:46Z",
  "events": [
   {
    "id": "c94419ba8fb818fc36a5b21b526aab75",
@@ -162,6 +162,15 @@
    "home": "Miami Dolphins",
    "away": "Chicago Bears",
    "game": "CHI @ MIA"
+  },
+  {
+   "id": "180b5fa7ea6bd0d2d9ddb9ba5ee38cc0",
+   "commence": "2026-12-13T18:00:00Z",
+   "et_date": "2026-12-13",
+   "kickoff_et": "Sun 1:00 PM ET",
+   "home": "Cincinnati Bengals",
+   "away": "Kansas City Chiefs",
+   "game": "KC @ CIN"
   },
   {
    "id": "5185ace33aebc87d39074147940f2fa5",

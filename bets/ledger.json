@@ -2342,8 +2342,15 @@
   "reason": "With Jalen Royals out, rookie Cyrus Allen's snaps go up; Pinnacle prices him at +916 while DraftKings still hangs +1200.",
   "date": "2026-12-03",
   "recorded_at": "2026-12-03T23:57:06Z",
-  "result": null,
-  "pl": null
+  "result": "loss",
+  "pl": -0.5,
+  "result_note": "0 TD",
+  "close_fair_prob": 0.0984,
+  "close_fair_price": 916,
+  "close_source": "pinnacle",
+  "clv": 0.2793,
+  "close_dk_price": 1100,
+  "graded_at": "2026-12-04T04:31:46Z"
  },
  {
   "id": "5624125a",
@@ -2370,7 +2377,14 @@
   "reason": "With Nacua and Adams out, Atwell is the Rams' deep threat (9 targets over the last two games); Pinnacle has +1071 against DraftKings' +1200.",
   "date": "2026-12-03",
   "recorded_at": "2026-12-03T23:57:06Z",
-  "result": null,
-  "pl": null
+  "result": "loss",
+  "pl": -0.5,
+  "result_note": "0 TD",
+  "close_fair_prob": 0.0854,
+  "close_fair_price": 1071,
+  "close_source": "pinnacle",
+  "clv": 0.11,
+  "close_dk_price": 1300,
+  "graded_at": "2026-12-04T04:31:46Z"
  }
 ]
