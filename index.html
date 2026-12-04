@@ -247,7 +247,7 @@ body.betmoding #bets{display:none}
 .bm-row .tos i.on{background:var(--ta)}
 .bm-row .sc{font-weight:800;font-size:5.1em;line-height:1;font-variant-numeric:tabular-nums;margin-left:.2em}
 .bm-row.lose .sc{color:#C9D2DC}
-.bm-chips{display:flex;flex-wrap:wrap;gap:.3em .4em;margin-top:.15em}.bm-chips.many{font-size:.72em}.bm-row .nm{flex:none}
+.bm-chips{display:flex;flex-wrap:wrap;gap:.3em .4em;margin-top:.15em}.bm-chips.many{font-size:.8em}.bm-row .nm{flex:0 1 auto;min-width:0}
 .bm-chip{font-weight:800;font-size:1.3em;border-radius:.3em;padding:.12em .55em;white-space:nowrap;text-transform:uppercase;letter-spacing:.02em;box-shadow:0 0 0 2px rgba(0,0,0,.35)}
 .bm-chip.good{color:#04170B;background:#3FC07A;box-shadow:0 0 .7em rgba(63,192,122,.6)}.bm-chip.bad{color:#fff;background:#C8384F}.bm-chip.even{color:#1A1200;background:var(--flag);box-shadow:0 0 .7em rgba(255,176,0,.5)}
 .bm-dd{flex:0 0 28%;display:flex;align-items:center;gap:1em;padding:0 1em;background:#0E1712}
@@ -266,16 +266,16 @@ body.betmoding #bets{display:none}
 .bm-jp .hd span{font-size:1.1em;color:var(--sideline);overflow:hidden;text-overflow:ellipsis}
 .bm-jp .hd em{margin-left:auto;font-style:normal;font-size:1.15em;color:var(--flag);font-weight:700}
 .bm-jp .pay{display:flex;align-items:baseline;gap:.6em}
-.bm-jp .pay .led{font-size:3.4em;line-height:1;color:var(--flag)}
+.bm-jp .pay .led{font-size:2.9em;line-height:1;color:var(--flag)}
 .bm-jp .pay span{font-size:1.15em;color:var(--sideline)}
 .bm-reels{flex:1;display:flex;gap:.3em;min-height:0}
-.bm-reel{flex:1;min-width:0;border:2px solid #3A3628;background:#15140F;border-radius:.3em;display:grid;grid-template-rows:2.4em .5em auto auto;align-content:start;justify-items:center;row-gap:.2em;padding:.35em .15em .2em;overflow:hidden}
+.bm-reel{flex:1;min-width:0;border:2px solid #3A3628;background:#15140F;border-radius:.3em;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:2.2em .5em auto auto;align-content:start;justify-items:center;row-gap:.2em;padding:.35em .15em .2em;overflow:hidden}
 .bm-reel>.led,.bm-reel>.ledg{align-self:center}.bm-reel>.bar{align-self:center}
-.bm-reel .led,.bm-reel .ledg{font-size:2.3em;line-height:1}.bm-reel.td .led{font-size:1.5em}
+.bm-reel .led,.bm-reel .ledg{font-size:2.1em;line-height:1}.bm-reel.td .led{font-size:1.5em}
 .bm-reels.two{display:grid;grid-template-rows:1fr 1fr}.bm-reels.two .bm-reel{grid-template-rows:1.7em .2em auto}.bm-reels.two .led,.bm-reels.two .ledg{font-size:1.4em}.bm-reels.two .sub{display:none}.bm-reels.two .nm{font-size:.78em}.bm-reels.two .bar{height:.35em}.bm-reels.two .bm-reel.td .led{font-size:1.05em}.bm-reels.two .bm-reel{gap:.12em}
 .bm-reel .bar{width:84%;height:.5em;background:#221A08;border-radius:.15em;overflow:hidden}
 .bm-reel .bar i{display:block;height:100%}
-.bm-reel .nm{font-size:1.02em;line-height:1.1;color:#C7D6CC;text-align:center;font-weight:600}
+.bm-reel .nm>span{display:block;overflow-wrap:anywhere}.bm-reel .nm>span.long{font-size:.85em}.bm-reel .nm{width:100%;min-width:0;font-size:.9em;line-height:1.1;color:#C7D6CC;text-align:center;font-weight:600}
 .bm-reel .sub{font-size:.78em;line-height:1.1;color:var(--sideline);text-align:center;font-weight:600}
 .bm-reel.hit{border-color:#3FC07A;background:#11261A}.bm-reel.hit .ledg{color:#3FC07A}.bm-reel.hit .bar i{background:#3FC07A}
 .bm-reel.live{border-color:var(--flag);background:#1F1A0A}.bm-reel.live .led{color:var(--flag)}.bm-reel.live .bar i{background:var(--flag)}
@@ -305,7 +305,7 @@ body.betmoding #bets{display:none}
 .bm-li .bulb.on{background:#3FC07A;border-color:#3FC07A;box-shadow:0 0 .6em rgba(63,192,122,.9)}
 .bm-li .bulb.live{border-color:var(--flag)}
 .bm-li .bulb.dead{background:#6B2A35;border-color:#E5566F}
-.bm-li .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.bm-li .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.bm-list.roomy .bm-li{white-space:normal}
 .bm-li .t .mb{display:block;height:.4em;margin-top:.22em;background:#221A08;border-radius:.16em;overflow:hidden}.bm-li .t .mb i{display:block;height:100%;background:var(--flag)}.bm-li.dead .t .mb i{background:#E5566F}.bm-li.hit .t .mb i{background:#3FC07A}.bm-li .v small{font-size:.6em;color:var(--sideline);text-shadow:none}.bm-li .v{text-align:right;min-width:2.2em}
 .bm-li .t small{display:block;font-size:.75em;color:var(--sideline);font-weight:600}
 .bm-card.tight .bm-li{font-size:1.05em}.bm-card.tight .bm-li .t small{display:none}.bm-card.tight .bm-li.big .bulb{width:1.2em;height:1.2em}.bm-card.tight .bm-list{gap:.1em}
@@ -1353,7 +1353,7 @@ body.tint #empty.lobby .sg div{color:#C7D6CC}
 
 /* Bump on every change. Shown on the start screen and in Settings so you can
    tell at a glance whether the browser is running the file you just uploaded. */
-var BUILD = 'build 2026-12-03d';
+var BUILD = 'build 2026-12-03e';
 
 var API = 'https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard';
 var SUM = 'https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary';
@@ -3807,6 +3807,18 @@ function bmTouches(leg){
   var r = f.rec, t = (r.rushingAttempts || 0) + (r.receptions || 0), y = (r.rushingYards || 0) + (r.receivingYards || 0);
   return t ? t + (t === 1 ? ' touch · ' : ' touches · ') + y + ' yds' : 'no touches yet';
 }
+/* A reel's label in exactly two short lines: team tag and surname, then the
+   ask ("60+ rush yds"), each cut with an ellipsis rather than spilling over. */
+function bmReelName(l){
+  var full = legShort(l), a = full, b = '';
+  if (isPlayerLeg(l)){
+    var nm = shortName(l.player || '');
+    var sur = String(nm).replace(/^[A-Z][a-z]?\.\s*/, '');
+    b = full.indexOf(nm) === 0 ? full.slice(nm.length).trim() : '';
+    a = b ? sur : full;
+  } else if (l.type === 'total'){ a = 'Total'; b = full; }
+  return '<span' + (a.length > 8 ? ' class="long"' : '') + '>' + bmTm(l) + esc(a) + '</span>' + (b ? '<span>' + esc(b) + '</span>' : '');
+}
 function legView(leg, ls){
   var st = ls.state, v = {cls: st === 'live' ? 'live' : 'wait', big:'–', pct:0};
   if (st === 'won') return {cls:'hit', big:'✓', pct:100};
@@ -3897,7 +3909,7 @@ function bmParlayCard(b){
       (pays ? ' · <span class="led" style="color:var(--flag)">' + esc(money(pays)) + '</span>' : '') + '</span>' +
       (b.legs.length > 4 ? '<em class="bm-tag ' + tag[1] + '">' + esc(tag[0]) + '</em>' : '') + '</div>' +
       (b.by ? '<div class="by">' + esc(b.by) + '</div>' : '') +
-      '<div class="bm-list">' + rows + '</div>' + (b.legs.length > 4 ? '' : '<div class="bm-tag ' + tag[1] + '">' + esc(tag[0]) + '</div>')};
+      '<div class="bm-list' + (b.legs.length <= 3 ? ' roomy' : '') + '">' + rows + '</div>' + (b.legs.length > 4 ? '' : '<div class="bm-tag ' + tag[1] + '">' + esc(tag[0]) + '</div>')};
 }
 function bmTeam(g, t, side, chips){
   var has = g.possession && String(g.possession) === String(t.id);
@@ -3911,7 +3923,7 @@ function bmTeam(g, t, side, chips){
     '<div class="ab"><span>' + esc(t.abbr) + '</span></div><div class="bd"><div class="nm"><b>' + esc(t.name || t.abbr) +
       (t.rec && cfg.record !== false ? '<span class="rc">' + esc(t.rec) + '</span>' : '') +
       (has ? '<i>◀ ball</i>' : '') + '</b><span class="tos">' + pips + '</span>' +
-      ((chips || []).length ? '<div class="bm-chips' + (chips.length > 2 ? ' many' : '') + '">' + chips.join('') + '</div>' : '') +
+      ((chips || []).length ? '<div class="bm-chips' + (chips.length > 1 ? ' many' : '') + '">' + chips.join('') + '</div>' : '') +
       '</div><span style="flex:1"></span><div class="sc">' + t.score + '</div></div></div>';
 }
 function bmShade(col, k){
@@ -3937,8 +3949,8 @@ function betModeHTML(g, W, H){
       var side = betSide(leg, g) || 'away', m = ls.margin;
       var txt = (leg.type === 'ml' ? 'ML' : (leg.line > 0 ? '+' : '') + leg.line) + ' · ' +
         (ls.state === 'won' ? 'cashed' : ls.state === 'lost' ? 'lost' : m === undefined ? (oddsTxt(b.odds) || 'pregame') :
-         leg.type === 'ml' ? (m > 0 ? 'winning by ' + m : m < 0 ? 'down ' + (-m) : 'tied') :
-         (m > 0 ? 'covering by ' + m : m < 0 ? 'short by ' + (-m) : 'on the number'));
+         leg.type === 'ml' ? (m > 0 ? 'up ' + m : m < 0 ? 'down ' + (-m) : 'tied') :
+         (m > 0 ? 'covering by ' + m : m < 0 ? 'short ' + (-m) : 'on the number'));
       var tone = ls.state === 'won' || (ls.state !== 'lost' && m > 0) ? 'good' : (ls.state === 'lost' || m < 0) ? 'bad' : 'even';
       chips[side].push('<span class="bm-chip ' + tone + '">' + esc((b.by ? b.by + ' ' : '') + txt) + '</span>');
       return;
@@ -3965,7 +3977,7 @@ function betModeHTML(g, W, H){
     var reels = jp.legs.map(function(l, i){
       var v = legView(l, s.legs[i]);
       return '<div class="bm-reel ' + v.cls + (v.td && v.cls !== 'hit' ? ' td' : '') + '"><div class="' + bmLed(v.cls) + '">' + esc(v.big) + '</div>' +
-        '<div class="bar"><i style="width:' + v.pct + '%"></i></div><div class="nm">' + bmTm(l) + esc(legShort(l)) + '</div>' +
+        '<div class="bar"><i style="width:' + v.pct + '%"></i></div><div class="nm">' + bmReelName(l) + '</div>' +
         (v.sub && v.cls !== 'hit' ? '<div class="sub">' + esc(v.sub) + '</div>' : '') + '</div>';
     }).join('');
     mq = '<div class="bm-jp' + (s.state === 'won' ? ' done' : '') + '"><div>' +
