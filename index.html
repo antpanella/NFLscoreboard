@@ -239,7 +239,8 @@ body.betmoding #bets{display:none}
 .bm-row .ab span{font-weight:800;font-size:3.3em;line-height:1}
 .bm-row .bd{flex:1;background:var(--tb);display:flex;align-items:center;gap:.8em;padding:0 1.1em;min-width:0}
 .bm-row .nm{display:flex;flex-direction:column;gap:.3em;min-width:0}
-.bm-row .nm b{font-size:1.45em;font-weight:700;white-space:nowrap}
+.bm-row .nm b{font-size:1.6em;font-weight:700;white-space:nowrap}
+.bm-row .nm b .rc{font-size:.72em;font-weight:600;color:rgba(255,255,255,.72);margin-left:.4em}
 .bm-row .nm b i{font-style:normal;color:var(--flag);font-size:.75em;margin-left:.3em}
 .bm-row .tos{display:flex;gap:.33em}
 .bm-row .tos i{width:1.1em;height:.26em;border-radius:.13em;background:rgba(255,255,255,.2)}
@@ -247,33 +248,34 @@ body.betmoding #bets{display:none}
 .bm-row .sc{font-weight:800;font-size:5.1em;line-height:1;font-variant-numeric:tabular-nums;margin-left:.2em}
 .bm-row.lose .sc{color:#C9D2DC}
 .bm-chips{flex:1;min-width:0;display:flex;flex-wrap:wrap;justify-content:flex-end;align-content:center;gap:.3em .4em;margin:0 .6em}.bm-chips.many{font-size:.78em}.bm-row .nm{flex:none}
-.bm-chip{font-weight:700;font-size:.95em;border-radius:999px;padding:.15em .6em;white-space:nowrap}
+.bm-chip{font-weight:700;font-size:1.1em;border-radius:999px;padding:.15em .6em;white-space:nowrap}
 .bm-chip.good{color:#3FC07A;background:#172A1D}.bm-chip.bad{color:#E5566F;background:#2C1A20}.bm-chip.even{color:var(--flag);background:#2A2410}
 .bm-dd{flex:0 0 28%;display:flex;align-items:center;gap:1em;padding:0 1em;background:#0E1712}
 .bm-dd .q{display:flex;flex-direction:column;gap:.1em;min-width:8.5em}
-.bm-dd .q .clock{font-family:'DotGothic16',monospace;font-size:1.45em;color:var(--flag);white-space:pre;text-shadow:0 0 .5em rgba(255,176,0,.55)}
-.bm-dd .q b{font-size:1.12em;font-weight:700;white-space:nowrap}
+.bm-dd .q .clock{font-family:'DotGothic16',monospace;font-size:1.7em;color:var(--flag);white-space:pre;text-shadow:0 0 .5em rgba(255,176,0,.55)}
+.bm-dd .q b{font-size:1.3em;font-weight:700;white-space:nowrap}
 .bm-field{flex:1;min-width:0;--u:5em}
 .bm-field .yb{margin:0}
-.bm-dd .wp{font-size:.9em;color:var(--sideline);text-align:right;line-height:1.15;min-width:4.5em}
+.bm-dd .wp{font-size:1.05em;color:var(--sideline);text-align:right;line-height:1.15;min-width:4.5em}
 .bm-jp{flex:1;min-width:0;border-radius:.65em;padding:.55em;display:flex;
   background-color:#1C1406;background-image:radial-gradient(circle,#FFE39A 0 .11em,rgba(255,176,0,.45) .15em,transparent .26em);background-size:.8em .8em}
 .bm-jp.done{background-color:#0E2416;background-image:radial-gradient(circle,#C8FFD9 0 .11em,rgba(63,192,122,.55) .15em,transparent .26em)}
 .bm-jp>div{flex:1;background:#0D0A04;border-radius:.4em;padding:.7em .95em;display:flex;flex-direction:column;gap:.35em;min-width:0}
 .bm-jp .hd{display:flex;align-items:baseline;gap:.5em;white-space:nowrap}
-.bm-jp .hd b{font-size:1.2em;font-weight:800;color:#FFE39A}
-.bm-jp .hd span{font-size:.95em;color:var(--sideline);overflow:hidden;text-overflow:ellipsis}
-.bm-jp .hd em{margin-left:auto;font-style:normal;font-size:.95em;color:var(--flag);font-weight:700}
+.bm-jp .hd b{font-size:1.4em;font-weight:800;color:#FFE39A}
+.bm-jp .hd span{font-size:1.1em;color:var(--sideline);overflow:hidden;text-overflow:ellipsis}
+.bm-jp .hd em{margin-left:auto;font-style:normal;font-size:1.15em;color:var(--flag);font-weight:700}
 .bm-jp .pay{display:flex;align-items:baseline;gap:.6em}
-.bm-jp .pay .led{font-size:3.1em;line-height:1;color:var(--flag)}
-.bm-jp .pay span{font-size:.9em;color:var(--sideline)}
+.bm-jp .pay .led{font-size:3.4em;line-height:1;color:var(--flag)}
+.bm-jp .pay span{font-size:1.15em;color:var(--sideline)}
 .bm-reels{flex:1;display:flex;gap:.3em;min-height:0}
 .bm-reel{flex:1;min-width:0;border:2px solid #3A3628;background:#15140F;border-radius:.3em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.22em;padding:.2em .15em;overflow:hidden}
-.bm-reel .led,.bm-reel .ledg{font-size:1.55em;line-height:1}
-.bm-reels.two{display:grid;grid-template-rows:1fr 1fr}.bm-reels.two .led,.bm-reels.two .ledg{font-size:1.2em}.bm-reels.two .bm-reel{gap:.12em}
-.bm-reel .bar{width:80%;height:.3em;background:#221A08;border-radius:.15em;overflow:hidden}
+.bm-reel .led,.bm-reel .ledg{font-size:2.5em;line-height:1}.bm-reel.td .led{font-size:1.5em}
+.bm-reels.two{display:grid;grid-template-rows:1fr 1fr}.bm-reels.two .led,.bm-reels.two .ledg{font-size:1.4em}.bm-reels.two .sub{display:none}.bm-reels.two .nm{font-size:.78em}.bm-reels.two .bar{height:.35em}.bm-reels.two .bm-reel.td .led{font-size:1.05em}.bm-reels.two .bm-reel{gap:.12em}
+.bm-reel .bar{width:84%;height:.5em;background:#221A08;border-radius:.15em;overflow:hidden}
 .bm-reel .bar i{display:block;height:100%}
-.bm-reel .nm{font-size:.67em;line-height:1.1;color:#C7D6CC;text-align:center;font-weight:600}
+.bm-reel .nm{font-size:1.02em;line-height:1.1;color:#C7D6CC;text-align:center;font-weight:600}
+.bm-reel .sub{font-size:.78em;line-height:1.1;color:var(--sideline);text-align:center;font-weight:600}.bm-reel.td .bar{display:none}
 .bm-reel.hit{border-color:#3FC07A;background:#11261A}.bm-reel.hit .ledg{color:#3FC07A}.bm-reel.hit .bar i{background:#3FC07A}
 .bm-reel.live{border-color:var(--flag);background:#1F1A0A}.bm-reel.live .led{color:var(--flag)}.bm-reel.live .bar i{background:var(--flag)}
 .bm-reel.dead{border-color:#6B2A35;background:#1E1215}.bm-reel.dead .led{color:#E5566F;text-shadow:none}.bm-reel.dead .bar i{background:#E5566F}
@@ -281,30 +283,37 @@ body.betmoding #bets{display:none}
 .bm-rail{flex:1;min-height:0;display:grid;gap:.65em}
 .bm-card{background:#111A15;border:2px solid var(--line);border-radius:.5em;padding:.55em .75em;display:flex;flex-direction:column;gap:.25em;min-width:0;min-height:0;overflow:hidden}
 .bm-card.near{border-color:var(--flag)}.bm-card.won{border-color:#3FC07A}.bm-card.lost{opacity:.55}
-.bm-card .hd{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .4em;white-space:nowrap}
-.bm-card .hd b{font-size:1.1em;font-weight:700;overflow:hidden;text-overflow:ellipsis}
-.bm-card .hd span{font-size:.78em;color:var(--sideline)}
-.bm-card .by{font-size:.7em;color:var(--sideline);font-weight:600}
+.bm-card .hd{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .4em}
+.bm-card .hd b{font-size:1.3em;font-weight:700;line-height:1.1;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}.bm-card .hd span{white-space:nowrap}
+.bm-card .hd span{font-size:.95em;color:var(--sideline)}
+.bm-card .by{font-size:.85em;color:var(--sideline);font-weight:600}
 .bm-dial{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.15em}
-.bm-dial svg{width:100%;max-width:11em;flex:1 1 auto;min-height:0}
-.bm-dial .led,.bm-dial .ledg{font-size:2em;line-height:1}
+.bm-dial svg{width:100%;max-width:18em;flex:1 1 auto;min-height:0}
+.bm-dial .led,.bm-dial .ledg{font-size:2.9em;line-height:1}
+.bm-dial .dbar{display:none;width:92%;height:.55em;background:#1F2B24;border-radius:.28em;overflow:hidden}.bm-dial .dbar i{display:block;height:100%}
+.bm-rail.two .bm-dial svg{display:none}.bm-rail.two .bm-dial .dbar{display:block}.bm-rail.two .bm-dial{gap:.3em}
+.bm.crowd .bm-top{flex-basis:40%}
+.bm-rail.two .bm-dial .led,.bm-rail.two .bm-dial .ledg{font-size:2.1em;white-space:nowrap}.bm-rail.two .bm-card .hd>span{display:none}.bm-rail.two .bm-tag{font-size:.85em}.bm-rail.two .bm-card .hd b{font-size:1.15em}
 .bm-dial .led small,.bm-dial .ledg small{font-size:.5em;color:var(--sideline);text-shadow:none}
-.bm-tag{align-self:center;font-weight:700;font-size:.78em;border-radius:999px;padding:.12em .6em;white-space:nowrap;color:var(--flag);background:#2A2410}
+.bm-tag{align-self:center;font-weight:700;font-size:1em;border-radius:999px;padding:.12em .6em;white-space:nowrap;color:var(--flag);background:#2A2410}
 .bm-tag.good{color:#3FC07A;background:#172A1D}.bm-tag.bad{color:#E5566F;background:#2C1A20}
 .bm-list{flex:1;display:flex;flex-direction:column;justify-content:space-around;min-height:0;gap:.2em}
-.bm-li{display:flex;align-items:center;gap:.5em;font-size:1em;font-weight:700;white-space:nowrap;min-width:0}
-.bm-li .bulb{width:1em;height:1em;border-radius:50%;flex:none;background:#2A2A22;border:2px solid #3A3628;box-sizing:border-box}
-.bm-li.big .bulb{width:2.1em;height:2.1em}
+.bm-li{display:flex;align-items:center;gap:.5em;font-size:1.4em;font-weight:700;white-space:nowrap;min-width:0}
+.bm-li .bulb{width:1.05em;height:1.05em;border-radius:50%;flex:none;background:#2A2A22;border:2px solid #3A3628;box-sizing:border-box}
+.bm-li.big{font-size:1.45em}.bm-li.big .bulb{width:1.7em;height:1.7em}
 .bm-li .bulb.on{background:#3FC07A;border-color:#3FC07A;box-shadow:0 0 .6em rgba(63,192,122,.9)}
 .bm-li .bulb.live{border-color:var(--flag)}
 .bm-li .bulb.dead{background:#6B2A35;border-color:#E5566F}
 .bm-li .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
-.bm-li .t small{display:block;font-size:.72em;color:var(--sideline);font-weight:600}
-.bm-card.tight .bm-li{font-size:.85em}.bm-card.tight .bm-li .t small{display:none}.bm-card.tight .bm-li.big .bulb{width:1.2em;height:1.2em}.bm-card.tight .bm-list{gap:.1em}
+.bm-li .t .mb{display:block;height:.32em;margin-top:.22em;background:#221A08;border-radius:.16em;overflow:hidden}.bm-li .t .mb i{display:block;height:100%;background:var(--flag)}.bm-li.dead .t .mb i{background:#E5566F}
+.bm-li .t small{display:block;font-size:.75em;color:var(--sideline);font-weight:600}
+.bm-card.tight .bm-li{font-size:1.05em}.bm-card.tight .bm-li .t small{display:none}.bm-card.tight .bm-li.big .bulb{width:1.2em;height:1.2em}.bm-card.tight .bm-list{gap:.1em}
 .bm-li .v{color:var(--flag)}.bm-li.hit .v{color:#3FC07A}.bm-li.dead{color:var(--sideline)}.bm-li.dead .v{color:#E5566F}
-.bm-foot{flex:none;display:flex;align-items:center;gap:.8em;padding:.4em .9em;background:#141220;border:2px solid #2E2848;border-radius:.5em;font-size:1em;font-weight:700;white-space:nowrap;overflow:hidden}
-.bm-foot .sum{color:var(--sideline)}.bm-foot .sum .led{color:var(--flag)}
+.bm-foot{flex:none;display:flex;align-items:center;gap:.8em;padding:.4em .9em;background:#141220;border:2px solid #2E2848;border-radius:.5em;font-size:1.2em;font-weight:700;white-space:nowrap;overflow:hidden}
+.bm-foot .sum{color:var(--sideline)}.bm-foot .ok{color:#3FC07A}.bm-foot .no{color:#E5566F}.bm-foot .sum .led{color:var(--flag)}
 .bm-foot .me b{color:#C9A0FF}.bm-foot .opp{color:#FFB3AC}.bm-foot .opp b{color:#FF7A6E}
+.bm-tm{display:inline-block;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:.72em;line-height:1;color:#fff;padding:.18em .35em;border-radius:.25em;margin-right:.35em;vertical-align:.12em;text-shadow:none;letter-spacing:.02em}
+.bm-reel .nm .bm-tm{display:table;margin:0 auto .2em}.bm-reels.two .nm{width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bm-reels.two .bar{display:none}.bm-reels.two .bm-reel{justify-content:space-evenly;padding:.1em}
 .bm-foot .sep{color:#2E2848}
 /* the cash banner: over the game area for a few seconds when a bet or a leg lands */
 #bmCash{position:fixed;z-index:60;display:flex;padding:.8em;border-radius:.8em;box-sizing:border-box;font-family:'Barlow Condensed',sans-serif;color:var(--chalk);
@@ -1343,7 +1352,7 @@ body.tint #empty.lobby .sg div{color:#C7D6CC}
 
 /* Bump on every change. Shown on the start screen and in Settings so you can
    tell at a glance whether the browser is running the file you just uploaded. */
-var BUILD = 'build 2026-12-03b';
+var BUILD = 'build 2026-12-03c';
 
 var API = 'https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard';
 var SUM = 'https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary';
@@ -3767,6 +3776,31 @@ function legShort(leg){
 }
 /* How one leg reads in a window or a row: a big value, how full its bar is,
    and which of hit / live / dead / waiting it is. */
+/* What a player with a touchdown bet on him has done so far: the closest thing
+   a yes/no bet has to a meter. */
+/* The team (or, for a game total, both teams) behind a leg, as small tags in
+   the team's colour, so every bet on the board says whose it is. */
+var BMG = null;
+function legTeams(leg){
+  var g = BMG; if (!g) return [];
+  var side = function(ab){ return !ab ? null : sameTeam(ab, g.away.abbr) ? g.away : sameTeam(ab, g.home.abbr) ? g.home : null; };
+  if (leg.type === 'total') return [g.away, g.home];
+  var ab = leg.team;
+  if (isPlayerLeg(leg)){ var f = findPlayer(leg.player, leg.team); if (f && f.rec && f.rec.team) ab = f.rec.team; }
+  var t = side(ab);
+  return t ? [t] : [];
+}
+function bmTm(leg){
+  return legTeams(leg).map(function(t){
+    return '<span class="bm-tm" style="background:' + tint(t.color, t.alt, 0.19) + '">' + esc(t.abbr) + '</span>';
+  }).join('');
+}
+function bmTouches(leg){
+  var f = findPlayer(leg.player, leg.team);
+  if (!f || !f.rec) return 'no touches yet';
+  var r = f.rec, t = (r.rushingAttempts || 0) + (r.receptions || 0), y = (r.rushingYards || 0) + (r.receivingYards || 0);
+  return t ? t + (t === 1 ? ' touch · ' : ' touches · ') + y + ' yds' : 'no touches yet';
+}
 function legView(leg, ls){
   var st = ls.state, v = {cls: st === 'live' ? 'live' : 'wait', big:'–', pct:0};
   if (st === 'won') return {cls:'hit', big:'✓', pct:100};
@@ -3778,8 +3812,10 @@ function legView(leg, ls){
     v.big = ls.cur === null || ls.cur === undefined ? '–' : String(ls.cur);
     v.pct = Math.min(100, Math.round((ls.cur || 0) / Math.max(1, leg.line) * 100));
   } else if (leg.type === 'ml' || leg.type === 'spread'){
-    if (ls.margin !== undefined){ v.big = (ls.margin > 0 ? '+' : '') + ls.margin; v.pct = ls.good ? 100 : 30; }
-  } else if (st !== 'lost') v.big = '?';
+    if (ls.margin !== undefined){ v.big = ls.margin === 0 ? 'EVEN' : (ls.margin > 0 ? '+' : '') + ls.margin; v.pct = ls.good ? 100 : 30; }
+  } else if (leg.type === 'td' || leg.type === 'ftd'){
+    v.big = 'NO TD'; v.sub = bmTouches(leg); v.td = 1;
+  }
   if (st === 'lost') v.big = '✗';
   return v;
 }
@@ -3805,7 +3841,7 @@ function bmDial(b, leg, ls, g){
   var name = leg.type === 'total' ? (over ? 'Over ' : 'Under ') + leg.line + ' points' : legShort(leg);
   var pays = betPays(b);
   return {w:1, cls:(won ? 'won' : lost ? 'lost' : (ls.state === 'live' && sweating(leg, ls) ? 'near' : '')),
-    html:'<div class="hd"><b>' + esc(name) + '</b><span>' + esc(oddsTxt(b.odds) + (pays ? ' · ' + money(pays) : '')) + '</span></div>' +
+    html:'<div class="hd"><b>' + bmTm(leg) + esc(name) + '</b><span>' + esc(oddsTxt(b.odds) + (pays ? ' · ' + money(pays) : '')) + '</span></div>' +
       (b.by ? '<div class="by">' + esc(b.by) + '</div>' : '') +
       '<div class="bm-dial"><svg viewBox="0 0 300 165" aria-hidden="true">' +
         '<path d="M 30 150 A 120 120 0 0 1 270 150" fill="none" stroke="#1F2B24" stroke-width="26"/>' +
@@ -3813,7 +3849,8 @@ function bmDial(b, leg, ls, g){
         '<line x1="' + r(150 + 104 * Math.cos(at)) + '" y1="' + r(150 - 104 * Math.sin(at)) + '" x2="' + r(150 + 140 * Math.cos(at)) + '" y2="' + r(150 - 140 * Math.sin(at)) + '" stroke="#F2F5F0" stroke-width="5"/>' +
         '<line x1="150" y1="150" x2="' + r(150 + 104 * Math.cos(a)) + '" y2="' + r(150 - 104 * Math.sin(a)) + '" stroke="#FFE39A" stroke-width="6" stroke-linecap="round"/>' +
         '<circle cx="150" cy="150" r="12" fill="#FFE39A"/></svg>' +
-      '<div class="' + (won ? 'ledg' : 'led') + '" style="color:' + col + '">' + cur + '<small> / ' + (over ? tgt : 'u' + leg.line) + '</small></div></div>' +
+      '<div class="' + (won ? 'ledg' : 'led') + '" style="color:' + col + '">' + cur + '<small> / ' + (over ? tgt : 'u' + leg.line) + '</small></div>' +
+        '<div class="dbar"><i style="width:' + Math.min(100, Math.round(cur / Math.max(1, over ? tgt : leg.line) * 100)) + '%;background:' + col + '"></i></div></div>' +
       '<div class="bm-tag ' + tone + '">' + esc(note) + '</div>'};
 }
 function bmTdCard(list){
@@ -3821,12 +3858,12 @@ function bmTdCard(list){
     var st = x.ls.state, pays = betPays(x.b);
     var on = st === 'won', dead = st === 'lost';
     return '<div class="bm-li big' + (on ? ' hit' : dead ? ' dead' : '') + '"><span class="bulb' + (on ? ' on' : dead ? ' dead' : (st === 'live' ? ' live' : '')) + '"></span>' +
-      '<span class="t">' + esc(shortName(x.leg.player || '') + (x.leg.type === 'ftd' ? ' (first TD)' : '')) +
+      '<span class="t">' + bmTm(x.leg) + esc(shortName(x.leg.player || '') + (x.leg.type === 'ftd' ? ' (first TD)' : '')) +
       (on ? ' <span class="ledg" style="color:#3FC07A;font-size:.85em">CASHED</span>' : '') +
       '<small>' + esc([oddsTxt(x.b.odds), pays ? money(pays) : '', x.b.by || '',
-        on ? 'scored' : dead ? (x.leg.type === 'ftd' && x.ls.first ? 'first TD: ' + x.ls.first.name : 'no touchdown') : 'not yet'].filter(Boolean).join(' · ')) + '</small></span></div>';
+        on ? 'scored' : dead ? (x.leg.type === 'ftd' && x.ls.first ? 'first TD: ' + x.ls.first.name : 'no touchdown') : bmTouches(x.leg)].filter(Boolean).join(' · ')) + '</small></span></div>';
   }).join('');
-  return {w:1.15, rows:list.length, cls: list.some(function(x){ return x.ls.state === 'won'; }) ? 'won' : '',
+  return {w:1.25, rows:list.length, cls: list.some(function(x){ return x.ls.state === 'won'; }) ? 'won' : '',
     html:'<div class="hd"><b>' + (list.length > 1 ? 'Touchdowns' : 'Anytime touchdown') + '</b></div><div class="bm-list">' + rows + '</div>'};
 }
 function bmParlayCard(b){
@@ -3834,11 +3871,14 @@ function bmParlayCard(b){
   var rows = b.legs.map(function(l, i){
     var ls = s.legs[i], v = legView(l, ls);
     return '<div class="bm-li ' + v.cls + '"><span class="bulb' + (v.cls === 'hit' ? ' on' : v.cls === 'dead' ? ' dead' : v.cls === 'live' ? ' live' : '') + '"></span>' +
-      '<span class="t">' + esc(legShort(l)) + '</span><span class="v ' + bmLed(v.cls) + '">' + esc(v.big) + '</span></div>';
+      '<span class="t">' + bmTm(l) + esc(legShort(l)) +
+        ((l.type === 'prop' || l.type === 'total') && v.cls !== 'hit' ? '<i class="mb"><i style="width:' + v.pct + '%"></i></i>'
+         : v.sub && v.cls !== 'hit' ? '<small>' + esc(v.sub) + '</small>' : '') +
+      '</span><span class="v ' + bmLed(v.cls) + '">' + esc(v.td && v.cls !== 'hit' ? (v.cls === 'dead' ? '✗' : '') : v.big) + '</span></div>';
   }).join('');
   var tag = s.state === 'won' ? ['Cashed', 'good'] : s.state === 'lost' ? ['Dead', 'bad']
           : [left === 1 ? 'One leg from cashing' : s.hit + ' of ' + s.n + ' in', ''];
-  return {w:1.2, rows:b.legs.length, cls: s.state === 'won' ? 'won' : s.state === 'lost' ? 'lost' : (left === 1 ? 'near' : ''),
+  return {w:1.5, rows:b.legs.length, cls: s.state === 'won' ? 'won' : s.state === 'lost' ? 'lost' : (left === 1 ? 'near' : ''),
     html:'<div class="hd"><b>' + esc(betName(b)) + '</b><span>' + esc(oddsTxt(b.odds)) +
       (pays ? ' · <span class="led" style="color:var(--flag)">' + esc(money(pays)) + '</span>' : '') + '</span></div>' +
       (b.by ? '<div class="by">' + esc(b.by) + '</div>' : '') +
@@ -3854,6 +3894,7 @@ function bmTeam(g, t, side, chips){
   return '<div class="bm-row' + (t.score < other.score ? ' lose' : '') + '" style="--tc:' + tc +
       ';--tb:' + bmShade(tc, 0.5) + ';--ta:#FFD100">' +
     '<div class="ab"><span>' + esc(t.abbr) + '</span></div><div class="bd"><div class="nm"><b>' + esc(t.name || t.abbr) +
+      (t.rec && cfg.record !== false ? '<span class="rc">' + esc(t.rec) + '</span>' : '') +
       (has ? '<i>◀ ball</i>' : '') + '</b><span class="tos">' + pips + '</span></div>' +
       '<div class="bm-chips' + ((chips || []).length > 2 ? ' many' : '') + '">' + (chips || []).join('') + '</div><div class="sc">' + t.score + '</div></div></div>';
 }
@@ -3863,6 +3904,7 @@ function bmShade(col, k){
   return 'rgb(' + [m[1], m[2], m[3]].map(function(v){ return Math.round(v * k); }).join(',') + ')';
 }
 function betModeHTML(g, W, H){
+  BMG = g;
   var bets = gameBets(g);
   bets.forEach(function(b){ BMKNOWN[b.id] = 1; });
   var fs = Math.max(11, Math.min(W / 1864, H / 960) * 27);
@@ -3906,8 +3948,9 @@ function betModeHTML(g, W, H){
     var s = betState(jp), pays = betPays(jp), left = s.n - s.hit;
     var reels = jp.legs.map(function(l, i){
       var v = legView(l, s.legs[i]);
-      return '<div class="bm-reel ' + v.cls + '"><div class="' + bmLed(v.cls) + '">' + esc(v.big) + '</div>' +
-        '<div class="bar"><i style="width:' + v.pct + '%"></i></div><div class="nm">' + esc(legShort(l)) + '</div></div>';
+      return '<div class="bm-reel ' + v.cls + (v.td && v.cls !== 'hit' ? ' td' : '') + '"><div class="' + bmLed(v.cls) + '">' + esc(v.big) + '</div>' +
+        '<div class="bar"><i style="width:' + v.pct + '%"></i></div><div class="nm">' + bmTm(l) + esc(legShort(l)) + '</div>' +
+        (v.sub && v.cls !== 'hit' ? '<div class="sub">' + esc(v.sub) + '</div>' : '') + '</div>';
     }).join('');
     mq = '<div class="bm-jp' + (s.state === 'won' ? ' done' : '') + '"><div>' +
       '<div class="hd"><b>' + esc(betName(jp)) + '</b><span>' + esc(oddsTxt(jp.odds) + (jp.stake ? ' · $' + jp.stake : '') + (jp.by ? ' · ' + jp.by : '')) + '</span>' +
@@ -3926,11 +3969,14 @@ function betModeHTML(g, W, H){
     var two = cards.length > 5;
     cards.forEach(function(c){ c.span = two && (c.rows || 0) > 3; });
     var cells = cards.reduce(function(n, c){ return n + (c.span ? 2 : 1); }, 0);
-    var cols = two ? 'repeat(' + Math.ceil(cells / 2) + ',minmax(0,1fr))'
+    // the full-height lists first, each in a wider column of its own; the rest pair up
+    if (two) cards = cards.filter(function(c){ return c.span; }).concat(cards.filter(function(c){ return !c.span; }));
+    var nSpan = cards.filter(function(c){ return c.span; }).length;
+    var cols = two ? Array(nSpan + 1).join('minmax(0,1.6fr) ') + 'repeat(' + Math.ceil((cards.length - nSpan) / 2) + ',minmax(0,1fr))'
                    : cards.map(function(c){ return 'minmax(0,' + c.w + 'fr)'; }).join(' ');
-    rail = '<div class="bm-rail" style="grid-template-columns:' + cols + (two ? ';grid-template-rows:1fr 1fr;grid-auto-flow:column dense' : '') + (two && cells > 9 ? ';font-size:.86em' : '') + '">' +
+    rail = '<div class="bm-rail' + (two ? ' two' : '') + '" style="grid-template-columns:' + cols + (two ? ';grid-template-rows:1fr 1fr;grid-auto-flow:column dense' : '') + (two && cells > 9 ? ';font-size:.86em' : '') + '">' +
       cards.map(function(c){
-        var tight = (c.rows || 0) > (two && !c.span ? 2 : 5);
+        var tight = (c.rows || 0) > (two && !c.span ? 2 : c.span ? 7 : 5);
         return '<div class="bm-card ' + c.cls + (tight ? ' tight' : '') + '"' + (c.span ? ' style="grid-row:span 2"' : '') + '>' + c.html + '</div>';
       }).join('') + '</div>';
   }
@@ -3938,7 +3984,10 @@ function betModeHTML(g, W, H){
   // the money on this game, then the fantasy players in it
   var staked = 0, most = 0;
   bets.forEach(function(b){ if (b.stake){ staked += b.stake; if (betState(b).state !== 'lost') most += betPays(b); } });
+  var tally = {won:0, lost:0}, open = 0;
+  bets.forEach(function(b){ var st = betState(b).state; if (st === 'won') tally.won++; else if (st === 'lost') tally.lost++; else if (st !== 'push') open++; });
   var foot = '<span class="sum">' + bets.length + ' bet' + (bets.length === 1 ? '' : 's') +
+    ' · <span class="ok">' + tally.won + ' cashed</span> · ' + open + ' alive' + (tally.lost ? ' · <span class="no">' + tally.lost + ' dead</span>' : '') +
     (staked ? ' · ' + money(staked) + ' in · <span class="led">' + money(most) + '</span> if it all cashes' : '') + '</span>';
   var fan = fanIn(g);
   if (fan.length){
@@ -3949,7 +3998,7 @@ function betModeHTML(g, W, H){
     }).join('');
   }
   if (!rail && !mq) rail = '<div class="bm-rail"></div>';
-  return '<div class="bm" style="font-size:' + fs.toFixed(1) + 'px">' +
+  return '<div class="bm' + (cards.length > 5 ? ' crowd' : '') + '" style="font-size:' + fs.toFixed(1) + 'px">' +
     '<div class="bm-top"' + (rail ? '' : ' style="flex:1"') + '>' + sb + mq + '</div>' + rail +
     '<div class="bm-foot">' + foot + '</div></div>';
 }
