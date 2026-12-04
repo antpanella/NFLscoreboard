@@ -6,7 +6,7 @@
 <title>Sunday Board</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800&family=DotGothic16&display=swap" rel="stylesheet">
 <style>
 :root{
   --pitch:#0A1410;
@@ -224,6 +224,98 @@ body.noyb .yb{display:none}
 #live.prime .game .lp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
   overflow:hidden;font-size:calc(.3 * var(--u2));line-height:1.2;color:#DCE7E0;font-weight:500;margin-top:calc(.06 * var(--u))}
 #live.prime .game .lp b{color:var(--flag);font-weight:700;letter-spacing:.01em;margin-right:.5em}
+/* ---- bet highlight mode: one game, every bet on it as a meter ----
+   Sized in em off one font size the layout sets from the space it has
+   (27px at full size), so the whole screen scales together. */
+#live.betmode{display:block}
+body.betmoding #bets{display:none}
+.bm{height:100%;display:flex;flex-direction:column;gap:.65em;color:var(--chalk);font-family:'Barlow Condensed',sans-serif}
+.bm .led{font-family:'DotGothic16',monospace;text-shadow:0 0 .5em rgba(255,176,0,.55)}
+.bm .ledg{font-family:'DotGothic16',monospace;text-shadow:0 0 .45em rgba(63,192,122,.6)}
+.bm-top{flex:0 0 46%;display:flex;gap:.8em;min-height:0}
+.bm-sb{flex:1.5;display:flex;flex-direction:column;background:#111A15;border:2px solid var(--line);border-radius:.5em;overflow:hidden;min-width:0}
+.bm-row{flex:1;display:flex;min-height:0;border-bottom:2px solid var(--pitch)}
+.bm-row .ab{flex:none;width:7.6em;background:var(--tc);display:flex;align-items:center;justify-content:center}
+.bm-row .ab span{font-weight:800;font-size:3.3em;line-height:1}
+.bm-row .bd{flex:1;background:var(--tb);display:flex;align-items:center;gap:.8em;padding:0 1.1em;min-width:0}
+.bm-row .nm{display:flex;flex-direction:column;gap:.3em;min-width:0}
+.bm-row .nm b{font-size:1.45em;font-weight:700;white-space:nowrap}
+.bm-row .nm b i{font-style:normal;color:var(--flag);font-size:.75em;margin-left:.3em}
+.bm-row .tos{display:flex;gap:.33em}
+.bm-row .tos i{width:1.1em;height:.26em;border-radius:.13em;background:rgba(255,255,255,.2)}
+.bm-row .tos i.on{background:var(--ta)}
+.bm-row .sc{font-weight:800;font-size:5.1em;line-height:1;font-variant-numeric:tabular-nums;margin-left:.2em}
+.bm-row.lose .sc{color:#C9D2DC}
+.bm-chip{font-weight:700;font-size:.95em;border-radius:999px;padding:.15em .6em;white-space:nowrap}
+.bm-chip.good{color:#3FC07A;background:#172A1D}.bm-chip.bad{color:#E5566F;background:#2C1A20}.bm-chip.even{color:var(--flag);background:#2A2410}
+.bm-dd{flex:0 0 28%;display:flex;align-items:center;gap:1em;padding:0 1em;background:#0E1712}
+.bm-dd .q{display:flex;flex-direction:column;gap:.1em;min-width:8.5em}
+.bm-dd .q .clock{font-family:'DotGothic16',monospace;font-size:1.45em;color:var(--flag);white-space:pre;text-shadow:0 0 .5em rgba(255,176,0,.55)}
+.bm-dd .q b{font-size:1.12em;font-weight:700;white-space:nowrap}
+.bm-field{flex:1;min-width:0;--u:5em}
+.bm-field .yb{margin:0}
+.bm-dd .wp{font-size:.9em;color:var(--sideline);text-align:right;line-height:1.15;min-width:4.5em}
+.bm-jp{flex:1;min-width:0;border-radius:.65em;padding:.55em;display:flex;
+  background-color:#1C1406;background-image:radial-gradient(circle,#FFE39A 0 .11em,rgba(255,176,0,.45) .15em,transparent .26em);background-size:.8em .8em}
+.bm-jp.done{background-color:#0E2416;background-image:radial-gradient(circle,#C8FFD9 0 .11em,rgba(63,192,122,.55) .15em,transparent .26em)}
+.bm-jp>div{flex:1;background:#0D0A04;border-radius:.4em;padding:.7em .95em;display:flex;flex-direction:column;gap:.35em;min-width:0}
+.bm-jp .hd{display:flex;align-items:baseline;gap:.5em;white-space:nowrap}
+.bm-jp .hd b{font-size:1.2em;font-weight:800;color:#FFE39A}
+.bm-jp .hd span{font-size:.95em;color:var(--sideline);overflow:hidden;text-overflow:ellipsis}
+.bm-jp .hd em{margin-left:auto;font-style:normal;font-size:.95em;color:var(--flag);font-weight:700}
+.bm-jp .pay{display:flex;align-items:baseline;gap:.6em}
+.bm-jp .pay .led{font-size:3.1em;line-height:1;color:var(--flag)}
+.bm-jp .pay span{font-size:.9em;color:var(--sideline)}
+.bm-reels{flex:1;display:flex;gap:.3em;min-height:0}
+.bm-reel{flex:1;min-width:0;border:2px solid #3A3628;background:#15140F;border-radius:.3em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.22em;padding:.2em .15em;overflow:hidden}
+.bm-reel .led,.bm-reel .ledg{font-size:1.55em;line-height:1}
+.bm-reel .bar{width:80%;height:.3em;background:#221A08;border-radius:.15em;overflow:hidden}
+.bm-reel .bar i{display:block;height:100%}
+.bm-reel .nm{font-size:.67em;line-height:1.1;color:#C7D6CC;text-align:center;font-weight:600}
+.bm-reel.hit{border-color:#3FC07A;background:#11261A}.bm-reel.hit .ledg{color:#3FC07A}.bm-reel.hit .bar i{background:#3FC07A}
+.bm-reel.live{border-color:var(--flag);background:#1F1A0A}.bm-reel.live .led{color:var(--flag)}.bm-reel.live .bar i{background:var(--flag)}
+.bm-reel.dead{border-color:#6B2A35;background:#1E1215}.bm-reel.dead .led{color:#E5566F;text-shadow:none}.bm-reel.dead .bar i{background:#E5566F}
+.bm-reel.wait .led{color:var(--sideline);text-shadow:none}
+.bm-rail{flex:1;min-height:0;display:grid;gap:.65em}
+.bm-card{background:#111A15;border:2px solid var(--line);border-radius:.5em;padding:.55em .75em;display:flex;flex-direction:column;gap:.25em;min-width:0;min-height:0;overflow:hidden}
+.bm-card.near{border-color:var(--flag)}.bm-card.won{border-color:#3FC07A}.bm-card.lost{opacity:.55}
+.bm-card .hd{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .4em;white-space:nowrap}
+.bm-card .hd b{font-size:1.1em;font-weight:700;overflow:hidden;text-overflow:ellipsis}
+.bm-card .hd span{font-size:.78em;color:var(--sideline)}
+.bm-card .by{font-size:.7em;color:var(--sideline);font-weight:600}
+.bm-dial{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.15em}
+.bm-dial svg{width:100%;max-width:11em;flex:1 1 auto;min-height:0}
+.bm-dial .led,.bm-dial .ledg{font-size:2em;line-height:1}
+.bm-dial .led small,.bm-dial .ledg small{font-size:.5em;color:var(--sideline);text-shadow:none}
+.bm-tag{align-self:center;font-weight:700;font-size:.78em;border-radius:999px;padding:.12em .6em;white-space:nowrap;color:var(--flag);background:#2A2410}
+.bm-tag.good{color:#3FC07A;background:#172A1D}.bm-tag.bad{color:#E5566F;background:#2C1A20}
+.bm-list{flex:1;display:flex;flex-direction:column;justify-content:space-around;min-height:0;gap:.2em}
+.bm-li{display:flex;align-items:center;gap:.5em;font-size:1em;font-weight:700;white-space:nowrap;min-width:0}
+.bm-li .bulb{width:1em;height:1em;border-radius:50%;flex:none;background:#2A2A22;border:2px solid #3A3628;box-sizing:border-box}
+.bm-li.big .bulb{width:2.1em;height:2.1em}
+.bm-li .bulb.on{background:#3FC07A;border-color:#3FC07A;box-shadow:0 0 .6em rgba(63,192,122,.9)}
+.bm-li .bulb.live{border-color:var(--flag)}
+.bm-li .bulb.dead{background:#6B2A35;border-color:#E5566F}
+.bm-li .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.bm-li .t small{display:block;font-size:.72em;color:var(--sideline);font-weight:600}
+.bm-li .v{color:var(--flag)}.bm-li.hit .v{color:#3FC07A}.bm-li.dead{color:var(--sideline)}.bm-li.dead .v{color:#E5566F}
+.bm-foot{flex:none;display:flex;align-items:center;gap:.8em;padding:.4em .9em;background:#141220;border:2px solid #2E2848;border-radius:.5em;font-size:1em;font-weight:700;white-space:nowrap;overflow:hidden}
+.bm-foot .sum{color:var(--sideline)}.bm-foot .sum .led{color:var(--flag)}
+.bm-foot .me b{color:#C9A0FF}.bm-foot .opp{color:#FFB3AC}.bm-foot .opp b{color:#FF7A6E}
+.bm-foot .sep{color:#2E2848}
+/* the cash banner: over the game area for a few seconds when a bet or a leg lands */
+#bmCash{position:fixed;z-index:60;display:flex;padding:.8em;border-radius:.8em;box-sizing:border-box;font-family:'Barlow Condensed',sans-serif;color:var(--chalk);
+  background-color:#0E2416;background-image:radial-gradient(circle,#C8FFD9 0 .14em,rgba(63,192,122,.55) .19em,transparent .33em);background-size:1em 1em;animation:bmIn .35s ease-out}
+#bmCash>div{flex:1;background:#06140B;border-radius:.45em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.45em;text-align:center;padding:.5em}
+#bmCash .k{font-size:1.4em;font-weight:700;color:#C8FFD9}
+#bmCash .big{font-family:'DotGothic16',monospace;font-size:7.5em;line-height:.9;color:#3FC07A;text-shadow:0 0 .1em rgba(63,192,122,.8)}
+#bmCash .pay{font-family:'DotGothic16',monospace;font-size:3.6em;line-height:1;color:#E9FFF0;text-shadow:0 0 .1em rgba(63,192,122,.8)}
+#bmCash .legs{display:flex;flex-wrap:wrap;justify-content:center;gap:.4em 1.3em;font-size:1.15em;font-weight:700}
+#bmCash .legs span{display:flex;align-items:center;gap:.4em}
+#bmCash .legs i{width:.8em;height:.8em;border-radius:50%;background:#3FC07A;box-shadow:0 0 .5em rgba(63,192,122,.9)}
+#bmCash .legs i.no{background:#2A2A22;box-shadow:none;border:2px solid var(--flag);box-sizing:border-box}
+#bmCash .still{font-size:1em;color:var(--sideline);font-weight:600}
+@keyframes bmIn{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
 .pside{min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:calc(.9 * var(--pu));
   font-size:var(--pu);color:var(--chalk);padding:calc(.2 * var(--pu)) calc(.4 * var(--pu))}
 .pside h3{margin:0 0 calc(.3 * var(--pu));font-size:calc(.8 * var(--pu));letter-spacing:.01em;color:var(--sideline);font-weight:700}
@@ -1001,6 +1093,7 @@ body.tint #empty.lobby .sg div{color:#C7D6CC}
     </select></label>
   <p class="note" style="margin:.1rem 0 .4rem">The spotlit game grows to four times its size where it sits. Big moments are a close finish (the Alerts tab's close-game rule, or overtime) and a red-zone trip in a game where you have a fantasy starter or a live bet. Click any card to pin it there; click it again, or press <kbd>Esc</kbd>, to let go. Clicking a big moment waves it off until it is over. Needs three or more live games.</p>
   <label>Prime-time layout for a single game <input type="checkbox" id="sPrime"></label>
+  <label>Bet highlight mode <input type="checkbox" id="sBetMode"></label>
   <label>Recap when the games are over <input type="checkbox" id="sRecap"></label>
   <label>Pregame screen before the first kick <input type="checkbox" id="sLobby"></label>
   <p class="note" style="margin:.1rem 0 .4rem">Before the first kick the board shows a countdown and the friends’ bet code, with these panels taking turns underneath. A bet landing while it is up takes the screen for a few seconds.</p>
@@ -1247,7 +1340,7 @@ body.tint #empty.lobby .sg div{color:#C7D6CC}
 
 /* Bump on every change. Shown on the start screen and in Settings so you can
    tell at a glance whether the browser is running the file you just uploaded. */
-var BUILD = 'build 2026-11-26e';
+var BUILD = 'build 2026-12-03a';
 
 var API = 'https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard';
 var SUM = 'https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary';
@@ -1255,7 +1348,7 @@ var SUM = 'https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary';
 var TEAMS = ['ARI','ATL','BAL','BUF','CAR','CHI','CIN','CLE','DAL','DEN','DET','GB','HOU','IND',
   'JAX','KC','LAC','LAR','LV','MIA','MIN','NE','NO','NYG','NYJ','PHI','PIT','SEA','SF','TB','TEN','WSH'];
 
-var DEFAULTS = {interval:5, sound:true, td:true, fg:true, to:true, final:true,
+var DEFAULTS = {betMode:false, interval:5, sound:true, td:true, fg:true, to:true, final:true,
   yards:35, dur:12, minShow:4, order:'kick', focusId:'', cfgSync:false, myName:'', guestCode:'', pinId:'', showNet:true, showWp:true, spot:'auto', field:true, prime:true, fav:'', today:false, scale:1, delay:0,
   deep:true,
   govee:false,                  // never on by default: another copy of this page
@@ -1427,6 +1520,7 @@ var SOUNDS = {
   FANTASY: [[587,0,.1],[784,.11,.1],[988,.22,.12],[1175,.34,.4]],
   AGAINST: [[494,0,.12],[415,.13,.12],[330,.27,.32]],
   CASH: [[660,0,.09],[880,.1,.09],[1320,.2,.35]],
+  JACKPOT: [[784,0,.07],[988,.08,.07],[1175,.16,.07],[1568,.24,.07],[1175,.32,.07],[1568,.4,.07],[2093,.48,.5]],
   BUST: [[311,0,.18],[233,.2,.4]],
   SWEAT: [[740,0,.08],[740,.14,.08]],
   HOT: [[880,0,.12],[880,.16,.12],[880,.32,.12],[1319,.48,.42]],
@@ -2516,6 +2610,9 @@ window.addEventListener('resize', function(){ setTimeout(trimStrips, 50); });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(trimStrips);
 function renderBoard(){
   suUnit();                 // every screen has a header and strips, cards or not
+  // bet highlight mode is decided again below; any other screen is without it
+  document.getElementById('live').classList.remove('betmode');
+  document.body.classList.remove('betmoding');
   var games = window.__games || [];
   /* The lobby counts down to the next kickoff whenever it is, so it works off
      the whole upcoming list rather than whatever the strips are filtered to. */
@@ -2650,6 +2747,10 @@ function renderBoard(){
   document.documentElement.style.setProperty('--cols', cols);
   live.forEach(noteClock);
   PRIME_G = prime ? live[0] : null;
+  var bm = prime && cfg.betMode && gameBets(live[0]).length > 0;
+  box.classList.toggle('betmode', bm);
+  document.body.classList.toggle('betmoding', bm);
+  if (bm){ W = box.clientWidth; H = box.clientHeight; }     // the bet strip has just gone: measure again
   /* Only ever a cell the grid had already left empty: never one of its own.
      It waits half a minute before taking one, though. Through the four o'clock
      changeover the live count moves every few seconds as the early games end and
@@ -2661,7 +2762,7 @@ function renderBoard(){
   else if (!QRP.roomAt) QRP.roomAt = Date.now();
   var spare = (room && (QRP.inCell || Date.now() - QRP.roomAt > 30000)) ? qrTile() : '';
   QRP.inCell = !!spare;
-  var html = live.map(card).join('') + spare + (prime ? primeSide(live[0], W, H) : '');
+  var html = bm ? betModeHTML(live[0], W, H) : live.map(card).join('') + spare + (prime ? primeSide(live[0], W, H) : '');
   /* Most polls change a clock and nothing else, but during a TV break or at
      halftime nothing changes at all. Then the board is left exactly as it is:
      no rebuild, no re-measuring, no tickers restarting. */
@@ -2669,6 +2770,7 @@ function renderBoard(){
   if (sig === LASTSIG){ SKIPS++; diagnose(live); return; }
   LASTSIG = sig;
   box.innerHTML = html;
+  if (bm){ qrTick(); collectTickers(); diagnose(live); return; }
   if (SPOT.id){
     /* Pin the block where the card already sits, nudged left or up if it would
        hang off the edge. The other cards flow around it in the same order, and
@@ -3626,6 +3728,250 @@ function primeSide(g, W, H){
     }).join('') + '</div></section>');
   }
   return '<aside class="pside" style="--pu:' + pu.toFixed(1) + 'px">' + out.join('') + '</aside>';
+}
+
+/* ---- bet highlight mode ----
+   The single-game view turned into a sweat board (Settings > Board > Bet
+   highlight mode): the scoreboard with downs and field position on top, the
+   biggest live parlay in a lit marquee beside it, every other bet on the game
+   as a meter along the rail (a dial for yardage and totals, bulbs for
+   touchdowns, a row of lights for each parlay), and the fantasy players in
+   the game along the bottom. When a bet or a parlay leg lands, a cash banner
+   takes the game area for a few seconds with its own sound. */
+function gameBets(g){
+  return BETS.filter(function(b){
+    return b.legs.some(function(l){
+      var ls = legState(l), gg = ls.g || (l.team ? gameFor(l.team) : (isPlayerLeg(l) ? gameForLeg(l) : null));
+      return gg && String(gg.id) === String(g.id);
+    });
+  });
+}
+function oddsTxt(o){ return o ? (o > 0 ? '+' : '−') + Math.abs(o) : ''; }
+function betPays(b){ return b.stake && b.odds ? b.stake * decimalOdds(b.odds) : 0; }
+function betName(b){ return b.legs.length > 1 ? b.legs.length + '-leg ' + (/sgp/i.test(b.src || '') ? 'SGP' : 'parlay') : legShort(b.legs[0]); }
+function legShort(leg){
+  if (isPlayerLeg(leg)){
+    var nm = shortName(leg.player || '');
+    if (leg.type === 'td') return nm + ' TD';
+    if (leg.type === 'ftd') return nm + ' 1st TD';
+    var unit = String(leg.label || '').replace(/^.*?\b[ou]\d+(?:\.\d+)?\s*/i, '');
+    return leg.side === 'over' ? nm + ' ' + (Math.floor(leg.line) + 1) + '+ ' + unit : nm + ' u' + leg.line + ' ' + unit;
+  }
+  if (leg.type === 'ml') return leg.team + ' ML';
+  if (leg.type === 'spread') return leg.team + ' ' + (leg.line > 0 ? '+' : '') + leg.line;
+  if (leg.type === 'total') return (leg.side === 'over' ? 'Over ' : 'Under ') + leg.line;
+  return leg.label || '';
+}
+/* How one leg reads in a window or a row: a big value, how full its bar is,
+   and which of hit / live / dead / waiting it is. */
+function legView(leg, ls){
+  var st = ls.state, v = {cls: st === 'live' ? 'live' : 'wait', big:'–', pct:0};
+  if (st === 'won') return {cls:'hit', big:'✓', pct:100};
+  if (st === 'lost') v.cls = 'dead';
+  if (leg.type === 'prop'){
+    var tgt = leg.side === 'over' ? Math.floor(leg.line) + 1 : leg.line;
+    v.big = String(ls.cur || 0); v.pct = Math.min(100, Math.round((ls.cur || 0) / Math.max(1, tgt) * 100));
+  } else if (leg.type === 'total'){
+    v.big = ls.cur === null || ls.cur === undefined ? '–' : String(ls.cur);
+    v.pct = Math.min(100, Math.round((ls.cur || 0) / Math.max(1, leg.line) * 100));
+  } else if (leg.type === 'ml' || leg.type === 'spread'){
+    if (ls.margin !== undefined){ v.big = (ls.margin > 0 ? '+' : '') + ls.margin; v.pct = ls.good ? 100 : 30; }
+  } else if (st !== 'lost') v.big = '?';
+  if (st === 'lost') v.big = '✗';
+  return v;
+}
+function bmLed(cls){ return cls === 'hit' ? 'ledg' : 'led'; }
+/* Projected finish off the share of the game played so far. */
+function bmPace(cur, g){
+  if (!g || g.state !== 'in') return null;
+  var done = g.period > 4 ? 3600 : (g.period - 1) * 900 + (900 - (clockSecs(g.clock) || 0));
+  return done >= 600 ? Math.round(cur * 3600 / done) : null;
+}
+function bmDial(b, leg, ls, g){
+  var over = leg.side !== 'under', tgt = over ? Math.floor(leg.line) + 1 : leg.line;
+  var cur = ls.cur || 0, max = Math.max(tgt * 1.3, cur * 1.05, 1);
+  var f = Math.min(1, cur / max), ft = Math.min(1, tgt / max), A = Math.PI * 120;
+  var a = Math.PI * (1 - f), at = Math.PI * (1 - ft), r = function(x){ return Math.round(x * 10) / 10; };
+  var won = ls.state === 'won', lost = ls.state === 'lost';
+  var col = won || (!over && !lost) ? '#3FC07A' : lost ? '#E5566F' : '#FFB000';
+  var pace = bmPace(cur, g), note, tone = '';
+  if (won){ note = 'Cashed'; tone = 'good'; }
+  else if (lost){ note = 'Busted'; tone = 'bad'; }
+  else if (over) note = (tgt - cur) + ' to go' + (pace !== null ? ' · on pace ' + pace : '');
+  else { note = r(leg.line - cur) + ' of room' + (pace !== null ? ' · on pace ' + pace : ''); tone = 'good'; }
+  var name = leg.type === 'total' ? (over ? 'Over ' : 'Under ') + leg.line + ' points' : legShort(leg);
+  var pays = betPays(b);
+  return {w:1, cls:(won ? 'won' : lost ? 'lost' : (ls.state === 'live' && sweating(leg, ls) ? 'near' : '')),
+    html:'<div class="hd"><b>' + esc(name) + '</b><span>' + esc(oddsTxt(b.odds) + (pays ? ' · ' + money(pays) : '')) + '</span></div>' +
+      (b.by ? '<div class="by">' + esc(b.by) + '</div>' : '') +
+      '<div class="bm-dial"><svg viewBox="0 0 300 165" aria-hidden="true">' +
+        '<path d="M 30 150 A 120 120 0 0 1 270 150" fill="none" stroke="#1F2B24" stroke-width="26"/>' +
+        '<path d="M 30 150 A 120 120 0 0 1 270 150" fill="none" stroke="' + col + '" stroke-width="26" stroke-dasharray="' + r(A * f) + ' 999"/>' +
+        '<line x1="' + r(150 + 104 * Math.cos(at)) + '" y1="' + r(150 - 104 * Math.sin(at)) + '" x2="' + r(150 + 140 * Math.cos(at)) + '" y2="' + r(150 - 140 * Math.sin(at)) + '" stroke="#F2F5F0" stroke-width="5"/>' +
+        '<line x1="150" y1="150" x2="' + r(150 + 104 * Math.cos(a)) + '" y2="' + r(150 - 104 * Math.sin(a)) + '" stroke="#FFE39A" stroke-width="6" stroke-linecap="round"/>' +
+        '<circle cx="150" cy="150" r="12" fill="#FFE39A"/></svg>' +
+      '<div class="' + (won ? 'ledg' : 'led') + '" style="color:' + col + '">' + cur + '<small> / ' + (over ? tgt : 'u' + leg.line) + '</small></div></div>' +
+      '<div class="bm-tag ' + tone + '">' + esc(note) + '</div>'};
+}
+function bmTdCard(list){
+  var rows = list.map(function(x){
+    var st = x.ls.state, pays = betPays(x.b);
+    var on = st === 'won', dead = st === 'lost';
+    return '<div class="bm-li big' + (on ? ' hit' : dead ? ' dead' : '') + '"><span class="bulb' + (on ? ' on' : dead ? ' dead' : (st === 'live' ? ' live' : '')) + '"></span>' +
+      '<span class="t">' + esc(shortName(x.leg.player || '') + (x.leg.type === 'ftd' ? ' (first TD)' : '')) +
+      (on ? ' <span class="ledg" style="color:#3FC07A;font-size:.85em">CASHED</span>' : '') +
+      '<small>' + esc(oddsTxt(x.b.odds) + (pays ? ' · ' + money(pays) : '') + (x.b.by ? ' · ' + x.b.by : '') + ' · ' +
+        (on ? 'scored' : dead ? (x.leg.type === 'ftd' && x.ls.first ? 'first TD: ' + x.ls.first.name : 'no touchdown') : 'not yet')) + '</small></span></div>';
+  }).join('');
+  return {w:1.15, cls: list.some(function(x){ return x.ls.state === 'won'; }) ? 'won' : '',
+    html:'<div class="hd"><b>' + (list.length > 1 ? 'Touchdowns' : 'Anytime touchdown') + '</b></div><div class="bm-list">' + rows + '</div>'};
+}
+function bmParlayCard(b){
+  var s = betState(b), pays = betPays(b), left = s.n - s.hit;
+  var rows = b.legs.map(function(l, i){
+    var ls = s.legs[i], v = legView(l, ls);
+    return '<div class="bm-li ' + v.cls + '"><span class="bulb' + (v.cls === 'hit' ? ' on' : v.cls === 'dead' ? ' dead' : v.cls === 'live' ? ' live' : '') + '"></span>' +
+      '<span class="t">' + esc(legShort(l)) + '</span><span class="v ' + bmLed(v.cls) + '">' + esc(v.big) + '</span></div>';
+  }).join('');
+  var tag = s.state === 'won' ? ['Cashed', 'good'] : s.state === 'lost' ? ['Dead', 'bad']
+          : [left === 1 ? 'One leg from cashing' : s.hit + ' of ' + s.n + ' in', ''];
+  return {w:1.2, cls: s.state === 'won' ? 'won' : s.state === 'lost' ? 'lost' : (left === 1 ? 'near' : ''),
+    html:'<div class="hd"><b>' + esc(betName(b)) + '</b><span>' + esc(oddsTxt(b.odds)) +
+      (pays ? ' · <span class="led" style="color:var(--flag)">' + esc(money(pays)) + '</span>' : '') + '</span></div>' +
+      (b.by ? '<div class="by">' + esc(b.by) + '</div>' : '') +
+      '<div class="bm-list">' + rows + '</div><div class="bm-tag ' + tag[1] + '">' + esc(tag[0]) + '</div>'};
+}
+function bmTeam(g, t, side, chips){
+  var has = g.possession && String(g.possession) === String(t.id);
+  var other = side === 'away' ? g.home : g.away;
+  var tos = g.state === 'in' && g.tos ? g.tos[side] : null, pips = '';
+  if (tos !== null && tos !== undefined) for (var i = 0; i < 3; i++) pips += '<i class="' + (i < tos ? 'on' : '') + '"></i>';
+  // the abbreviation on the team's colour, the rest of the row a darker shade of it
+  var tc = tint(t.color, t.alt, 0.19);
+  return '<div class="bm-row' + (t.score < other.score ? ' lose' : '') + '" style="--tc:' + tc +
+      ';--tb:' + bmShade(tc, 0.5) + ';--ta:#FFD100">' +
+    '<div class="ab"><span>' + esc(t.abbr) + '</span></div><div class="bd"><div class="nm"><b>' + esc(t.name || t.abbr) +
+      (has ? '<i>◀ ball</i>' : '') + '</b><span class="tos">' + pips + '</span></div><span style="flex:1"></span>' +
+      (chips || []).join('') + '<div class="sc">' + t.score + '</div></div></div>';
+}
+function bmShade(col, k){
+  var m = /rgb\((\d+),(\d+),(\d+)\)/.exec(String(col || ''));
+  if (!m) return '#111A15';
+  return 'rgb(' + [m[1], m[2], m[3]].map(function(v){ return Math.round(v * k); }).join(',') + ')';
+}
+function betModeHTML(g, W, H){
+  var bets = gameBets(g);
+  bets.forEach(function(b){ BMKNOWN[b.id] = 1; });
+  var fs = Math.max(11, Math.min(W / 1864, H / 960) * 27);
+  // the marquee: the parlay paying the most that is still alive
+  var parlays = bets.filter(function(b){ return b.legs.length > 1; });
+  var alive = parlays.filter(function(b){ return betState(b).state !== 'lost'; });
+  var jp = (alive.length ? alive : parlays).slice().sort(function(a, b){ return decimalOdds(b.odds || 100) - decimalOdds(a.odds || 100); })[0] || null;
+  var chips = {away:[], home:[]}, cards = [], tds = [];
+  bets.forEach(function(b){
+    if (b === jp) return;
+    if (b.legs.length > 1){ cards.push(bmParlayCard(b)); return; }
+    var leg = b.legs[0], ls = legState(leg);
+    if (leg.type === 'ml' || leg.type === 'spread'){
+      var side = betSide(leg, g) || 'away', m = ls.margin;
+      var txt = (leg.type === 'ml' ? 'ML ' : (leg.line > 0 ? '+' : '') + leg.line + ' ') +
+        (ls.state === 'won' ? 'cashed' : ls.state === 'lost' ? 'lost' : m === undefined ? oddsTxt(b.odds) :
+         leg.type === 'ml' ? (m > 0 ? 'winning by ' + m : m < 0 ? 'down ' + (-m) : 'tied') :
+         (m > 0 ? 'covering by ' + m : m < 0 ? 'short by ' + (-m) : 'on the number'));
+      var tone = ls.state === 'won' || (ls.state !== 'lost' && m > 0) ? 'good' : (ls.state === 'lost' || m < 0) ? 'bad' : 'even';
+      chips[side].push('<span class="bm-chip ' + tone + '">' + esc((b.by ? b.by + ' ' : '') + txt) + '</span>');
+      return;
+    }
+    if (leg.type === 'td' || leg.type === 'ftd'){ tds.push({b:b, leg:leg, ls:ls}); return; }
+    if (leg.type === 'prop' || leg.type === 'total'){ cards.push(bmDial(b, leg, ls, g)); return; }
+    cards.push(bmParlayCard(b));
+  });
+  if (tds.length) cards.splice(Math.min(2, cards.length), 0, bmTdCard(tds));
+
+  var sp = fieldSpot(g), wp = '';
+  if (g.wp !== null && g.wp !== undefined){
+    var homeUp = g.wp >= 0.5;
+    wp = esc(homeUp ? g.home.abbr : g.away.abbr) + ' ' + Math.round((homeUp ? g.wp : 1 - g.wp) * 100) + '%<br>to win';
+  }
+  var sb = '<div class="bm-sb">' + bmTeam(g, g.away, 'away', chips.away) + bmTeam(g, g.home, 'home', chips.home) +
+    '<div class="bm-dd"><div class="q"><span class="clock" data-c="' + esc(g.id) + '" data-q="' + esc(qLabel(g)) + '">' + esc(quarter(g)) + '</span>' +
+      '<b>' + esc(g.dd || (sp ? '' : g.detail || '')) + '</b></div>' +
+      '<div class="bm-field">' + fieldBar(g) + '</div><div class="wp">' + wp + '</div></div></div>';
+
+  var mq = '';
+  if (jp){
+    var s = betState(jp), pays = betPays(jp), left = s.n - s.hit;
+    var reels = jp.legs.map(function(l, i){
+      var v = legView(l, s.legs[i]);
+      return '<div class="bm-reel ' + v.cls + '"><div class="' + bmLed(v.cls) + '">' + esc(v.big) + '</div>' +
+        '<div class="bar"><i style="width:' + v.pct + '%"></i></div><div class="nm">' + esc(legShort(l)) + '</div></div>';
+    }).join('');
+    mq = '<div class="bm-jp' + (s.state === 'won' ? ' done' : '') + '"><div>' +
+      '<div class="hd"><b>' + esc(betName(jp)) + '</b><span>' + esc(oddsTxt(jp.odds) + (jp.stake ? ' · $' + jp.stake : '') + (jp.by ? ' · ' + jp.by : '')) + '</span>' +
+        '<em>' + s.hit + ' of ' + s.n + ' in</em></div>' +
+      '<div class="pay"><div class="' + (s.state === 'won' ? 'ledg' : 'led') + '"' + (s.state === 'won' ? ' style="color:#3FC07A;font-size:3.1em;line-height:1"' : '') + '>' +
+        esc(pays ? money(pays) : oddsTxt(jp.odds)) + '</div><span>' +
+        esc(s.state === 'won' ? 'cashed' : s.state === 'lost' ? 'busted' : left === 1 ? 'one leg from cashing' : left + ' legs from cashing') + '</span></div>' +
+      '<div class="bm-reels">' + reels + '</div></div></div>';
+  }
+
+  var rail = '';
+  if (cards.length){
+    var two = cards.length > 5;
+    var cols = two ? 'repeat(' + Math.ceil(cards.length / 2) + ',minmax(0,1fr))'
+                   : cards.map(function(c){ return 'minmax(0,' + c.w + 'fr)'; }).join(' ');
+    rail = '<div class="bm-rail" style="grid-template-columns:' + cols + (two ? ';grid-template-rows:1fr 1fr' : '') + '">' +
+      cards.map(function(c){ return '<div class="bm-card ' + c.cls + '">' + c.html + '</div>'; }).join('') + '</div>';
+  }
+
+  // the money on this game, then the fantasy players in it
+  var staked = 0, most = 0;
+  bets.forEach(function(b){ if (b.stake){ staked += b.stake; if (betState(b).state !== 'lost') most += betPays(b); } });
+  var foot = '<span class="sum">' + bets.length + ' bet' + (bets.length === 1 ? '' : 's') +
+    (staked ? ' · ' + money(staked) + ' in · <span class="led">' + money(most) + '</span> if it all cashes' : '') + '</span>';
+  var fan = fanIn(g);
+  if (fan.length){
+    foot += '<span class="sep">|</span>' + fan.slice(0, 9).map(function(e){
+      var v = fanPts(e);
+      return '<span class="' + (e.side === 'opp' ? 'opp' : 'me') + '">' + (e.side === 'opp' ? 'Opp: ' : '') +
+        esc(shortName(e.name)) + ' <b>' + (v === null ? '–' : fmtPts(v)) + '</b></span>';
+    }).join('');
+  }
+  if (!rail && !mq) rail = '<div class="bm-rail"></div>';
+  return '<div class="bm" style="font-size:' + fs.toFixed(1) + 'px">' +
+    '<div class="bm-top"' + (rail ? '' : ' style="flex:1"') + '>' + sb + mq + '</div>' + rail +
+    '<div class="bm-foot">' + foot + '</div></div>';
+}
+
+/* The cash banner over the game area. Twelve seconds for a bet that cashes,
+   six for a parlay leg. */
+var BMCASH = null, BMKNOWN = Object.create(null);
+function bmCash(b, kind, leg, ls){
+  var box = document.getElementById('live');
+  if (!box.classList.contains('betmode') || !PRIME_G) return;
+  // a bet typed in after its leg already landed is news to nobody: no banner
+  if (!BMKNOWN[b.id]) return;
+  if (gameBets(PRIME_G).indexOf(b) < 0) return;
+  var s = betState(b), pays = betPays(b), legHit = /LEG HIT/.test(kind);
+  var legs = b.legs.length > 1 ? '<div class="legs">' + b.legs.map(function(l, i){
+    var on = s.legs[i].state === 'won';
+    return '<span><i class="' + (on ? '' : 'no') + '"></i>' + esc(legShort(l)) + (l === leg ? ' · just now' : '') + '</span>';
+  }).join('') + '</div>' : '';
+  var still = gameBets(PRIME_G).filter(function(x){ return x !== b && betState(x).state === 'live'; }).slice(0, 4)
+    .map(function(x){ return betName(x); }).join(' · ');
+  var el = document.getElementById('bmCash');
+  if (!el){ el = document.createElement('div'); el.id = 'bmCash'; document.body.appendChild(el); }
+  var r = box.getBoundingClientRect();
+  el.style.left = r.left + 'px'; el.style.top = r.top + 'px'; el.style.width = r.width + 'px'; el.style.height = r.height + 'px';
+  el.style.fontSize = Math.max(11, Math.min(r.width / 1864, r.height / 960) * 27).toFixed(1) + 'px';
+  el.innerHTML = '<div><div class="k">' + esc(betName(b) + (b.odds ? ' · ' + oddsTxt(b.odds) : '') + (b.by ? ' · ' + b.by : '')) + '</div>' +
+    '<div class="big">' + (legHit ? 'LEG HIT' : 'CASHED') + '</div>' +
+    '<div class="pay">' + esc(legHit ? s.hit + ' of ' + s.n + ' in' : (pays ? '$' + b.stake + ' → ' + money(pays) : legShort(leg))) + '</div>' +
+    legs + (still ? '<div class="still">Still live: ' + esc(still) + '</div>' : '') + '</div>';
+  el.style.display = 'flex';
+  setTimeout(function(){ tones(SOUNDS.JACKPOT); }, 700);
+  clearTimeout(BMCASH);
+  BMCASH = setTimeout(function(){ el.style.display = 'none'; }, legHit ? 6000 : 12000);
 }
 
 /* ---- spotlight ----
@@ -6712,6 +7058,7 @@ function sweating(leg, ls){
 }
 
 function betBanner(b, leg, ls, kind, tone){
+  if (/CASHED|LEG HIT/.test(kind)) try { bmCash(b, kind, leg, ls); } catch(e){}
   var g = (ls && ls.g) || gameFor(leg.team) || {id:'bet-' + b.id, who:[],
     away:{id:'x', abbr:leg.team || '', score:0}, home:{id:'y', abbr:'', score:0}};
   var body = kind === 'PARLAY CASHED'
@@ -8507,7 +8854,7 @@ bind('sInterval','interval','num'); bind('sSound','sound','bool');
 bind('sTD','td','bool'); bind('sFG','fg','bool'); bind('sTO','to','bool');
 bind('sFinal','final','bool'); bind('sYards','yards','num'); bind('sDur','dur','num');
 bind('sMinShow','minShow','num'); bind('sOrder','order','str');
-bind('sSpot','spot','str'); bind('sShowNet','showNet','bool'); bind('sShowWp','showWp','bool'); bind('sPrime','prime','bool');
+bind('sSpot','spot','str'); bind('sShowNet','showNet','bool'); bind('sShowWp','showWp','bool'); bind('sPrime','prime','bool'); bind('sBetMode','betMode','bool');
 bind('sCloseMin','closeMin','num'); bind('sCloseMargin','closeMargin','num');
 bind('sTimeouts','timeouts','bool'); bind('sField','field','bool');
 bind('sFav','fav','str'); bind('sToday','today','bool'); bind('sScale','scale','num');
@@ -8711,6 +9058,7 @@ var TIPS = {
   sScale: 'How big the type on the cards is. Auto-fit measures the real cards and grows the scores until something would spill; the fixed sizes override that, and the biggest ones drop the records, the down-and-distance line and the timeout pips to make room.',
   sOrder: 'By kickoff keeps each game in the same place all afternoon, so you learn where to look. Most interesting first reshuffles as games heat up, which is livelier but moves things under you.',
   sSpot: 'A spotlit game grows to four times its size where it sits. Auto picks up big moments on its own; manual only ever spotlights a card you click.',
+  sBetMode: 'For the single-game layout: the scoreboard on top with downs and field position, every bet on the game as a live meter (dials for yardage, bulbs for touchdowns, lights for parlays), your biggest parlay in a lit marquee, your fantasy players along the bottom, and a full-screen cash banner with a sound when a bet or a leg lands. Needs bets on the game; stays on until you turn it off.',
   sPrime: 'When only one game is live, split the screen: the card on the left, and a panel on the right with the plays as they happen, the drive, team totals and your fantasy starters.',
   sRecap: 'Once the last game is final, replace the empty board with the day in summary: how your matchup ended, how the bets did and the plays worth remembering.',
   sLobby: 'Before the first kick, show a countdown, the friends’ bet code and a rotating set of panels instead of a blank screen. On a day with no games it counts down to the next one.',
