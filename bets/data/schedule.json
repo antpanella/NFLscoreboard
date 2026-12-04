@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-04T01:21:20Z",
+ "updated": "2026-12-04T01:36:25Z",
  "events": [
   {
    "id": "06e52a676b516186989e3b181a37c8a7",
@@ -173,15 +173,6 @@
    "game": "CHI @ MIA"
   },
   {
-   "id": "180b5fa7ea6bd0d2d9ddb9ba5ee38cc0",
-   "commence": "2026-12-13T18:00:00Z",
-   "et_date": "2026-12-13",
-   "kickoff_et": "Sun 1:00 PM ET",
-   "home": "Cincinnati Bengals",
-   "away": "Kansas City Chiefs",
-   "game": "KC @ CIN"
-  },
-  {
    "id": "5185ace33aebc87d39074147940f2fa5",
    "commence": "2026-12-13T18:00:00Z",
    "et_date": "2026-12-13",
@@ -225,15 +216,6 @@
    "home": "Las Vegas Raiders",
    "away": "Los Angeles Chargers",
    "game": "LAC @ LV"
-  },
-  {
-   "id": "6174916c7e2df8d1b80a88cfbd259d44",
-   "commence": "2026-12-13T21:25:00Z",
-   "et_date": "2026-12-13",
-   "kickoff_et": "Sun 4:25 PM ET",
-   "home": "San Francisco 49ers",
-   "away": "Los Angeles Rams",
-   "game": "LAR @ SF"
   },
   {
    "id": "f5ab9d8455daf9e2a6c4c443fe0cd19f",
