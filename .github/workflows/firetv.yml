@@ -3,11 +3,12 @@ run-name: fire tv app ${{ github.sha }}
 
 # Builds the Sunday Board Fire TV app (firetv/) whenever it changes and puts the
 # APK on the "firetv" release, so the Fire TV's Downloader app can always fetch
-#   https://github.com/antpanella/NFLscoreboard/releases/download/firetv/SundayBoard.apk
+#   https://github.com/antpanella/SportsCompanion/releases/download/firetv/SundayBoard.apk
 # The app only wraps the published Board, so Board changes never need a rebuild.
 
 on:
   push:
+    branches: [main]
     paths:
       - 'firetv/**'
       - '.github/workflows/firetv.yml'
@@ -42,7 +43,7 @@ jobs:
         run: |
           cp firetv/app/build/outputs/apk/release/app-release.apk SundayBoard.apk
           ls -la SundayBoard.apk
-          notes="Sunday Board for Fire TV, build ${{ github.run_number }} ($(date -u +%Y-%m-%d)). Install with the Downloader app from https://github.com/antpanella/NFLscoreboard/releases/download/firetv/SundayBoard.apk"
+          notes="Sunday Board for Fire TV, build ${{ github.run_number }} ($(date -u +%Y-%m-%d)). Install with the Downloader app from https://github.com/antpanella/SportsCompanion/releases/download/firetv/SundayBoard.apk"
           if gh release view firetv >/dev/null 2>&1; then
             gh release upload firetv SundayBoard.apk --clobber
             gh release edit firetv --notes "$notes"
