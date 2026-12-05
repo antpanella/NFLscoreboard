@@ -9227,8 +9227,12 @@ function cfbLearn(games){
     names[t.abbr] = list;
     list.forEach(function(a){ count[a] = (count[a] || 0) + 1; });
   });
+  // a shared name still belongs to the one team whose own place it is:
+  // "Miami" is Miami (FL) even when Miami (OH) is also called Miami somewhere
+  var home = Object.create(null), homes = Object.create(null);
+  inPlay.forEach(function(t){ var pl = cfbNorm(t.place); if (pl){ homes[pl] = (homes[pl] || 0) + (home[pl] === t.abbr ? 0 : 1); home[pl] = t.abbr; } });
   for (var ab in names){
-    var ok = names[ab].filter(function(a){ return count[a] === 1; });
+    var ok = names[ab].filter(function(a){ return count[a] === 1 || (homes[a] === 1 && home[a] === ab); });
     if (ok.length) TEAM_ALIASES[ab] = ok;
   }
   if (TREG_DIRTY){
