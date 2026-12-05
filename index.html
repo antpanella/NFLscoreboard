@@ -1533,7 +1533,7 @@ body.ufc #bets{flex:none}
 
 /* Bump on every change. Shown on the start screen and in Settings so you can
    tell at a glance whether the browser is running the file you just uploaded. */
-var BUILD = 'build 2026-12-05k';
+var BUILD = 'build 2026-12-05l';
 
 /* One page, two leagues. ?league=cfb (college.html forwards there) makes this
    the Saturday Board: ESPN's college feed, its own settings, bets and
@@ -10497,7 +10497,8 @@ var UFSTEP = [null, {c:'#FFD000'}, {c:'#FF7A00'}, {c:'#FF1A1A'}];
 var UFHC = {s:null, o:null, r:null};
 /* A filter that turns the photo into a solid white cut-out: faint pixels (a
    soft backdrop some photos carry) drop out, so the line hugs the fighter and
-   never fills a box around them. */
+   never fills a box around them; then a blur and a second cut smooth the edge,
+   so stray hairs don't make the line wiggle round every wisp. */
 function ufCutFilter(){
   if (document.getElementById('ufCut')) return true;
   try {
@@ -10506,7 +10507,9 @@ function ufCutFilter(){
     sv.style.position = 'absolute'; sv.style.left = '-9px'; sv.style.top = '-9px';
     sv.innerHTML = '<filter id="ufCut" color-interpolation-filters="sRGB" x="0" y="0" width="1" height="1">' +
       '<feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1 0"/>' +
-      '<feComponentTransfer><feFuncA type="discrete" tableValues="0 0 0 1 1"/></feComponentTransfer></filter>';
+      '<feComponentTransfer><feFuncA type="discrete" tableValues="0 0 0 1 1"/></feComponentTransfer>' +
+      '<feGaussianBlur id="ufCutBlur" stdDeviation="4"/>' +
+      '<feComponentTransfer><feFuncA type="discrete" tableValues="0 0 0 0 1 1 1 1 1 1"/></feComponentTransfer></filter>';
     document.body.appendChild(sv);
     return true;
   } catch(e){ return false; }
@@ -10542,7 +10545,11 @@ function ufHeat(f){
     var S = UFHC.s || (UFHC.s = document.createElement('canvas')), O = UFHC.o || (UFHC.o = document.createElement('canvas'));
     S.width = W; S.height = H;
     var sc2 = S.getContext('2d');
-    if (ufCutFilter()) sc2.filter = 'url(#ufCut)';
+    if (ufCutFilter()){
+      var bl = document.getElementById('ufCutBlur');
+      if (bl) bl.setAttribute('stdDeviation', (4 * sc).toFixed(1));
+      sc2.filter = 'url(#ufCut)';
+    }
     try { sc2.drawImage(img, dx, dy, dw, dh); } catch(e){ cv.style.display = 'none'; return; }
     sc2.filter = 'none';
     sc2.globalCompositeOperation = 'source-in';
@@ -10570,24 +10577,24 @@ function ufHeat(f){
     oc.fillStyle = paint(1); oc.fillRect(0, 0, W, H);
     var ctx = cv.getContext('2d');
     ctx.clearRect(0, 0, W, H);
-    // a soft halo under the line, stronger on the zones that have taken 10 or more
+    // the zones that have taken 10 or more
     var R = UFHC.r || (UFHC.r = document.createElement('canvas'));
     R.width = W; R.height = H;
     var rc = R.getContext('2d');
     rc.drawImage(O, 0, 0);
     rc.globalCompositeOperation = 'source-in';
     rc.fillStyle = paint(3); rc.fillRect(0, 0, W, H);
-    ctx.filter = 'blur(' + (5 * sc).toFixed(1) + 'px)';
-    ctx.globalAlpha = 0.55; ctx.drawImage(O, 0, 0);
-    ctx.globalAlpha = 1; ctx.drawImage(R, 0, 0); ctx.drawImage(R, 0, 0);
-    ctx.filter = 'none';
+    // no halo on the lower steps: just the line. 10+ gets a tight glow that hugs it
+    ctx.filter = 'blur(' + (2.5 * sc).toFixed(1) + 'px)';
+    ctx.globalAlpha = 0.8; ctx.drawImage(R, 0, 0);
+    ctx.globalAlpha = 1; ctx.filter = 'none';
     ctx.drawImage(O, 0, 0);
     // the counts beside each zone: hits this fighter has taken there
     if (tags){
       var ph = el.querySelector('.ufpic').clientHeight || 1;
       tags.innerHTML = zones.map(function(z){
         var n = d[z[0]], step = ufHurtStep(n);
-        var mid = (img.offsetTop + ((dy - P) + dh * (z[1] + z[2]) / 2) / dpr) / ph * 100;
+        var mid = Math.max(9, Math.min(91, (img.offsetTop + ((dy - P) + dh * (z[1] + z[2]) / 2) / dpr) / ph * 100));
         return '<span class="zt s' + step + '" style="top:' + mid.toFixed(1) + '%"><b>' + n + '</b><i>' +
           (z[0] === 'leg' ? 'LEGS' : z[0].toUpperCase()) + '<br>TAKEN</i></span>';
       }).join('');
@@ -10609,25 +10616,26 @@ document.addEventListener('load', function(e){
 }, true);
 /* every fight on the card fits down the side, however many there are, as big
    as the panel allows: the largest text that fits the panel's height without
-   cutting names short (a very long name may still be trimmed rather than
-   shrinking the whole card), with the rows then spread to fill it */
+   cutting any name short, with the rows then spread to fill it */
 function ufFitCard(card){
   var rows = card.querySelectorAll('.ufrow'), heads = card.querySelectorAll('h3').length;
   if (!rows.length) return;
   var h = card.clientHeight || 1;
   var tall = function(){ return card.scrollHeight > card.clientHeight + 1; };
   var cut = function(){
-    var fx = card.querySelectorAll('.ufrow .fx');
+    var fx = card.querySelectorAll('.ufrow .fx'), rw = card.querySelectorAll('.ufrow');
     for (var k = 0; k < fx.length; k++) if (fx[k].scrollWidth > fx[k].clientWidth) return true;
+    for (k = 0; k < rw.length; k++) if (rw[k].scrollWidth > rw[k].clientWidth + 1) return true;
     return false;
   };
   card.classList.add('fit');                       // rows at their natural height while measuring
-  var top = Math.max(9, h / (rows.length * 1.4 + heads * 1.2)), lo = 9, hi = top, fitH = 9;
+  var fu = parseFloat(getComputedStyle(document.getElementById('ufc')).getPropertyValue('--fu')) || 24;
+  var top = Math.max(9, Math.min(fu * 1.6, h / (rows.length * 1.4 + heads * 1.2))), lo = 9, hi = top, fitH = 9;
   for (var i = 0; i < 9; i++){                     // tallest text that fits the height
     var m = (lo + hi) / 2; card.style.fontSize = m.toFixed(1) + 'px';
     if (tall()) hi = m; else { lo = m; fitH = m; }
   }
-  lo = Math.max(9, fitH * 0.72); hi = fitH; var fs = lo;
+  lo = 9; hi = fitH; var fs = lo;
   card.style.fontSize = fitH.toFixed(1) + 'px';
   if (cut()){                                      // then shrink a little, if it saves names
     for (var j = 0; j < 7; j++){
