@@ -1068,6 +1068,89 @@ body.tint #empty.lobby .sg div{color:#C7D6CC}
 #empty.lobby .newbet .t{font-size:.8em;letter-spacing:.01em;color:var(--flag);font-weight:700}
 #empty.lobby .newbet .w{font-size:1.45em;font-weight:700;line-height:1.25;white-space:normal}
 #empty.lobby .newbet .who{color:var(--flag);font-weight:800}
+/* ---------- Fight Night (?league=ufc) ---------- */
+body:not(.ufc) .ufconly,body:not(.ufc) #ufc{display:none !important}
+body.ufc .nflonly,body.ufc .footonly,body.ufc #live,body.ufc #empty,body.ufc #alsolive,body.ufc #upcoming,
+body.ufc #finals,body.ufc #qrpin,body.ufc #fanBar,body.ufc #tvSyncNote{display:none !important}
+body.ufc #ptabs button[data-tab="board"],body.ufc #ptabs button[data-tab="alerts"],
+body.ufc #ptabs button[data-tab="fantasy"]{display:none}
+#ufc{--fu:24px;flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.5fr);gap:var(--gap)}
+body.ufc:not(.uflist) #ufc{grid-template-columns:minmax(0,1fr)}
+body.ufc:not(.uflist) #ufc .ufcard{display:none}
+.ufmsg{grid-column:1/-1;align-self:center;text-align:center;color:var(--sideline);font-size:calc(1.1 * var(--fu))}
+.uftape{min-width:0;min-height:0;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;
+  overflow:hidden;background:radial-gradient(ellipse at 50% 120%,#1b2e24 0,var(--turf) 55%,var(--pitch) 100%)}
+.uftop{flex:none;display:flex;align-items:center;gap:.7em;padding:.35em .8em;font-size:calc(.72 * var(--fu));
+  font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sideline);border-bottom:1px solid var(--line);white-space:nowrap}
+.uftop .ufseg{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.uftop .betm,.uftop .ufpinned{flex:none;font-size:.8em;letter-spacing:.06em;padding:.1em .5em;border-radius:3px;background:var(--flag);color:#0A1410}
+.uftop .ufpinned{background:none;color:var(--flag);border:1px solid var(--flag)}
+.ufst{margin-left:auto;flex:none;font-size:1.35em;letter-spacing:.06em;padding:.05em .55em;border-radius:4px;color:var(--chalk)}
+.ufst.live{background:var(--redzone);color:#fff}
+.ufst.next{background:var(--flag);color:#0A1410}
+.ufst.done{border:1px solid var(--line)}
+.ufstage{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr) minmax(0,1fr);position:relative}
+.uff{position:relative;min-width:0;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
+.uff.red{background:linear-gradient(to top,rgba(210,31,60,.34),rgba(210,31,60,.06) 55%,transparent 80%)}
+.uff.blue{background:linear-gradient(to top,rgba(37,99,235,.34),rgba(37,99,235,.06) 55%,transparent 80%)}
+.ufpic{position:absolute;left:-8%;right:-8%;top:.4em;bottom:calc(2.6 * var(--fu));display:flex;align-items:flex-end;justify-content:center}
+.ufbody{height:100%;width:auto;max-width:100%;object-fit:contain;object-position:50% 100%;
+  filter:drop-shadow(0 .4em .8em rgba(0,0,0,.6));transition:opacity .4s,filter .4s}
+.ufbody.k-head{height:auto;width:82%;max-height:78%}
+.ufbody.k-sil{height:88%;opacity:.7}
+.uftape:not(.noflip) .uff.blue .ufbody.k-ufc{transform:scaleX(-1)}
+.uff.lose .ufbody{opacity:.32;filter:grayscale(1)}
+.ufname{position:relative;z-index:2;padding:.2em .5em .35em;display:flex;flex-direction:column;align-items:center;text-align:center;
+  background:linear-gradient(to top,rgba(10,20,16,.92),rgba(10,20,16,.55) 70%,transparent);line-height:1}
+.ufname .fn{font-size:calc(.8 * var(--fu));font-weight:600;color:var(--sideline);text-transform:uppercase;letter-spacing:.06em}
+.ufname .ln{font-size:calc(2 * var(--fu));font-weight:800;text-transform:uppercase;letter-spacing:.01em;
+  max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.uff.red .ln{text-shadow:0 0 .5em rgba(210,31,60,.55)}
+.uff.blue .ln{text-shadow:0 0 .5em rgba(37,99,235,.55)}
+.uff.win .ln{color:var(--flag)}
+.ufmeta{display:flex;align-items:center;gap:.4em;font-size:calc(.66 * var(--fu));color:var(--sideline);font-weight:600;margin-top:.2em}
+.ufmeta .flag{height:1em;width:auto;border-radius:2px}
+.ufmeta .wb{font-style:normal;background:var(--flag);color:#0A1410;padding:.05em .45em;border-radius:3px;letter-spacing:.08em;font-weight:800}
+.ufmid{position:relative;z-index:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:center;
+  padding:.4em .9em;font-size:var(--fu);background:linear-gradient(to bottom,rgba(10,20,16,.35),rgba(10,20,16,.7))}
+.ufh{text-align:center;font-size:.56em;font-weight:700;letter-spacing:.16em;color:var(--sideline);margin:.1em 0 .35em}
+.ufh.sm{margin-top:.6em;font-size:.48em}
+.ufr{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:baseline;column-gap:.6em;
+  padding:.16em 0;border-bottom:1px solid rgba(255,255,255,.07)}
+.ufr b{font-weight:700;color:#C9D4CD;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ufr b.up{color:#fff}
+.ufr .a{text-align:left}.ufr .b{text-align:right}
+.ufr .l{font-size:.6em;font-weight:600;color:var(--sideline);text-transform:uppercase;letter-spacing:.08em;text-align:center;white-space:nowrap}
+.ufr .sb{grid-column:1/-1;display:flex;height:.2em;margin-top:.18em;border-radius:2px;overflow:hidden;background:var(--line)}
+.ufr .sb i{display:block;height:100%}
+.ufr .sb .ra{background:#D21F3C}.ufr .sb .rb{background:#2563EB}
+.ufresw:empty{display:none}
+.ufres{flex:none;text-align:center;padding:.3em .8em;font-size:calc(1 * var(--fu));font-weight:500;border-top:1px solid var(--line);
+  background:var(--turf-hi);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ufres b{font-weight:800}
+.ufres.red{background:linear-gradient(90deg,rgba(210,31,60,.45),var(--turf-hi) 70%)}
+.ufres.blue{background:linear-gradient(270deg,rgba(37,99,235,.45),var(--turf-hi) 70%)}
+.ufcard{min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column;padding:.2em .5em .4em;
+  border:1px solid var(--line);border-radius:10px;background:var(--turf)}
+.ufcard h3{font-size:.6em;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--sideline);margin:.7em .3em .2em}
+.ufcard h3:first-child{margin-top:.3em}
+.ufcard h3 i{font-style:normal;color:var(--flag);margin-left:.5em;letter-spacing:.04em}
+.ufrow{display:grid;grid-template-columns:2.4em minmax(0,1fr) auto minmax(0,1fr) .8em;align-items:center;column-gap:.4em;
+  padding:.12em .3em;border-radius:5px;white-space:nowrap;cursor:pointer;line-height:1.3;border:1px solid transparent}
+.ufrow .wc{font-size:.62em;font-weight:700;color:var(--sideline);letter-spacing:.04em}
+.ufrow .fx{overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.ufrow .fx.a{text-align:right}
+.ufrow .fx.w{font-weight:800;color:#fff}
+.ufrow .fx.l{opacity:.42}
+.ufrow .fx em{font-style:normal;color:var(--flag);margin:0 .25em;font-size:.85em}
+.ufrow .m{font-size:.68em;color:var(--sideline);font-weight:700;letter-spacing:.03em;text-align:center;min-width:4.6em}
+.ufrow .m.live{color:#fff;background:var(--redzone);border-radius:3px;padding:0 .4em}
+.ufrow .bm{color:var(--flag);font-weight:800;font-size:.75em}
+.ufrow.in{background:rgba(224,58,52,.16)}
+.ufrow.post .fx.a:not(.w),.ufrow.post .fx.b:not(.w){font-weight:500}
+.ufrow.feat{border-color:rgba(255,176,0,.55)}
+.ufrow.pin{box-shadow:inset 3px 0 0 var(--flag)}
+body.ufc #bets{flex:none}
 </style>
 </head>
 <body>
@@ -1102,6 +1185,7 @@ body.tint #empty.lobby .sg div{color:#C7D6CC}
 </div>
 
 <main>
+  <div id="ufc"></div>
   <div id="live"></div>
   <div id="empty" hidden></div>
   <section class="strip" id="alsolive" hidden><h2>Also live <span class="sum">double-click the game to go back to all of them</span></h2><div class="items"></div></section>
@@ -1115,8 +1199,28 @@ body.tint #empty.lobby .sg div{color:#C7D6CC}
 <div id="scrim"></div>
 <aside id="panel">
   <div class="phead"><h2>Settings</h2><span id="buildS" class="note" style="margin:0 0 0 .8rem;flex:1;white-space:nowrap;font-size:.8rem;opacity:.7"></span><button id="sClose">Done</button></div>
-<nav id="ptabs"><button data-tab="games" class="cfbonly">Games</button><button data-tab="teams" class="cfbonly">My teams</button><button data-tab="board">Board</button><button data-tab="alerts">Alerts</button><button data-tab="fantasy" class="nflonly">Fantasy</button><button data-tab="bets">Bets</button><button data-tab="lights">Lights</button><button data-tab="system">System</button></nav>
+<nav id="ptabs"><button data-tab="fight" class="ufconly">Fights</button><button data-tab="games" class="cfbonly">Games</button><button data-tab="teams" class="cfbonly">My teams</button><button data-tab="board">Board</button><button data-tab="alerts">Alerts</button><button data-tab="fantasy" class="nflonly">Fantasy</button><button data-tab="bets">Bets</button><button data-tab="lights">Lights</button><button data-tab="system">System</button></nav>
 <div id="ptabBody">
+<section class="ptab ufconly" data-tab="fight">
+  <h4>Banners</h4>
+  <label>Knockouts and submissions <input type="checkbox" id="sUfFin"></label>
+  <label>Knockdowns <input type="checkbox" id="sUfKd"></label>
+  <label>Decisions, draws and no contests <input type="checkbox" id="sUfDec"></label>
+  <label>A fight starting <input type="checkbox" id="sUfStart"></label>
+  <h4>Screen</h4>
+  <label>The card beside the fight <input type="checkbox" id="sUfList"></label>
+  <label>Betting odds <input type="checkbox" id="sUfOdds"></label>
+  <label>Fighter photos <select id="sUfPhoto" style="width:12rem">
+      <option value="ufc">full body (UFC.com, then ESPN)</option>
+      <option value="espn">full body (ESPN only)</option>
+      <option value="head">headshots</option>
+    </select></label>
+  <label>Turn the blue corner's photo to face the red <input type="checkbox" id="sUfFlip"></label>
+  <label>Fight in the big panel <select id="sUfPin" style="width:12rem"><option value="">Follow the night</option></select></label>
+  <p class="note" style="margin-top:.3rem">Following the night, the big panel shows the fight that is on, the result for a few minutes after it ends, then whoever is up next. Press OK on a fight in the card (or click it) to keep it there; again to let go.</p>
+  <h4>Feed and banner</h4>
+  <div id="ufMoved"></div>
+</section>
 <section class="ptab cfbonly" data-tab="games">
   <h4>Which games</h4>
   <label>Top 25 games <input type="checkbox" id="sTop"></label>
@@ -1380,6 +1484,7 @@ body.tint #empty.lobby .sg div{color:#C7D6CC}
   <p class="note">When no game is on, the board checks every half hour for a newer copy of itself and reloads. Never mid-game. It also restarts the score feed if it ever stalls, and asks the laptop to keep the screen on.</p>
   <h4>Tools</h4>
   <label><button id="sCfbBoard" style="border:1px solid var(--line);background:var(--turf);padding:.3em 1em;border-radius:2px;font-weight:600">Switch to the college football board</button></label>
+  <label class="footonly"><button id="sUfcBoard" style="border:1px solid var(--line);background:var(--turf);padding:.3em 1em;border-radius:2px;font-weight:600">Switch to the UFC board</button></label>
   <label><button id="sDemo" style="border:1px solid var(--line);background:var(--turf);padding:.3em 1em;border-radius:2px;font-weight:600">Run a demo Sunday</button></label>
   <label>Scroll test (force ticker) <input type="checkbox" id="sTick"></label>
   <label><button id="sReset" style="border:1px solid var(--redzone);color:var(--redzone);background:none;padding:.3em 1em;border-radius:2px;font-weight:600">Reset settings to defaults</button></label>
@@ -1411,7 +1516,7 @@ body.tint #empty.lobby .sg div{color:#C7D6CC}
 
 /* Bump on every change. Shown on the start screen and in Settings so you can
    tell at a glance whether the browser is running the file you just uploaded. */
-var BUILD = 'build 2026-12-05f';
+var BUILD = 'build 2026-12-05g';
 
 /* One page, two leagues. ?league=cfb (college.html forwards there) makes this
    the Saturday Board: ESPN's college feed, its own settings, bets and
@@ -1419,20 +1524,24 @@ var BUILD = 'build 2026-12-05f';
    sixty-odd. Everything else is the same board. The tab remembers the league
    through reloads and self-updates, which drop the query string. */
 var LG = (function(){
-  var m = /[?&]league=(nfl|cfb)\b/i.exec(location.search), v = m ? m[1].toLowerCase() : '';
+  var m = /[?&]league=(nfl|cfb|ufc)\b/i.exec(location.search), v = m ? m[1].toLowerCase() : '';
   try { if (v) sessionStorage.setItem('boardLeague', v); else v = sessionStorage.getItem('boardLeague') || ''; } catch(e){}
-  return v === 'cfb' ? 'cfb' : 'nfl';
+  return v === 'cfb' || v === 'ufc' ? v : 'nfl';
 })();
 var CFB = LG === 'cfb';
-// every saved thing has its own copy per league: sundayBoard… for the NFL, saturdayBoard… for college
-function SK(k){ return CFB ? String(k).replace(/^sundayBoard/, 'saturdayBoard') : k; }
+/* ?league=ufc is Fight Night: one fight at a time, so it has its own screen
+   (the card and a tale of the tape) and leaves the football parts switched off.
+   Delay, banners, lights, bets, the phone remote and settings sync are shared. */
+var UFC = LG === 'ufc';
+// every saved thing has its own copy per league: sundayBoard… for the NFL, saturdayBoard… for college, fightBoard… for UFC
+function SK(k){ return CFB ? String(k).replace(/^sundayBoard/, 'saturdayBoard') : UFC ? String(k).replace(/^sundayBoard/, 'fightBoard') : k; }
 var SPORT = 'https://site.api.espn.com/apis/site/v2/sports/football/' + (CFB ? 'college-football' : 'nfl') + '/';
 var FEEDQ = CFB ? '?groups=80&limit=400' : '?limit=100';     // 80 = every FBS game
 
 var API = SPORT + 'scoreboard';
 var SUM = SPORT + 'summary';
 
-var TEAMS = CFB ? [] : ['ARI','ATL','BAL','BUF','CAR','CHI','CIN','CLE','DAL','DEN','DET','GB','HOU','IND',
+var TEAMS = (CFB || UFC) ? [] : ['ARI','ATL','BAL','BUF','CAR','CHI','CIN','CLE','DAL','DEN','DET','GB','HOU','IND',
   'JAX','KC','LAC','LAR','LV','MIA','MIN','NE','NO','NYG','NYJ','PHI','PIT','SEA','SF','TB','TEN','WSH'];
 
 var DEFAULTS = {betMode:false, interval:5, sound:true, td:true, fg:true, to:true, final:true,
@@ -1444,9 +1553,14 @@ var DEFAULTS = {betMode:false, interval:5, sound:true, td:true, fg:true, to:true
   goveeKey:'',                  // never in the file: this page is public
   gvSeed:0, goveeDev:'', goveeSku:'', goveePulses:2, goveeGap:8, goveeMode:'colors', goveeSeg:0, goveeScenes:'{}', goveeHold:8, gvRest:'#ffb46b', gvRestBri:50, gvRestMode:'color', tint:true, dimLose:true, fanRow:true, fanFoes:false, fanBar:true, fanPlays:true, fanProj:true, fanWin:true, fanLeague:false, recap:true, lobby:true, lobSlate:true, lobWhen:true, lobSlip:true, lobCard:true, lobWho:true, cardUnit:'', lobH2H:true, lobLeague:true, lobInj:true, lobbyEvery:12, lobbyBets:true, autoUpdate:true, fanRoll:true, fanAlerts:'both', fanMin:2, betSync:false, qrLive:'both', record:true, ptab:'board', betMoney:false, betAlerts:true, stripBets:true, stripClear:true, slim:false, fanEvery:20, recs:false, stripUp:true, stripFin:true, liveOnly:false, close:true, timeouts:true, closeMin:4, closeMargin:8, seed2:0, odds:true, cover:true, tick:false,
   sleeperUser:'', sleeperId:'', league:'all', starterOnly:1,
-  cfb:''};                      // the college board's settings, carried through the relay untouched
+  cfb:'', ufc:''};              // the college and UFC boards' settings, carried through the relay untouched
+if (CFB || UFC){ delete DEFAULTS.cfb; delete DEFAULTS.ufc; }
+if (UFC){
+  var UFCDEF = {ufFin:true, ufKd:true, ufDec:true, ufStart:true, ufList:true, ufOdds:true, ufPhoto:'ufc', ufFlip:true,
+    ufPin:'', ptab:'fight', nflSeed:0};
+  for (var uk in UFCDEF) DEFAULTS[uk] = UFCDEF[uk];
+}
 if (CFB){
-  delete DEFAULTS.cfb;
   var CFBDEF = {teams:[], confs:[], allFbs:false, top25:true, topBoth:false, closeAdd:true, maxCards:12,
     alertsFor:'board', upset:true, ranks:true, order:'smart', teamConf:'', ptab:'games',
     // the NFL-only pregame panels: the picks card, the fantasy matchup, the league, Sleeper injuries
@@ -1455,7 +1569,7 @@ if (CFB){
   for (var ck in CFBDEF) DEFAULTS[ck] = CFBDEF[ck];
 }
 var cfg = load();
-if (CFB) cfbSeed();
+if (CFB || UFC) cfbSeed();
 
 /* Settings already saved in this browser normally win over the defaults above,
    which would leave the relay fields showing whatever was typed before. This
@@ -1519,7 +1633,7 @@ function load(){
   for (var k in DEFAULTS) c[k] = DEFAULTS[k];
   try {
     var raw = localStorage.getItem(SK('sundayBoard'));
-    if (raw){ var s = JSON.parse(raw); for (var j in s) if (j in c && (!CFB || typeof s[j] === typeof c[j] && Array.isArray(s[j]) === Array.isArray(c[j]))) c[j] = s[j]; }
+    if (raw){ var s = JSON.parse(raw); for (var j in s) if (j in c && (!(CFB || UFC) || typeof s[j] === typeof c[j] && Array.isArray(s[j]) === Array.isArray(c[j]))) c[j] = s[j]; }
   } catch(e){}
   return c;
 }
@@ -1631,6 +1745,7 @@ var SOUNDS = {
 
 /* ---------------- fetching ---------------- */
 function schedule(){
+  if (UFC) return ufSchedule();
   clearTimeout(timer);
   if (RSYNC && RSYNC.phone) return;          // the phone remote never runs the board
   var wait = REPLAY ? Math.max(250, cfg.interval * 1000 / REPLAY.speed)
@@ -1639,6 +1754,7 @@ function schedule(){
 }
 
 function poll(){
+  if (UFC) return ufPoll();
   WD.tried = Date.now();
   if (REPLAY){ if (!replayTick()) schedule(); return; }
   var ctl = new AbortController();
@@ -1788,6 +1904,7 @@ function noteRawScores(data){
   RAWSCORE = map;
 }
 function syncToTV(){
+  if (UFC) return;                          // there are no plays to line up with
   if (DEMO || REPLAY){ toast('Sync works on the live feed, not on a demo or a replay.'); return; }
   var now = Date.now(), last = null;
   var key = /SundayBoardFireTV/.test(navigator.userAgent) ? 'Play' : 'T';   // the Fire TV remote's Play button
@@ -1844,6 +1961,7 @@ function stash(data){
   drain();
 }
 function drain(){
+  if (UFC) return ufDrain();
   var cut = Date.now() - cfg.delay * 1000;
   while (buffer.length && buffer[0].at <= cut) ingest(buffer.shift().data);
   /* The first snapshot sits in the buffer for the length of the delay, and this
@@ -2690,6 +2808,7 @@ function dayRows(list, cell){
 }
 
 function render(){
+  if (UFC){ inRender = true; try { ufRender(); } finally { inRender = false; } return; }
   inRender = true;
   try { renderBoard(); } finally { inRender = false; }
   trimStrips();
@@ -3773,7 +3892,7 @@ function tickCountdown(){
                  : h ? h + ':' + p2(mm) + ':' + p2(ss) : mm + ':' + p2(ss);
   el.classList.toggle('soon', left < 900000);
 }
-setInterval(function(){ tickCountdown(); lobbyTick(); injTick(); sinjTick(); aheadTick(); qrTick(); }, 1000);
+setInterval(function(){ if (UFC) return; tickCountdown(); lobbyTick(); injTick(); sinjTick(); aheadTick(); qrTick(); }, 1000);
 
 function fitRecap(el){
   var su = suUnit();
@@ -4925,6 +5044,7 @@ function seedDemoBets(){
   paintBetList(); evaluateBets();
 }
 function startDemo(){
+  if (UFC) return ufDemo();
   DEMO = true; SIM = buildSim(); simMin = 0; prev = null;
   seedDemoBets();
   for (var k in LINES) if (/^dp?\d+$/.test(k)) delete LINES[k];   // fresh pins each run
@@ -5721,6 +5841,7 @@ function scoreChips(m){
 }
 
 function paintFanBar(){
+  if (UFC) return;
   var el = document.getElementById('fanBar');
   if (!el) return;
   var m = FAN.match;
@@ -6608,11 +6729,11 @@ function cfgPush(){
   if (!remoteOn()) return;
   if (RSYNC.busy){ RSYNC.again = true; return; }
   var body = sharedCfg(), txt = JSON.stringify(body);
-  if (CFB && !RSYNC.doc){ cfgPull(); return; }     // the NFL half of the document is needed first
+  if ((CFB || UFC) && !RSYNC.doc){ cfgPull(); return; }     // the NFL half of the document is needed first
   if (txt === RSYNC.last) return;
   RSYNC.busy = true;
   fetch(gvBase() + '/settings', {method:'POST', headers:{'Content-Type':'application/json'},
-    body: JSON.stringify({key:cfg.goveeKey, cfg:CFB ? cfbWrap(body) : body, from:RSYNC.me})})
+    body: JSON.stringify({key:cfg.goveeKey, cfg:(CFB || UFC) ? cfbWrap(body) : body, from:RSYNC.me})})
     .then(function(r){ return r.json().then(function(j){ return {ok:r.ok, j:j}; }); })
     .then(function(x){
       if (!x.ok){ remoteNote('Relay refused: ' + (x.j.error || 'unknown')); return; }
@@ -6631,7 +6752,7 @@ function cfgPull(){
       if (!x.ok){ remoteNote('Relay said: ' + (x.j.error || 'no') + ' \u2014 check the token, and that the relay is on version 10.'); return; }
       var j = x.j;
       if (j.version && !('rev' in j)){ remoteNote('The relay needs updating to version 10 for the phone remote.'); return; }
-      if (CFB) j = cfbUnwrap(j);                    // the college settings, out of the shared document
+      if (CFB || UFC) j = cfbUnwrap(j);             // the college or UFC settings, out of the shared document
       if (!j.cfg){                                  // nothing stored yet: the board's settings seed it
         RSYNC.ready = true;
         if (!RSYNC.phone) cfgPush(); else remoteNote('Waiting for the board to share its settings.');
@@ -6852,6 +6973,7 @@ function teamBeside(t, name){
 }
 
 function parseLeg(p){
+  if (UFC) return ufParseLeg(p);
   var t = ' ' + p.replace(/\s+/g, ' ').trim() + ' ';
   var low = t.toLowerCase();
   var teams = teamsIn(t);
@@ -7256,6 +7378,7 @@ function gameById(id){
    state: pending | live | won | lost | push; good: winning right now;
    cur/line for the progress bar on props. */
 function legState(leg){
+  if (/^uf/.test(leg.type || '')) return ufLegState(leg);
   /* An either-or touchdown bet: won as soon as one of them scores, lost only
      when every one of them has finished without one. */
   if (leg.type === 'td' && leg.alt && leg.alt.length){
@@ -8133,7 +8256,7 @@ var CARDAT = 0;
 var CARD_STAT = {player_pass_yds:['passingYards', 'pass yds'], player_rush_yds:['rushingYards', 'rush yds'],
                  player_reception_yds:['receivingYards', 'rec yds']};
 function fetchCard(){
-  if (REPLAY || CFB) return;                // the picks card is built for NFL games
+  if (REPLAY || CFB || UFC) return;         // the picks card is built for NFL games
   var bust = '?t=' + Date.now();
   fetch('bets/latest.json' + bust, {cache:'no-store'})
     .then(function(r){ if (!r.ok) throw new Error('no card'); return r.json(); })
@@ -9164,7 +9287,8 @@ document.addEventListener('keydown', function(e){
 document.getElementById('gear').addEventListener('click', function(){ togglePanel(); });
 document.getElementById('sSyncTV').addEventListener('click', function(){ syncToTV(); });
 // replace, not a link: on the Fire TV, Back then closes Settings there instead of returning here
-document.getElementById('sCfbBoard').addEventListener('click', function(){ location.replace('./?league=' + (CFB ? 'nfl' : 'cfb')); });
+document.getElementById('sCfbBoard').addEventListener('click', function(){ location.replace('./?league=' + (LG === 'nfl' ? 'cfb' : 'nfl')); });
+document.getElementById('sUfcBoard').addEventListener('click', function(){ location.replace('./?league=ufc'); });
 var CLICKT = null;
 document.getElementById('live').addEventListener('dblclick', function(e){
   var c = e.target.closest && e.target.closest('.game');
@@ -9206,7 +9330,7 @@ document.getElementById('scrim').addEventListener('click', function(){ togglePan
    same board for both leagues; these are the parts college football needs that
    the NFL doesn't: choosing which of sixty-odd games to show, rankings, upsets,
    team names learned from the feed, and player names from ESPN rosters. */
-function LGQ(){ return CFB ? '?league=cfb' : ''; }
+function LGQ(){ return LG === 'nfl' ? '' : '?league=' + LG; }
 var CONFS = [['8','SEC'],['5','Big Ten'],['1','ACC'],['4','Big 12'],['9','Pac-12'],['151','American'],
   ['17','Mountain West'],['37','Sun Belt'],['15','MAC'],['12','Conference USA'],['18','Independents']];
 function confName(id){
@@ -9228,7 +9352,7 @@ function cfbSeed(){
       if (k in own && !(k === 'goveeKey' && !own[k])) return;
       cfg[k] = nfl[k];
     });
-  if (!own.nflSeed) cfbFromNfl(cfg, nfl);
+  if (!own.nflSeed) (UFC ? ufcFromNfl : cfbFromNfl)(cfg, nfl);
   try { localStorage.setItem(SK('sundayBoard'), JSON.stringify(cfg)); } catch(e){}
 }
 /* The college board starts from the NFL board's own choices: bet highlight mode,
@@ -9254,16 +9378,16 @@ function cfbFromNfl(dst, nfl){
 function cfbWrap(body){
   var d = {}, k;
   for (k in (RSYNC.doc || {})) d[k] = RSYNC.doc[k];
-  d.cfb = JSON.stringify(body);
+  d[LG] = JSON.stringify(body);               // under cfb or ufc
   RSYNC.doc = d;
   return d;
 }
 function cfbUnwrap(j){
   RSYNC.doc = j.cfg || {};
   var c = null;
-  try { c = JSON.parse(RSYNC.doc.cfb || 'null'); } catch(e){}
+  try { c = JSON.parse(RSYNC.doc[LG] || 'null'); } catch(e){}
   if (c && c.s && c.at) c = c.s;              // as the first college page stored it
-  if (c && typeof c === 'object' && !c.nflSeed) cfbFromNfl(c, RSYNC.doc);
+  if (c && typeof c === 'object' && !c.nflSeed) (UFC ? ufcFromNfl : cfbFromNfl)(c, RSYNC.doc);
   return {rev:j.rev, from:j.from, version:j.version, cfg:c && typeof c === 'object' ? c : null};
 }
 
@@ -9589,6 +9713,1054 @@ function cfbBoot(){
   cfbPaint();
 }
 
+/* ================= Fight Night (?league=ufc) =================
+   One fight at a time, so this board has a screen of its own: the night's card
+   down the side, and the fight that matters now in a big tale-of-the-tape panel
+   with each fighter's full-body photo facing the other and their numbers in the
+   middle. Once a fight starts the middle turns into the live strike and
+   takedown count, when ESPN has one for it.
+   What it shares with the football boards: the delay (every snapshot waits in a
+   buffer), the banner and its chimes, the lights, the bets (their own league tag,
+   read with UFC words), the phone remote and the settings sync.
+   Sources, all free and keyless: ESPN's scoreboard for the card, status and
+   results; ESPN's fight center for the card segments, odds and each fighter's
+   height, reach, stance and age; ESPN's per-fight statistics for live strikes;
+   and for the photos, UFC.com's full-body cutouts (looked up by a GitHub job
+   into data/ufc/photos.json, since UFC.com doesn't let a web page read it), then
+   ESPN's own full-body stance cutouts, then ESPN's headshot. */
+var UFAPI = 'https://site.api.espn.com/apis/site/v2/sports/mma/ufc/scoreboard';
+var UFFC = 'https://site.web.api.espn.com/apis/common/v3/sports/mma/ufc/fightcenter/';
+var UFCORE = 'https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/';
+var UFIMG = 'https://a.espncdn.com/i/headshots/mma/players/';
+var UF = {ev:null, fights:[], byId:{}, fc:{}, fcAt:0, fcEv:'', fcOk:null, fcRes:{}, stats:{}, statsAt:{},
+          statsOk:null, buf:[], timer:null, photos:null, photosAt:0, photosOk:null, seen:null, kd:{},
+          clk:{}, endAt:{}, dates:'', got:false, done:null, shown:'', lastFeat:''};
+var UFRED = '#D21F3C', UFBLUE = '#2563EB';
+var UFSOUND = {
+  KNOCKOUT: [[523,0,.1],[659,.1,.1],[784,.2,.1],[1047,.3,.5]],
+  SUBMISSION: [[440,0,.14],[554,.15,.14],[880,.3,.45]],
+  KNOCKDOWN: [[880,0,.09],[660,.1,.09],[880,.2,.3]],
+  DECISION: [[440,0,.16],[349,.18,.3]],
+  START: [[698,0,.12],[698,.18,.12],[1047,.36,.3]]
+};
+
+/* The UFC board takes the NFL board's own choices once: size, delay, sound,
+   banner timing, refresh, the bet display. The rest is its own. */
+function ufcFromNfl(dst, nfl){
+  if (!nfl || typeof nfl !== 'object') return;
+  ['interval','sound','dur','minShow','scale','delay','smooth','betAlerts','betMoney','stripBets','stripClear',
+   'autoUpdate','slim','qrLive'].forEach(function(k){
+    if (k in nfl && k in DEFAULTS && typeof nfl[k] === typeof DEFAULTS[k]) dst[k] = nfl[k];
+  });
+  dst.nflSeed = 1;
+}
+
+/* ---- results kept for bets ----
+   A bet outlives the card it was on: the board moves to the next event a day
+   later. Every result is kept here (last 80 fights) so old bets still grade. */
+function ufDoneLoad(){
+  try { var d = JSON.parse(localStorage.getItem(SK('sundayBoardUfcDone')) || '{}'); return d && typeof d === 'object' ? d : {}; }
+  catch(e){ return {}; }
+}
+function ufDoneSave(){
+  var ids = Object.keys(UF.done).sort(function(a, b){ return (UF.done[b].at || 0) - (UF.done[a].at || 0); });
+  ids.slice(80).forEach(function(id){ delete UF.done[id]; });
+  try { localStorage.setItem(SK('sundayBoardUfcDone'), JSON.stringify(UF.done)); } catch(e){}
+}
+UF.done = UFC ? ufDoneLoad() : {};
+
+/* ---- reading the feeds ---- */
+function ufGet(url, ms){
+  var ctl = new AbortController(), kill = setTimeout(function(){ ctl.abort(); }, ms || 12000);
+  return fetch(url, {signal:ctl.signal, cache:'no-store'})
+    .then(function(r){ clearTimeout(kill); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); },
+          function(e){ clearTimeout(kill); throw e; });
+}
+function ufNorm(s){
+  return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+    .replace(/[^a-z0-9.\/+ ]+/g, ' ').replace(/\s+/g, ' ');
+}
+function ufMethodKey(t){
+  t = String(t || '').toLowerCase();
+  if (!t) return '';
+  if (/no contest|\bnc\b|overturn/.test(t)) return 'nc';
+  if (/draw/.test(t)) return 'draw';
+  if (/sub|choke|lock|bar\b|triangle|guillotine|tap|kimura/.test(t)) return 'sub';
+  if (/dec|point|pts|unanim|split|majority|judge/.test(t)) return 'dec';
+  if (/ko|knock|dq|disq|stoppage|doctor|corner|retire|punch|kick|elbow|knee/.test(t)) return 'ko';
+  return '';
+}
+function ufMethodWord(r){
+  if (!r) return '';
+  return r.m === 'ko' ? 'KO/TKO' : r.m === 'sub' ? 'SUB' : r.m === 'dec' ? (r.dt || 'DEC')
+       : r.m === 'draw' ? 'DRAW' : r.m === 'nc' ? 'NO CONTEST' : 'WIN';
+}
+function ufSecs(t){ var m = /^(\d+):(\d{2})$/.exec(String(t || '').trim()); return m ? +m[1] * 60 + +m[2] : null; }
+function ufClockTxt(s){ s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
+var UFWC = {'heavyweight':'HW', 'light heavyweight':'LHW', 'middleweight':'MW', 'welterweight':'WW', 'lightweight':'LW',
+  'featherweight':'FW', 'bantamweight':'BW', 'flyweight':'FLW', 'strawweight':'SW', 'catchweight':'CW', 'catch weight':'CW'};
+function ufWcShort(w){
+  var s = String(w || '').toLowerCase(), wo = /women/.test(s);
+  s = s.replace(/women'?s\s*/, '').trim();
+  return (wo ? 'W ' : '') + (UFWC[s] || String(w || '').slice(0, 3).toUpperCase());
+}
+
+/* The card the board should be on. ESPN answers with the current week's event;
+   once that one is long over the calendar points at the next, and the board asks
+   for that date instead. */
+function ufPickEvent(sb){
+  var ev = (sb && sb.events || [])[0] || null, now = Date.now();
+  var cal = (sb && sb.leagues && sb.leagues[0] && sb.leagues[0].calendar) || [];
+  var over = !ev || ((ev.competitions || []).every(function(c){ return c.status && c.status.type && c.status.type.state === 'post'; }) &&
+    now - Math.max.apply(null, (ev.competitions || [{}]).map(function(c){ return Date.parse(c.date || '') || 0; }).concat([Date.parse(ev.date || '') || 0])) > 14 * 3600e3);
+  if (!over) return false;
+  var evAt = ev ? Date.parse(ev.date || '') || 0 : 0, nxt = null;
+  cal.forEach(function(c){
+    var s = Date.parse(c.startDate || c.date || '') || 0;
+    if (s > evAt + 36e5 && (Date.parse(c.endDate || '') || s + 8 * 36e5) > now - 6 * 36e5 && (!nxt || s < nxt)) nxt = s;
+  });
+  if (!nxt) return false;
+  var et = new Date(new Date(nxt).toLocaleString('en-US', {timeZone:'America/New_York'}));
+  var d = ymd(et);
+  if (d === UF.dates) return false;
+  UF.dates = d;
+  return true;
+}
+function ufSbUrl(){ return UFAPI + '?' + (UF.dates ? 'dates=' + UF.dates + '&' : '') + '_=' + Date.now(); }
+
+function ufSchedule(){
+  clearTimeout(UF.timer);
+  if (DEMO || (RSYNC && RSYNC.phone)) return;
+  UF.timer = setTimeout(ufPoll, cfg.interval * 1000 * Math.min(Math.pow(2, fails), 8));
+}
+function ufPoll(){
+  WD.tried = Date.now();
+  if (DEMO) return;
+  ufGet(ufSbUrl())
+    .then(function(sb){
+      if (ufPickEvent(sb)){ ufPoll(); return; }       // straight on to the next card
+      fails = 0; lastGood = Date.now();
+      UF.buf.push({at:Date.now(), sb:sb});
+      while (UF.buf.length > 400) UF.buf.shift();
+      ufDrain();
+      var ev = (sb.events || [])[0];
+      if (ev) ufExtras(ev);
+      ufSchedule();
+    })
+    .catch(function(){ fails++; paintStatus(); ufSchedule(); });
+}
+/* Everything waits out the delay in one queue, in the order it arrived, so a
+   knockdown in the strike count can't land before the fight it happened in. */
+function ufDrain(){
+  var cut = Date.now() - (Number(cfg.delay) || 0) * 1000, moved = false;
+  while (UF.buf.length && UF.buf[0].at <= cut){
+    var it = UF.buf.shift();
+    if (it.res) for (var k in it.res) UF.fcRes[k] = it.res[k];
+    if (it.st) ufTakeStats(it.st.cid, it.st.aid, it.st.s);
+    if (it.sb){ ufIngest(it.sb); moved = true; }
+  }
+  if (!UF.got && UF.buf.length){
+    var r = document.getElementById('ufc');
+    if (r && !r.querySelector('.uftape')) r.innerHTML = '<div class="ufmsg">Holding the fights back ' + cfg.delay + 's to match your stream.</div>';
+  }
+  return moved;
+}
+
+/* ---- the fight center: segments, odds, height/reach/stance/age ---- */
+function ufExtras(ev){
+  var eid = String(ev.id), now = Date.now();
+  var live = (ev.competitions || []).some(function(c){ return c.status && c.status.type && c.status.type.state === 'in'; });
+  if (UF.fcEv !== eid || now - UF.fcAt > (live ? 30e3 : 120e3)){
+    UF.fcAt = now; UF.fcEv = eid;
+    ufGet(UFFC + eid + '?region=us&lang=en&_=' + now, 15000)
+      .then(function(j){ UF.fcOk = true; ufTakeFc(j); })
+      .catch(function(e){ UF.fcOk = false; UF.fcWhy = String(e && e.message || e); });
+  }
+  ufStatsTick(ev);
+  ufPhotosLoad();
+}
+function ufOddsOf(list){
+  var o = {};
+  ((list && list.odds) || []).forEach(function(x){
+    var v = (x.values || x.value || [])[0] || x.value || {};
+    var n = String(x.type || x.abbreviation || x.displayName || '').toLowerCase();
+    var odd = v.odds || v.value || '';
+    if (/^off$/i.test(odd)) return;
+    if (/money|^ml$/.test(n)) o.ml = odd;
+    else if (/knock|ko/.test(n)) o.ko = odd;
+    else if (/sub/.test(n)) o.sub = odd;
+    else if (/point|pts|dec/.test(n)) o.dec = odd;
+  });
+  return o;
+}
+function ufTakeFc(j){
+  var res = {};
+  for (var key in (j.cards || {})){
+    var card = j.cards[key] || {};
+    (card.competitions || []).forEach(function(c){
+      var seg = (c.cardSegment && (c.cardSegment.description || c.cardSegment.name)) || card.displayName || '';
+      var x = {seg:seg, segKey:(c.cardSegment && c.cardSegment.name) || key, match:+c.matchNumber || 0, note:c.note || '', ath:{}, odds:{}, total:null};
+      (c.competitors || []).forEach(function(k){
+        var a = k.athlete || {}, id = String(a.id || k.id || '');
+        var imgs = {};
+        (a.images || []).forEach(function(im){ (im.rel || []).forEach(function(r){ imgs[r] = im.href; }); });
+        var st = {};
+        (k.stats || []).forEach(function(s){ st[s.name] = s.displayValue != null ? s.displayValue : s.value; });
+        x.ath[id] = {ht:a.displayHeight || '', wt:a.displayWeight || '', reach:a.displayReach || '', age:a.age || '',
+          stance:(a.stance && a.stance.text) || '', head:(a.headshot && a.headshot.href) || '', left:imgs.leftStance || '',
+          right:imgs.rightStance || '', rec:k.displayRecord || '', country:a.country || (a.flag && a.flag.alt) || '',
+          flag:(a.flag && a.flag.href) || '', color:a.color || '', career:st, name:a.displayName || ''};
+        x.odds[id] = ufOddsOf(k.bets);
+      });
+      ((c.bets && c.bets.odds) || []).forEach(function(b){
+        if (!/round/i.test(b.displayName || b.abbreviation || '')) return;
+        var vs = b.values || [], ov = vs.filter(function(v){ return /^o/i.test(v.line || ''); })[0];
+        var un = vs.filter(function(v){ return /^u/i.test(v.line || ''); })[0];
+        if (ov) x.total = {line:String(ov.line).replace(/^o/i, ''), over:ov.odds, under:un ? un.odds : ''};
+      });
+      UF.fc[String(c.id)] = x;
+      var r = c.status && c.status.result;
+      if (r && (r.name || r.displayName || r.shortDisplayName || r.description)) res[String(c.id)] = r;
+    });
+  }
+  // a result is a spoiler: it goes through the delay like the scores do
+  if (Object.keys(res).length) UF.buf.push({at:Date.now(), res:res});
+  if (UF.got) render();
+}
+
+/* ---- live strike counts, for the fight that is on ---- */
+function ufStatsTick(ev){
+  var now = Date.now(), want = [];
+  (ev.competitions || []).forEach(function(c){
+    var st = c.status && c.status.type && c.status.type.state, id = String(c.id);
+    var age = now - (UF.statsAt[id] || 0);
+    if (st === 'in' && age > Math.max(8000, cfg.interval * 1000)) want.push(c);
+    // a finished fight's final numbers, once (and again a minute later, when ESPN has settled them)
+    else if (st === 'post' && (UF.statsAt[id + ':n'] || 0) < 2 && age > 60e3 && (id === cfg.ufPin || now - (UF.endAt[id] || 0) < 20 * 60e3 || ufFeatured().id === id)){
+      UF.statsAt[id + ':n'] = (UF.statsAt[id + ':n'] || 0) + 1; want.push(c);
+    }
+  });
+  want.forEach(function(c){
+    var id = String(c.id);
+    UF.statsAt[id] = now;
+    (c.competitors || []).forEach(function(k){
+      var aid = String(k.id || (k.athlete && k.athlete.id) || '');
+      ufGet(UFCORE + ev.id + '/competitions/' + id + '/competitors/' + aid + '/statistics?lang=en&region=us', 10000)
+        .then(function(j){
+          var s = {};
+          ((j.splits && j.splits.categories) || []).forEach(function(cat){
+            (cat.stats || []).forEach(function(x){ s[x.name] = x.name === 'timeInControl' ? (x.displayValue || '') : Number(x.value) || 0; });
+          });
+          UF.statsOk = true;
+          UF.buf.push({at:Date.now(), st:{cid:id, aid:aid, s:s}});
+        })
+        .catch(function(){ if (UF.statsOk === null) UF.statsOk = false; });
+    });
+  });
+}
+function ufHasStats(s){
+  if (!s) return false;
+  return ['sigStrikesAttempted', 'totalStrikesAttempted', 'takedownsAttempted', 'knockDowns', 'submissions']
+    .some(function(k){ return Number(s[k]) > 0; });
+}
+function ufTakeStats(cid, aid, s){
+  var all = UF.stats[cid] || (UF.stats[cid] = {}), was = all[aid];
+  all[aid] = s;
+  var f = UF.byId[cid];
+  if (!f || !was || f.state !== 'in') return;
+  var d = (Number(s.knockDowns) || 0) - (Number(was.knockDowns) || 0);
+  if (d > 0){
+    var i = f.f[0].id === aid ? 0 : 1;
+    ufKnockdown(f, i);
+  }
+}
+
+/* ---- the scoreboard, made into fights ---- */
+function ufFighter(x){
+  var a = x.athlete || {}, rec = (x.records || [])[0];
+  var nm = a.displayName || a.fullName || 'TBA';
+  var parts = nm.split(' ');
+  return {id:String(x.id || a.id || ''), name:nm, first:parts.length > 1 ? parts[0] : '', last:parts.length > 1 ? parts.slice(1).join(' ') : nm,
+          short:a.shortName || nm, rec:(rec && rec.summary) || '', flag:(a.flag && a.flag.href) || '',
+          country:(a.flag && a.flag.alt) || '', winner:!!x.winner, demo:x.demo || null};
+}
+function ufFight(ev, c, i){
+  var st = c.status || {}, ty = st.type || {};
+  var comps = (c.competitors || []).slice().sort(function(a, b){ return (a.order || 0) - (b.order || 0); });
+  var f = {id:String(c.id), eid:String(ev.id), idx:i, start:Date.parse(c.date || c.startDate || ev.date || '') || 0,
+    wc:(c.type && (c.type.abbreviation || c.type.text)) || '',
+    rounds:(c.format && c.format.regulation && c.format.regulation.periods) || 3,
+    state:ty.state || 'pre', sname:ty.name || '', detail:ty.shortDetail || ty.detail || ty.description || '',
+    period:+st.period || 0, clock:st.displayClock || '', f:comps.map(ufFighter), details:[]};
+  (c.details || []).forEach(function(d){ var t = d.type && d.type.text; if (t) f.details.push(t); });
+  if (f.f.length < 2) return null;
+  return f;
+}
+function ufResult(f){
+  if (f.state !== 'post') return null;
+  var w = f.f[0].winner ? f.f[0] : (f.f[1].winner ? f.f[1] : null);
+  var fr = UF.fcRes[f.id] || {}, txt = '', desc = '';
+  var uw = f.details.filter(function(t){ return /unofficial winner|^winner/i.test(t); })[0] || '';
+  txt = [fr.shortDisplayName, fr.displayName, fr.name, uw.replace(/unofficial winner/i, '')].filter(Boolean).join(' ');
+  desc = fr.description || (fr.target && fr.target.displayName) || '';
+  var m = ufMethodKey(txt) || ufMethodKey(desc) || (f.demoRes && f.demoRes.m) || (!w ? '' : (f.period >= f.rounds && ufSecs(f.clock) === 300 ? 'dec' : ''));
+  if (!w && !m) m = /draw/i.test(f.detail) ? 'draw' : (/no contest/i.test(f.detail) ? 'nc' : '');
+  var dt = /unanim/i.test(txt + desc) ? 'U-DEC' : /split/i.test(txt + desc) ? 'S-DEC' : /majority/i.test(txt + desc) ? 'M-DEC' : '';
+  if (f.demoRes){ desc = desc || f.demoRes.d || ''; dt = dt || f.demoRes.dt || ''; }
+  if (desc && ufMethodKey(desc) === 'dec' && m === 'dec') desc = '';
+  return {w:w ? w.id : '', wi:w ? f.f.indexOf(w) : -1, m:m, dt:dt, desc:desc, r:f.period || f.rounds,
+          t:m === 'dec' ? '' : f.clock, n:f.rounds};
+}
+function ufIngest(sb){
+  var ev = (sb.events || [])[0] || null;
+  UF.ev = ev;
+  var old = UF.byId;
+  var fights = ev ? (ev.competitions || []).map(function(c, i){ return ufFight(ev, c, i); }).filter(Boolean) : [];
+  fights.sort(function(a, b){ return (a.start - b.start) || (a.idx - b.idx); });
+  fights.forEach(function(f, i){ f.idx = i; f.res = ufResult(f); });
+  UF.fights = fights; UF.byId = {};
+  fights.forEach(function(f){ UF.byId[f.id] = f; });
+  UF.got = true;
+  ufNamesIndex();
+  ufDetect(old);
+  window.__games = fights.filter(function(f){ return f.state === 'in'; })
+    .map(function(f){ return {state:'in', detail:/end of|round end|between/i.test(f.detail) ? 'end of round' : f.detail}; });
+  var lbl = document.getElementById('weekLabel');
+  if (lbl) lbl.textContent = ev ? ev.name || ev.shortName || 'UFC' : 'UFC';
+  evaluateBets();
+  render();
+}
+
+/* ---- what is worth a banner ---- */
+function ufDetect(old){
+  var first = UF.seen === null, now = Date.now();
+  if (first) UF.seen = {};
+  UF.fights.forEach(function(f){
+    var was = UF.seen[f.id];
+    UF.seen[f.id] = f.state;
+    // the clock: which way ESPN's runs is learned from two readings in the same round
+    if (f.state === 'in'){
+      var s = ufSecs(f.clock), c = UF.clk[f.id];
+      if (s !== null){
+        if (c && c.p === f.period && c.s !== s) c.dir = s > c.s ? 1 : -1;
+        UF.clk[f.id] = {p:f.period, s:s, at:now, dir:c && c.p === f.period ? c.dir : (c ? c.dir : 0)};
+      }
+    }
+    // details can carry knockdowns too, for fights ESPN keeps no strike count on
+    var kdd = f.details.filter(function(t){ return /knock\s*down/i.test(t); }).length;
+    if (f.state === 'in' && !first && kdd > (UF.kd[f.id + ':d'] || 0) && kdd > ufKdTotal(f)) ufKnockdown(f, -1);
+    UF.kd[f.id + ':d'] = kdd;
+    if (f.res){
+      UF.done[f.id] = {w:f.res.w, m:f.res.m, r:f.res.r, t:f.res.t, n:f.rounds, a:f.f[0].name, b:f.f[1].name, at:f.start || now};
+    }
+    if (first || was === undefined || was === f.state) return;
+    if (f.state === 'in' && was === 'pre' && cfg.ufStart !== false){
+      ufAlert(f, 'FIGHT ON', f.f[0].name + ' vs ' + f.f[1].name,
+        [ufSegOf(f), f.wc, f.rounds + ' rounds'].filter(Boolean).join(' · '), -1, UFSOUND.START, '');
+    }
+    if (f.state === 'post'){
+      UF.endAt[f.id] = now;
+      ufResultAlert(f);
+    }
+  });
+  ufDoneSave();
+}
+function ufKdTotal(f){
+  var s = UF.stats[f.id] || {};
+  return f.f.reduce(function(n, x){ return n + (Number((s[x.id] || {}).knockDowns) || 0); }, 0);
+}
+function ufKnockdown(f, i){
+  var key = f.id + ':kdn', n = (UF.kd[key] || 0) + 1;
+  UF.kd[key] = n;
+  if (cfg.ufKd === false) return;
+  var who = i >= 0 ? f.f[i].name : '', them = i >= 0 ? f.f[1 - i].name : '';
+  ufAlert(f, 'KNOCKDOWN', who ? who.toUpperCase() : f.f[0].last + ' vs ' + f.f[1].last,
+    (who ? 'drops ' + them : 'somebody is down') + ' · Round ' + (f.period || 1) + (n > 1 ? ' · knockdown ' + n : ''),
+    i, UFSOUND.KNOCKDOWN, i >= 0 ? (i ? UFBLUE : UFRED) : '', 'kd' + n);
+}
+function ufResultAlert(f){
+  var r = f.res || {};
+  var big = r.m === 'ko' || r.m === 'sub';
+  if (big ? cfg.ufFin === false : cfg.ufDec === false) return;
+  var w = r.wi >= 0 ? f.f[r.wi] : null;
+  var kind = r.m === 'ko' ? 'KNOCKOUT' : r.m === 'sub' ? 'SUBMISSION' : r.m === 'dec' ? 'DECISION'
+           : r.m === 'draw' ? 'DRAW' : r.m === 'nc' ? 'NO CONTEST' : 'WINNER';
+  var how = [r.m === 'dec' ? (r.dt || 'Decision') : ufMethodWord(r), r.desc, r.m === 'dec' ? '' : 'R' + r.r + (r.t ? ' ' + r.t : '')]
+    .filter(Boolean).join(' · ');
+  ufAlert(f, kind, w ? w.name.toUpperCase() : f.f[0].name + ' vs ' + f.f[1].name,
+    (w ? 'beats ' + f.f[1 - r.wi].name + ' · ' : '') + how,
+    r.wi, big ? (r.m === 'ko' ? UFSOUND.KNOCKOUT : UFSOUND.SUBMISSION) : UFSOUND.DECISION,
+    big && w ? (r.wi ? UFBLUE : UFRED) : '');
+}
+/* A banner in the board's own queue: the same box, timing and chimes as a
+   touchdown, split in the two corners' colours. */
+function ufAlert(f, kind, who, body, side, sound, flash, tag){
+  var key = f.id + '|' + kind + '|' + (tag || '');
+  if (fired[key]) return;
+  fired[key] = 1;
+  queue.push({kind:kind, who:who, body:body, score:'',
+    color:'', logo:'', ca:tint(UFRED, '', side === 0 ? 0.26 : 0.15), cb:tint(UFBLUE, '', side === 1 ? 0.26 : 0.15),
+    accent:side === 0 ? UFRED : side === 1 ? UFBLUE : 'var(--flag)', mine:'', hot:false,
+    flash:flash || '', flashAlt:'', flashTeam:'', sound:sound});
+  while (queue.length > 6) queue.shift();
+  logLines.unshift({kind:kind, who:who, body:body, mine:'', at:new Date()});
+  if (logLines.length > 12) logLines.pop();
+  paintLog();
+  if (!showing) next();
+  else {
+    var up = Date.now() - shownAt;
+    clearTimeout(alertTimer);
+    alertTimer = setTimeout(next, Math.max(0, Math.min(cfg.dur * 1000 - up, (cfg.minShow || 0) * 1000 - up)));
+  }
+}
+
+/* ---- which fight gets the big panel ----
+   A fight you picked; else the one on now; else the one that just finished, for
+   a few minutes, so the result has its moment; else the next one up; else, when
+   the night is over, the main event. */
+function ufFeatured(){
+  var fs = UF.fights, now = Date.now();
+  if (!fs.length) return {};
+  if (cfg.ufPin && UF.byId[cfg.ufPin]) return UF.byId[cfg.ufPin];
+  var live = fs.filter(function(f){ return f.state === 'in'; });
+  if (live.length) return live[live.length - 1];
+  var just = fs.filter(function(f){ return f.state === 'post' && now - (UF.endAt[f.id] || 0) < 4 * 60e3; });
+  if (just.length) return just[just.length - 1];
+  var up = fs.filter(function(f){ return f.state === 'pre'; });
+  var walk = up.filter(function(f){ return /pre.?fight|walk/i.test(f.sname + ' ' + f.detail); });
+  if (walk.length) return walk[0];
+  if (up.length) return up[0];
+  return fs[fs.length - 1];
+}
+function ufMainEvent(){ return UF.fights[UF.fights.length - 1] || null; }
+function ufSegOf(f){
+  var x = UF.fc[f.id];
+  if (x && x.seg) return x.seg;
+  // without the fight center: the fights that share the last start time are the main card
+  var last = UF.fights.length ? UF.fights[UF.fights.length - 1].start : 0;
+  return f.start && f.start === last ? 'Main Card' : 'Prelims';
+}
+function ufNoteOf(f){
+  var x = UF.fc[f.id];
+  if (x && x.note) return x.note.replace(/^[^-]*-\s*/, '');
+  return f === ufMainEvent() ? 'Main Event' : '';
+}
+
+/* ---- photos ---- */
+function ufPhotosLoad(){
+  if (DEMO || Date.now() - UF.photosAt < 30 * 60e3) return;
+  UF.photosAt = Date.now();
+  fetch('data/ufc/photos.json?_=' + Math.floor(Date.now() / 600e3), {cache:'no-store'})
+    .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(function(j){ UF.photos = j && j.fighters || {}; UF.photosOk = true; if (UF.got) render(); })
+    .catch(function(){ UF.photosOk = false; });
+}
+var UFSIL = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 400"><g fill="#2c4236">' +
+  '<circle cx="100" cy="52" r="30"/><path d="M58 98q42-16 84 0l18 92-16 6-14-64-6 70 10 190h-30l-4-150-4 150H66l10-190-6-70-14 64-16-6z"/>' +
+  '</g></svg>');
+function ufPhotoList(p, side){
+  var x = (UF.fc[p.fid] || {}).ath || {}, a = x[p.id] || {};
+  var out = [];
+  var ph = UF.photos && (UF.photos[p.id] || null);
+  if (cfg.ufPhoto !== 'head'){
+    if (cfg.ufPhoto !== 'espn' && ph && ph.full) out.push(['ufc', ph.full]);
+    if (!p.demo){
+      out.push(['espn', a[side ? 'right' : 'left'] || (UFIMG + 'stance/' + (side ? 'right' : 'left') + '/' + p.id + '.png')]);
+    }
+  }
+  if (!p.demo) out.push(['head', a.head || (UFIMG + 'full/' + p.id + '.png')]);
+  out.push(['sil', UFSIL]);
+  return out;
+}
+function ufImg(p, side, fid){
+  p.fid = fid;
+  var list = ufPhotoList(p, side);
+  return '<img class="ufbody k-' + list[0][0] + '" alt="" referrerpolicy="no-referrer" src="' + esc(list[0][1]) +
+    '" data-next="' + esc(list.slice(1).map(function(x){ return x[0] + ' ' + x[1]; }).join('|')) + '">';
+}
+/* a photo that won't load hands over to the next in line */
+document.addEventListener('error', function(e){
+  var im = e.target;
+  if (!im || im.tagName !== 'IMG' || !im.classList.contains('ufbody')) return;
+  var rest = (im.getAttribute('data-next') || '').split('|').filter(Boolean);
+  if (!rest.length) return;
+  var n = rest.shift(), sp = n.indexOf(' ');
+  im.setAttribute('data-next', rest.join('|'));
+  im.className = 'ufbody k-' + n.slice(0, sp);
+  im.src = n.slice(sp + 1);
+}, true);
+
+/* ---- drawing ---- */
+function ufBetsOn(f){
+  var n = 0;
+  BETS.forEach(function(b){ if (b.legs.some(function(l){ return l.fx === f.id; })) n++; });
+  return n;
+}
+function ufLeader(f){
+  var s = UF.stats[f.id] || {};
+  var sc = f.f.map(function(x){ var t = s[x.id] || {}; return (Number(t.sigStrikesLanded) || 0) + 8 * (Number(t.knockDowns) || 0) + 3 * (Number(t.takedownsLanded) || 0); });
+  return sc[0] === sc[1] ? -1 : (sc[0] > sc[1] ? 0 : 1);
+}
+function ufStatus(f){
+  var now = Date.now();
+  if (f.state === 'in'){
+    var between = /end of|round end|between/i.test(f.detail);
+    return {cls:'live', txt:between ? 'END R' + (f.period || 1) : 'R' + (f.period || 1) + ' <span class="ufclk" data-f="' + esc(f.id) + '">' + esc(ufLiveClock(f)) + '</span>'};
+  }
+  if (f.state === 'post'){
+    var r = f.res || {};
+    return {cls:'done', txt:'FINAL'};
+  }
+  if (/pre.?fight|walk/i.test(f.sname + ' ' + f.detail)) return {cls:'next', txt:'UP NEXT'};
+  if (f.start > now) return {cls:'soon', txt:'<span class="ufcd" data-at="' + f.start + '">' + ufCountdown(f.start - now) + '</span>'};
+  return {cls:'soon', txt:'SOON'};
+}
+function ufCountdown(ms){
+  if (ms <= 0) return 'SOON';
+  var t = Math.floor(ms / 1000), h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, s = t % 60;
+  if (h >= 24) return 'IN ' + Math.floor(h / 24) + 'D ' + (h % 24) + 'H';
+  return 'IN ' + (h ? h + ':' + ('0' + m).slice(-2) : m) + ':' + ('0' + s).slice(-2);
+}
+function ufLiveClock(f){
+  var c = UF.clk[f.id];
+  if (!c || !c.dir || cfg.smooth === false || /end of|round end|between/i.test(f.detail)) return f.clock || '';
+  return ufClockTxt(Math.max(0, Math.min(300, c.s + c.dir * (Date.now() - c.at) / 1000)));
+}
+function ufStartTime(ms){
+  return ms ? new Date(ms).toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'}) : '';
+}
+function ufPct(v){ v = String(v == null ? '' : v); return v && !/%$/.test(v) && !isNaN(+v) ? (+v).toFixed(0) + '%' : v; }
+function ufNum(v, d){ return v === '' || v == null || isNaN(+v) ? String(v || '') : (+v).toFixed(d); }
+function ufRow(l, a, b, bar, hi){
+  var h = '<div class="ufr' + (bar ? ' bar' : '') + '"><b class="a' + (hi === 0 ? ' up' : '') + '">' + esc(a || '–') + '</b><span class="l">' + esc(l) + '</span><b class="b' + (hi === 1 ? ' up' : '') + '">' + esc(b || '–') + '</b>';
+  if (bar){
+    var t = bar[0] + bar[1], p = t ? bar[0] / t * 100 : 50;
+    h += '<span class="sb"><i class="ra" style="width:' + p.toFixed(1) + '%"></i><i class="rb" style="width:' + (100 - p).toFixed(1) + '%"></i></span>';
+  }
+  return h + '</div>';
+}
+function ufMid(f){
+  var a = f.f[0], b = f.f[1], x = UF.fc[f.id] || {}, A = (x.ath || {})[a.id] || {}, B = (x.ath || {})[b.id] || {};
+  var oa = (x.odds || {})[a.id] || {}, ob = (x.odds || {})[b.id] || {};
+  var s = UF.stats[f.id] || {}, sa = s[a.id], sb = s[b.id];
+  var rows = '', head = '';
+  var live = (f.state === 'in' || f.state === 'post') && (ufHasStats(sa) || ufHasStats(sb));
+  if (live){
+    sa = sa || {}; sb = sb || {};
+    var n = function(o, k){ return Number(o[k]) || 0; };
+    var hi = function(k){ var p = n(sa, k), q = n(sb, k); return p === q ? -1 : (p > q ? 0 : 1); };
+    head = '<div class="ufh">' + (f.state === 'in' ? 'LIVE FIGHT STATS' : 'FIGHT STATS') + '</div>';
+    rows += ufRow('Knockdowns', String(n(sa, 'knockDowns')), String(n(sb, 'knockDowns')), null, hi('knockDowns'));
+    rows += ufRow('Sig. strikes', n(sa, 'sigStrikesLanded') + '/' + n(sa, 'sigStrikesAttempted'),
+      n(sb, 'sigStrikesLanded') + '/' + n(sb, 'sigStrikesAttempted'), [n(sa, 'sigStrikesLanded'), n(sb, 'sigStrikesLanded')], hi('sigStrikesLanded'));
+    rows += ufRow('Total strikes', n(sa, 'totalStrikesLanded') + '/' + n(sa, 'totalStrikesAttempted'),
+      n(sb, 'totalStrikesLanded') + '/' + n(sb, 'totalStrikesAttempted'), [n(sa, 'totalStrikesLanded'), n(sb, 'totalStrikesLanded')], hi('totalStrikesLanded'));
+    rows += ufRow('Takedowns', n(sa, 'takedownsLanded') + '/' + n(sa, 'takedownsAttempted'),
+      n(sb, 'takedownsLanded') + '/' + n(sb, 'takedownsAttempted'), [n(sa, 'takedownsLanded'), n(sb, 'takedownsLanded')], hi('takedownsLanded'));
+    rows += ufRow('Sub. attempts', String(n(sa, 'submissions')), String(n(sb, 'submissions')), null, hi('submissions'));
+    if (sa.timeInControl || sb.timeInControl) rows += ufRow('Control', sa.timeInControl || '0:00', sb.timeInControl || '0:00', null,
+      (ufSecs(sa.timeInControl) || 0) === (ufSecs(sb.timeInControl) || 0) ? -1 : ((ufSecs(sa.timeInControl) || 0) > (ufSecs(sb.timeInControl) || 0) ? 0 : 1));
+    rows += '<div class="ufh sm">THE TAPE</div>';
+    rows += ufRow('Record', A.rec || a.rec, B.rec || b.rec);
+    if (cfg.ufOdds && (oa.ml || ob.ml)) rows += ufRow('Odds', oa.ml, ob.ml);
+  } else {
+    head = '<div class="ufh">' + (f.state === 'in' ? 'TALE OF THE TAPE · no live stats for this one' : 'TALE OF THE TAPE') + '</div>';
+    rows += ufRow('Record', A.rec || a.rec, B.rec || b.rec);
+    if (cfg.ufOdds && (oa.ml || ob.ml)) rows += ufRow('Odds', oa.ml, ob.ml);
+    if (A.age || B.age) rows += ufRow('Age', String(A.age || ''), String(B.age || ''));
+    if (A.ht || B.ht) rows += ufRow('Height', A.ht, B.ht);
+    if (A.reach || B.reach) rows += ufRow('Reach', A.reach, B.reach);
+    if (A.stance || B.stance) rows += ufRow('Stance', A.stance, B.stance);
+    var ca = A.career || {}, cb = B.career || {};
+    if (ca.strikeLPM != null || cb.strikeLPM != null){
+      rows += '<div class="ufh sm">CAREER</div>';
+      rows += ufRow('Sig. str. / min', ufNum(ca.strikeLPM, 2), ufNum(cb.strikeLPM, 2));
+      if (ca.strikeAccuracy != null || cb.strikeAccuracy != null) rows += ufRow('Striking acc.', ufPct(ca.strikeAccuracy), ufPct(cb.strikeAccuracy));
+      if (ca.takedownAvg != null || cb.takedownAvg != null) rows += ufRow('Takedowns / 15', ufNum(ca.takedownAvg, 2), ufNum(cb.takedownAvg, 2));
+      if (ca.submissionAvg != null || cb.submissionAvg != null) rows += ufRow('Subs / 15', ufNum(ca.submissionAvg, 2), ufNum(cb.submissionAvg, 2));
+    }
+    if (cfg.ufOdds && (oa.ko || oa.sub || oa.dec || ob.ko || ob.sub || ob.dec)){
+      rows += '<div class="ufh sm">TO WIN BY</div>';
+      if (oa.ko || ob.ko) rows += ufRow('KO/TKO', oa.ko, ob.ko);
+      if (oa.sub || ob.sub) rows += ufRow('Submission', oa.sub, ob.sub);
+      if (oa.dec || ob.dec) rows += ufRow('Decision', oa.dec, ob.dec);
+    }
+    if (cfg.ufOdds && x.total) rows += ufRow('Rounds o/u ' + x.total.line, 'o ' + (x.total.over || ''), 'u ' + (x.total.under || ''));
+  }
+  return head + rows;
+}
+function ufFighterHTML(f, i){
+  var p = f.f[i], r = f.res, x = ((UF.fc[f.id] || {}).ath || {})[p.id] || {};
+  var cls = 'uff ' + (i ? 'blue' : 'red');
+  if (r && r.wi === i) cls += ' win';
+  if (r && r.wi === 1 - i) cls += ' lose';
+  var flag = p.flag || x.flag;
+  return '<div class="' + cls + '"><div class="ufpic">' + ufImg(p, i, f.id) + '</div>' +
+    '<div class="ufname"><span class="fn">' + esc(p.first) + '</span><span class="ln">' + esc(p.last) + '</span>' +
+    '<span class="ufmeta">' + (flag ? '<img class="flag" alt="" src="' + esc(flag) + '">' : '') + esc(p.country || x.country || '') +
+    (r && r.wi === i ? '<em class="wb">WINNER</em>' : '') + '</span></div></div>';
+}
+function ufTopHTML(f){
+  var st = ufStatus(f), nb = ufBetsOn(f), note = ufNoteOf(f);
+  if (note && ufNorm(note).trim() === ufNorm(f.wc).trim()) note = '';
+  var bits = [ufSegOf(f), note, f.wc, f.rounds + ' rounds'].filter(Boolean);
+  return '<span class="ufseg">' + esc(bits.join(' · ')) + '</span>' +
+    (cfg.ufPin === f.id ? '<span class="ufpinned">PINNED</span>' : '') +
+    (nb ? '<span class="betm">' + nb + (nb === 1 ? ' bet' : ' bets') + '</span>' : '') +
+    '<span class="ufst ' + st.cls + '">' + st.txt + '</span>';
+}
+function ufResHTML(f){
+  var r = f.res;
+  if (!r) return '';
+  var w = r.wi >= 0 ? f.f[r.wi] : null;
+  return '<div class="ufres ' + (r.wi === 1 ? 'blue' : r.wi === 0 ? 'red' : '') + '">' +
+    (w ? '<b>' + esc(w.name.toUpperCase()) + '</b> wins by ' : '') + '<b>' + esc(r.m === 'dec' ? (r.dt || 'decision') : ufMethodWord(r)) + '</b>' +
+    (r.desc ? ' · ' + esc(r.desc) : '') + (r.m !== 'dec' && r.r ? ' · Round ' + r.r + (r.t ? ' at ' + esc(r.t) : '') : '') + '</div>';
+}
+function ufCardHTML(feat){
+  var segs = [], by = {};
+  // main card first, main event at the top: how a card is written down
+  UF.fights.slice().reverse().forEach(function(f){
+    var s = ufSegOf(f);
+    if (!by[s]){ by[s] = []; segs.push(s); }
+    by[s].push(f);
+  });
+  return segs.map(function(s){
+    var list = by[s], first = list[list.length - 1];
+    var when = first.state === 'pre' && first.start ? ' <i>' + esc(ufStartTime(first.start)) + '</i>' : '';
+    return '<h3>' + esc(s) + when + '</h3>' + list.map(function(f){
+      var r = f.res, mid, cls = 'ufrow ' + f.state + (f.id === feat.id ? ' feat' : '') + (cfg.ufPin === f.id ? ' pin' : '');
+      if (f.state === 'in') mid = '<span class="m live">R' + (f.period || 1) + '</span>';
+      else if (r) mid = '<span class="m">' + esc(r.m === 'dec' ? (r.dt || 'DEC') : ufMethodWord(r).replace('KO/TKO', 'KO')) +
+        (r.m !== 'dec' && r.m !== 'draw' && r.m !== 'nc' ? ' R' + r.r + (r.t ? ' ' + esc(r.t) : '') : '') + '</span>';
+      else {
+        var x = UF.fc[f.id] || {}, oa = ((x.odds || {})[f.f[0].id] || {}).ml, ob = ((x.odds || {})[f.f[1].id] || {}).ml;
+        mid = '<span class="m o">' + (cfg.ufOdds && (oa || ob) ? esc((oa || '–') + ' · ' + (ob || '–')) : 'vs') + '</span>';
+      }
+      var nm = function(i){
+        var p = f.f[i], c = r && r.wi === i ? ' w' : (r && r.wi === 1 - i ? ' l' : '');
+        return '<span class="fx' + (i ? ' b' : ' a') + c + '">' + (r && r.wi === i && i === 1 ? '<em>✓</em>' : '') + esc(p.last) +
+          (r && r.wi === i && i === 0 ? '<em>✓</em>' : '') + '</span>';
+      };
+      var nb = ufBetsOn(f);
+      return '<div class="' + cls + '" data-g="' + esc(f.id) + '" data-f="' + esc(f.id) + '"><span class="wc">' + esc(ufWcShort(f.wc)) + '</span>' +
+        nm(0) + mid + nm(1) + (nb ? '<span class="bm">$</span>' : '') + '</div>';
+    }).join('');
+  }).join('');
+}
+function ufRender(){
+  var root = document.getElementById('ufc');
+  if (!root) return;
+  suUnit();
+  var su = Math.max(11, Math.min(window.innerWidth / 46, window.innerHeight / 30));
+  root.style.setProperty('--fu', (su * (Number(cfg.scale) || 1)).toFixed(2) + 'px');
+  document.body.classList.toggle('uflist', cfg.ufList !== false);
+  ufPinOptions();
+  if (!UF.fights.length){
+    if (UF.got) root.innerHTML = '<div class="ufmsg">No UFC card on ESPN right now. The board will pick up the next one by itself.</div>';
+    else if (!root.innerHTML) root.innerHTML = '<div class="ufmsg">Finding tonight’s card…</div>';
+    return;
+  }
+  var f = ufFeatured();
+  var sig = [f.id, cfg.ufPhoto, cfg.ufFlip, UF.photos ? 1 : 0].join('|');
+  var tape = root.querySelector('.uftape');
+  if (!tape || root.getAttribute('data-sig') !== sig){
+    root.setAttribute('data-sig', sig);
+    root.innerHTML = '<section class="uftape' + (cfg.ufFlip === false ? ' noflip' : '') + '"><div class="uftop"></div>' +
+      '<div class="ufstage">' + ufFighterHTML(f, 0) + '<div class="ufmid"></div>' + ufFighterHTML(f, 1) + '</div>' +
+      '<div class="ufresw"></div></section><aside class="ufcard"></aside>';
+    tape = root.querySelector('.uftape');
+  } else {
+    // same fight, same photos: only the words change, so the pictures don't blink
+    [0, 1].forEach(function(i){
+      var el = tape.querySelectorAll('.uff')[i], r = f.res;
+      if (!el) return;
+      el.classList.toggle('win', !!(r && r.wi === i));
+      el.classList.toggle('lose', !!(r && r.wi === 1 - i));
+      var meta = el.querySelector('.ufmeta'), wb = meta && meta.querySelector('.wb');
+      if (r && r.wi === i && !wb && meta) meta.insertAdjacentHTML('beforeend', '<em class="wb">WINNER</em>');
+      if (!(r && r.wi === i) && wb) wb.remove();
+    });
+  }
+  tape.querySelector('.uftop').innerHTML = ufTopHTML(f);
+  tape.querySelector('.ufmid').innerHTML = ufMid(f);
+  tape.querySelector('.ufresw').innerHTML = ufResHTML(f);
+  var card = root.querySelector('.ufcard');
+  card.innerHTML = ufCardHTML(f);
+  ufFitCard(card);
+  ufFitMid(tape.querySelector('.ufmid'));
+  // a long surname shrinks to fit its half rather than losing letters
+  [].forEach.call(tape.querySelectorAll('.ufname .ln'), function(el){
+    el.style.fontSize = '';
+    var w = el.parentNode.clientWidth - 8;
+    if (el.scrollWidth > w) el.style.fontSize = (parseFloat(getComputedStyle(el).fontSize) * w / el.scrollWidth).toFixed(1) + 'px';
+  });
+  paintBets();
+}
+/* every fight on the card fits down the side, however many there are */
+function ufFitCard(card){
+  var rows = card.querySelectorAll('.ufrow').length, heads = card.querySelectorAll('h3').length;
+  if (!rows) return;
+  var h = card.clientHeight || 1, w = card.clientWidth || 1;
+  var fs = Math.max(9, Math.min(h / (rows * 1.62 + heads * 1.5), w / 23, parseFloat(getComputedStyle(card).getPropertyValue('--fu')) || 24));
+  card.style.fontSize = fs.toFixed(1) + 'px';
+}
+function ufFitMid(mid){
+  if (!mid) return;
+  mid.style.fontSize = '';
+  var over = function(){
+    if (mid.scrollHeight > mid.clientHeight + 2) return true;
+    var bs = mid.querySelectorAll('.ufr b');
+    for (var k = 0; k < bs.length; k++) if (bs[k].scrollWidth > bs[k].clientWidth + 1) return true;
+    return false;
+  };
+  for (var i = 0; i < 12 && over(); i++){
+    mid.style.fontSize = (parseFloat(getComputedStyle(mid).fontSize) * 0.92).toFixed(1) + 'px';
+  }
+}
+function ufPinOptions(){
+  var sel = document.getElementById('sUfPin');
+  if (!sel) return;
+  var want = '<option value="">Follow the night</option>' + UF.fights.slice().reverse().map(function(f){
+    return '<option value="' + esc(f.id) + '">' + esc(f.f[0].last + ' vs ' + f.f[1].last) + '</option>';
+  }).join('');
+  if (sel.getAttribute('data-sig') !== want){ sel.setAttribute('data-sig', want); sel.innerHTML = want; }
+  sel.value = UF.byId[cfg.ufPin] ? cfg.ufPin : '';
+}
+function ufTick(){
+  [].forEach.call(document.querySelectorAll('#ufc .ufclk'), function(el){
+    var f = UF.byId[el.getAttribute('data-f')]; if (f) el.textContent = ufLiveClock(f);
+  });
+  [].forEach.call(document.querySelectorAll('#ufc .ufcd'), function(el){
+    var left = Number(el.getAttribute('data-at')) - Date.now();
+    el.textContent = ufCountdown(left);
+  });
+  // a finished fight's moment in the big panel runs out on a timer, not a poll
+  var f = UF.fights.length ? ufFeatured() : null;
+  if (f && f.id !== UF.lastFeat){ UF.lastFeat = f.id; render(); }
+}
+
+/* ---- bets ----
+   The words DraftKings uses on a fight: a name and Moneyline; by KO/TKO/DQ, by
+   Submission, by Decision (or Points); a round, alone or with a method; total
+   rounds over/under; and whether the fight goes the distance. A total or a
+   distance bet names either fighter (or both). */
+var UFNAMES = [];
+function ufNamesIndex(){
+  var seen = {}, out = [];
+  var add = function(nm, fid, aid, a, b){
+    var n = ufNorm(nm).trim();
+    if (!n || seen[n + fid]) return;
+    seen[n + fid] = 1;
+    var toks = n.split(' ');
+    out.push({full:n, last:toks.slice(1).join(' '), last1:toks[toks.length - 1], first:toks[0], name:nm, fx:fid, id:aid, a:a, b:b});
+  };
+  UF.fights.forEach(function(f){
+    add(f.f[0].name, f.id, f.f[0].id, f.f[0].name, f.f[1].name);
+    add(f.f[1].name, f.id, f.f[1].id, f.f[0].name, f.f[1].name);
+  });
+  UFNAMES = out;
+}
+function ufFind(t){
+  var hits = [];
+  var at = function(s){
+    if (!s || s.length < 3) return -1;
+    var m = new RegExp('(^|[^a-z])' + s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?=$|[^a-z])').exec(t);
+    return m ? m.index + m[1].length : -1;
+  };
+  UFNAMES.forEach(function(n){
+    var i = at(n.full), how = 3;
+    if (i < 0 && n.last){
+      // a surname on its own, unless two fighters on the card share it
+      var twin = UFNAMES.filter(function(o){ return o !== n && (o.last === n.last || o.last1 === n.last1); }).length;
+      if (!twin){ i = at(n.last); how = 2; if (i < 0 && n.last1 !== n.last){ i = at(n.last1); how = 1; } }
+    }
+    if (i >= 0) hits.push({n:n, i:i, how:how});
+  });
+  hits.sort(function(a, b){ return a.i - b.i; });
+  return hits;
+}
+function ufParseLeg(p){
+  var t = ' ' + ufNorm(p) + ' ';
+  var hits = ufFind(t);
+  if (!hits.length) return null;
+  var h = hits[0].n, fx = h.fx;
+  var pair = h.a.split(' ').slice(-1)[0] + '/' + h.b.split(' ').slice(-1)[0];
+  var base = {fx:fx, a:h.a, b:h.b};
+  var mk = function(o){ for (var k in base) o[k] = base[k]; return o; };
+  // goes the distance / inside the distance
+  if (/distance|\bitd\b|\bgtd\b/.test(t)){
+    var no = /\b(no|not|doesn|doesnt|won|wont|isn|inside|itd)\b/.test(t) && !/\byes\b/.test(t.replace(/.*distance/, ''));
+    return mk({type:'ufdist', yes:!no, label:pair + (no ? ' inside the distance' : ' goes the distance')});
+  }
+  // total rounds
+  var m = /(?:^|\s)(o|u|over|under)\s*(\d(?:\.5)?)\b/.exec(t);
+  if (m && (/\b(rounds?|rds?|rnds?|total)\b/.test(t) || +m[2] <= 5.5)){
+    var side = /^o/.test(m[1]) ? 'over' : 'under', line = +m[2];
+    if (line % 1 === 0) line += 0.5;
+    return mk({type:'uftotal', side:side, line:line, label:pair + ' ' + side[0] + line + ' rds'});
+  }
+  // a winner, maybe with how and when
+  var method = /\b(ko|tko|ko\/tko|ko\/tko\/dq|knockout|dq)\b/.test(t) ? 'ko' : /\bsub(mission)?s?\b/.test(t) ? 'sub'
+             : /\b(dec(ision)?|points?|pts)\b/.test(t) ? 'dec' : '';
+  var rm = /\b(?:r|rd|rnd|round)\s*([1-5])\b/.exec(t) || /\b([1-5])(?:st|nd|rd|th)\s+round\b/.exec(t);
+  var who = h.name.split(' ').slice(-1)[0];
+  if (rm && method !== 'dec'){
+    var rd = +rm[1];
+    return mk({type:'ufround', fid:h.id, who:h.name, round:rd, method:method,
+      label:who + ' ' + (method ? (method === 'ko' ? 'KO' : 'SUB') + ' ' : '') + 'R' + rd});
+  }
+  if (method) return mk({type:'ufmethod', fid:h.id, who:h.name, method:method,
+    label:who + ' by ' + (method === 'ko' ? 'KO/TKO' : method === 'sub' ? 'SUB' : 'DEC')});
+  return mk({type:'ufml', fid:h.id, who:h.name, label:who + ' ML'});
+}
+function ufGame(leg, f){
+  var a = (f ? f.f[0].name : leg.a) || '', b = (f ? f.f[1].name : leg.b) || '';
+  return {id:'uf' + leg.fx, who:[], noScore:true, away:{abbr:a.split(' ').slice(-1)[0], score:0, id:'a'},
+          home:{abbr:b.split(' ').slice(-1)[0], score:0, id:'b'}, state:f ? f.state : 'post'};
+}
+function ufLegState(leg){
+  var f = UF.byId[leg.fx], d = (f && f.res) ? {w:f.res.w, m:f.res.m, r:f.res.r, t:f.res.t, n:f.rounds} : UF.done[leg.fx];
+  var g = ufGame(leg, f);
+  if (!f && !d) return {state:'pending', g:g};
+  if (f && f.state === 'pre') return {state:'pending', g:g};
+  if (f && f.state === 'in'){
+    var lead = ufLeader(f), mine = f.f[0].id === leg.fid ? 0 : 1, done = (f.period || 1) - 1;
+    if (leg.type === 'uftotal'){
+      if (done > leg.line) return {state:leg.side === 'over' ? 'won' : 'lost', good:leg.side === 'over', g:g};
+      return {state:'live', good:leg.side === 'over', g:g};
+    }
+    if (leg.type === 'ufdist') return {state:'live', good:leg.yes, g:g};
+    if (leg.type === 'ufround' && f.period > leg.round) return {state:'lost', good:false, g:g};
+    return {state:'live', good:lead === mine, g:g};
+  }
+  if (!d) return {state:'pending', g:g};
+  if (!d.w && !d.m) return {state:'live', good:false, g:g};      // final, but ESPN hasn't said how yet
+  var draw = d.m === 'draw' || (!d.w && d.m !== 'nc' && d.m !== '');
+  if (d.m === 'nc') return {state:'push', g:g};
+  var win = d.w === leg.fid;
+  var dec = d.m === 'dec' || draw;
+  switch (leg.type){
+    case 'ufml': return draw ? {state:'push', g:g} : {state:win ? 'won' : 'lost', good:win, g:g};
+    case 'ufmethod': var ok = win && d.m === leg.method; return {state:ok ? 'won' : 'lost', good:ok, g:g};
+    case 'ufround': var okr = win && !dec && +d.r === leg.round && (!leg.method || d.m === leg.method);
+      return {state:okr ? 'won' : 'lost', good:okr, g:g};
+    case 'uftotal':
+      var secs = dec ? (d.n || 3) * 300 : ((+d.r || 1) - 1) * 300 + (ufSecs(d.t) || 0);
+      var over = secs > leg.line * 300, okt = leg.side === 'over' ? over : !over;
+      return {state:okt ? 'won' : 'lost', good:okt, g:g};
+    case 'ufdist': var okd = leg.yes ? dec : !dec; return {state:okd ? 'won' : 'lost', good:okd, g:g};
+  }
+  return {state:'pending', g:g};
+}
+
+/* ---- the phone pages: fighter names for reading bets ---- */
+function ufLearnPhone(){
+  var go = function(){
+    ufGet(ufSbUrl()).then(function(sb){
+      if (ufPickEvent(sb)) return go();
+      var ev = (sb.events || [])[0];
+      UF.fights = ev ? (ev.competitions || []).map(function(c, i){ return ufFight(ev, c, i); }).filter(Boolean) : [];
+      UF.fights.forEach(function(f){ f.res = ufResult(f); });
+      UF.byId = {}; UF.fights.forEach(function(f){ UF.byId[f.id] = f; });
+      ufNamesIndex(); ufPinOptions();
+      var bt = document.getElementById('sBetText');
+      if (bt && bt.value) bt.dispatchEvent(new Event('input'));
+      paintRemote();
+    }).catch(function(){});
+  };
+  go(); setInterval(go, 120000);
+}
+
+/* ---- demo: a made-up card, run fast ---- */
+var UFDEMO = [
+  ['Lightweight', 'Marco Vale', '14-3-0', 'Brazil', 'Dax Holloran', '11-4-0', 'United States', 3, '-150', '+125'],
+  ['Flyweight', 'Kenji Arata', '19-6-0', 'Japan', 'Tomas Ribeiro', '12-2-0', 'Portugal', 3, '+110', '-135'],
+  ['Women\'s Strawweight', 'Lena Novak', '9-1-0', 'Poland', 'Ana Castillo', '10-3-0', 'Mexico', 3, '-210', '+175'],
+  ['Welterweight', 'Isaac Mbeki', '16-2-0', 'South Africa', 'Rory Callan', '17-5-0', 'Ireland', 3, '-120', '+100'],
+  ['Bantamweight', 'Sergio Duarte', '13-4-0', 'Brazil', 'Ivan Petrov', '15-2-0', 'Russia', 3, '+140', '-165'],
+  ['Featherweight', 'Theo Marsh', '20-5-0', 'England', 'Kai Nakamura', '12-1-0', 'United States', 3, '-110', '-110'],
+  ['Heavyweight', 'Bram Kessler', '11-1-0', 'Germany', 'Joe Tafuna', '14-6-0', 'New Zealand', 3, '-175', '+145'],
+  ['Light Heavyweight', 'Luca Moreau', '18-3-0', 'France', 'Andre Okafor', '15-4-0', 'Nigeria', 3, '+155', '-185'],
+  ['Lightweight', 'Diego Vargas', '23-4-0', 'Mexico', 'Sean Kane', '21-6-0', 'United States', 3, '-140', '+120'],
+  ['Middleweight', 'Viktor Lind', '25-3-0', 'Sweden', 'Malik Shaw', '22-2-0', 'United States', 5, '-130', '+110']
+];
+var UFD = null;
+function ufDemo(){
+  DEMO = true;
+  clearTimeout(UF.timer);
+  fired = Object.create(null); queue = []; showing = false;
+  clearTimeout(alertTimer);
+  document.getElementById('alert').className = '';
+  UF.seen = null; UF.stats = {}; UF.fc = {}; UF.fcRes = {}; UF.kd = {}; UF.endAt = {}; UF.clk = {};
+  var t0 = Date.now();
+  UFD = {tick:0, fights:UFDEMO.map(function(d, i){
+    var id = 'd' + (900 + i), main = i >= 6;
+    var A = {id:'da' + i, name:d[1], rec:d[2], country:d[3]}, B = {id:'db' + i, name:d[4], rec:d[5], country:d[6]};
+    UF.fc[id] = {seg:main ? 'Main Card' : 'Prelims', note:i === 9 ? 'Main Event' : (i === 8 ? 'Co-Main Event' : ''), ath:{}, odds:{},
+      total:{line:i === 9 ? '4.5' : '2.5', over:'-125', under:'+105'}};
+    [[A, d[8]], [B, d[9]]].forEach(function(x, k){
+      UF.fc[id].ath[x[0].id] = {ht:['5\' 10"', '6\' 0"', '6\' 2"', '5\' 8"'][(i + k) % 4], reach:(68 + (i * 3 + k * 5) % 12) + '"',
+        age:24 + (i * 7 + k * 3) % 13, stance:['Orthodox', 'Southpaw', 'Switch'][(i + k) % 3], rec:x[0].rec, country:x[0].country,
+        career:{strikeLPM:(3 + (i + k) % 4 * 0.9).toFixed(2), strikeAccuracy:(42 + (i * 5 + k * 9) % 20), takedownAvg:((i + k * 2) % 5 * 0.7).toFixed(2), submissionAvg:((i * 2 + k) % 4 * 0.4).toFixed(2)}};
+      UF.fc[id].odds[x[0].id] = {ml:x[1], ko:k ? '+320' : '+240', sub:k ? '+600' : '+700', dec:k ? '+180' : '+150'};
+    });
+    var f = {id:id, i:i, wc:d[0], rounds:d[7], start:t0 + (i - 4) * 60e3, A:A, B:B, state:i < 4 ? 'post' : (i === 4 ? 'in' : 'pre'),
+      period:1, secs:0, res:null, sa:ufDemoZero(), sb:ufDemoZero()};
+    if (i < 4) f.res = [{w:0, m:'dec', dt:'U-DEC', r:3, t:'5:00'}, {w:1, m:'ko', d:'Punches', r:2, t:'3:41'},
+                        {w:0, m:'sub', d:'Rear Naked Choke', r:1, t:'4:12'}, {w:1, m:'dec', dt:'S-DEC', r:3, t:'5:00'}][i];
+    if (i < 4){ f.period = f.res.r; f.secs = ufSecs(f.res.t); f.sa = ufDemoStats(40 + i * 7); f.sb = ufDemoStats(35 + i * 5); }
+    return f;
+  })};
+  seedUfDemoBets();
+  ufDemoPaint();
+  clearInterval(UF.demoTimer);
+  UF.demoTimer = setInterval(ufDemoTick, 1000);
+}
+function ufDemoZero(){ return {knockDowns:0, sigStrikesLanded:0, sigStrikesAttempted:0, totalStrikesLanded:0, totalStrikesAttempted:0,
+  takedownsLanded:0, takedownsAttempted:0, submissions:0, ctl:0, timeInControl:'0:00'}; }
+function ufDemoStats(n){ var s = ufDemoZero(); s.sigStrikesLanded = n; s.sigStrikesAttempted = n * 2; s.totalStrikesLanded = n + 12;
+  s.totalStrikesAttempted = n * 2 + 20; s.takedownsLanded = n % 3; s.takedownsAttempted = n % 5; s.timeInControl = ufClockTxt(n * 3); return s; }
+function seedUfDemoBets(){
+  BETS = BETS.filter(function(b){ return !b.demo; });
+  UF.fights = UFD.fights.map(function(f){ return {id:f.id, f:[{name:f.A.name, id:f.A.id}, {name:f.B.name, id:f.B.id}]}; });
+  ufNamesIndex();
+  ['Vargas ML $20 -140', 'Okafor by KO $10 +240', 'Lind/Shaw o2.5 rounds $15 -125', 'Petrov ML $10 -165',
+   'Parlay: Kessler ML + Lind by decision $10 +410'].forEach(function(l){
+    var b = parseBet(l); if (b && !b.error){ b.demo = true; BETS.push(b); }
+  });
+}
+function ufDemoTick(){
+  var D = UFD; if (!D) return;
+  D.tick++;
+  var live = D.fights.filter(function(f){ return f.state === 'in'; })[0];
+  var nextUp = D.fights.filter(function(f){ return f.state === 'pre'; })[0];
+  if (!live){
+    if (nextUp){
+      nextUp.wait = (nextUp.wait || 0) + 1;
+      nextUp.walk = nextUp.wait > 2;
+      if (nextUp.wait > 7){ nextUp.state = 'in'; nextUp.period = 1; nextUp.secs = 0; }
+    }
+    return ufDemoPaint();
+  }
+  if (live.between){ if (--live.between <= 0){ live.between = 0; live.period++; live.secs = 0; } return ufDemoPaint(); }
+  live.secs += 12;
+  [['sa', 'sb'], ['sb', 'sa']].forEach(function(pr, k){
+    var s = live[pr[0]], r = Math.random();
+    var att = 1 + Math.floor(Math.random() * 4), land = Math.floor(att * (0.35 + Math.random() * 0.4));
+    s.sigStrikesAttempted += att; s.sigStrikesLanded += land; s.totalStrikesAttempted += att + 1; s.totalStrikesLanded += land + (r < 0.5 ? 1 : 0);
+    if (r < 0.06){ s.takedownsAttempted++; if (Math.random() < 0.45){ s.takedownsLanded++; s.ctl += 30; } }
+    if (Math.random() < 0.03) s.submissions++;
+    s.timeInControl = ufClockTxt(s.ctl);
+    if (Math.random() < 0.012){
+      s.knockDowns++;
+      if (Math.random() < 0.45) live.res = {w:k, m:'ko', d:'Punches', r:live.period, t:ufClockTxt(live.secs)};
+    }
+    if (!live.res && s.submissions && Math.random() < 0.006) live.res = {w:k, m:'sub', d:['Guillotine Choke', 'Armbar', 'Rear Naked Choke'][live.i % 3], r:live.period, t:ufClockTxt(live.secs)};
+  });
+  if (!live.res && live.secs >= 300){
+    if (live.period >= live.rounds){
+      var a = live.sa.sigStrikesLanded + 8 * live.sa.knockDowns, b = live.sb.sigStrikesLanded + 8 * live.sb.knockDowns;
+      live.res = {w:a >= b ? 0 : 1, m:'dec', dt:Math.abs(a - b) < 6 ? 'S-DEC' : 'U-DEC', r:live.period, t:'5:00'};
+    } else { live.between = 3; live.secs = 300; }
+  }
+  if (live.res){ live.state = 'post'; live.period = live.res.r; live.secs = ufSecs(live.res.t); }
+  ufDemoPaint();
+}
+function ufDemoPaint(){
+  var D = UFD, ev = {id:'demo', name:'UFC Fight Night: Lind vs Shaw (demo)', date:new Date().toISOString(), competitions:[]};
+  D.fights.forEach(function(f){
+    var name = f.state === 'post' ? 'STATUS_FINAL' : f.state === 'in' ? 'STATUS_IN_PROGRESS' : (f.walk ? 'STATUS_PRE_FIGHT' : 'STATUS_SCHEDULED');
+    var r = f.res;
+    var c = {id:f.id, date:new Date(f.start).toISOString(), type:{abbreviation:f.wc}, format:{regulation:{periods:f.rounds}},
+      status:{period:f.state === 'pre' ? 0 : f.period, displayClock:f.state === 'pre' ? '-' : ufClockTxt(f.secs),
+        type:{state:f.state, name:name, shortDetail:f.between ? 'End of Round ' + f.period : (f.walk ? 'Pre-fight' : '')}},
+      details:r ? [{type:{text:'Unofficial Winner ' + (r.m === 'ko' ? 'Kotko' : r.m === 'sub' ? 'Submission' : 'Decision')}}] : [],
+      competitors:[f.A, f.B].map(function(p, k){
+        return {id:p.id, order:k + 1, winner:!!(r && r.w === k), demo:1,
+          athlete:{displayName:p.name, flag:{alt:p.country, href:''}}, records:[{summary:p.rec}]};
+      })};
+    if (r) UF.fcRes[f.id] = {displayName:r.m === 'ko' ? 'KO/TKO' : r.m === 'sub' ? 'Submission' : 'Decision', description:r.d || (r.dt === 'S-DEC' ? 'Split' : 'Unanimous')};
+    ev.competitions.push(c);
+  });
+  // the strike counts first, so a knockdown raises its banner while the fight is still on
+  var prevStates = {};
+  UF.fights.forEach(function(f){ prevStates[f.id] = f.state; });
+  D.fights.forEach(function(f){
+    if (f.state === 'pre') return;
+    if (UF.byId[f.id] && UF.byId[f.id].state === 'in' || !UF.stats[f.id]){
+      ufTakeStats(f.id, f.A.id, JSON.parse(JSON.stringify(f.sa)));
+      ufTakeStats(f.id, f.B.id, JSON.parse(JSON.stringify(f.sb)));
+    }
+  });
+  ufIngest({events:[ev]});
+  D.fights.forEach(function(f){ if (f.state === 'post' && !f.statsDone){ f.statsDone = 1;
+    UF.stats[f.id] = UF.stats[f.id] || {}; UF.stats[f.id][f.A.id] = f.sa; UF.stats[f.id][f.B.id] = f.sb; } });
+  var dot = document.getElementById('dot'), tx = document.getElementById('statusText');
+  if (dot) dot.className = ''; if (tx) tx.textContent = 'DEMO';
+}
+
+/* ---- start-up ---- */
+function ufStart(demo){
+  if (demo){ ufDemo(); }
+  else {
+    ufPoll();
+    setInterval(paintStatus, 1000);
+    setInterval(ufDrain, 500);
+    setInterval(watchdog, 20000);
+  }
+  setInterval(ufTick, 1000);
+  window.addEventListener('resize', function(){ render(); });
+}
+function ufcBoot(){
+  document.body.classList.add('ufc');
+  document.title = 'Fight Night';
+  var h = document.querySelector('header h1'); if (h) h.innerHTML = 'FIGHT<em>NIGHT</em>';
+  var gh = document.querySelector('#gate h1'); if (gh) gh.innerHTML = 'Fight<span>Night</span>';
+  var gp = document.querySelector('#gate p');
+  if (gp) gp.textContent = 'The UFC card on one screen: the fight that is on, face to face with the tale of the tape, live strikes, and a shout for every finish. Click to start. This also turns on sound and keeps the laptop awake.';
+  var dm = document.getElementById('demo'); if (dm) dm.textContent = dm.textContent.replace(/Sunday|Saturday/, 'fight night');
+  var sd = document.getElementById('sDemo'); if (sd) sd.textContent = 'Run a demo fight night';
+  var lbl = document.getElementById('weekLabel'); if (lbl) lbl.textContent = 'UFC';
+  var sw = document.getElementById('sCfbBoard'); if (sw) sw.textContent = 'Switch to the NFL board';
+  // the shared settings this board uses move onto its own tab
+  var box = document.getElementById('ufMoved');
+  ['sScale', 'sInterval', 'sTickClock', 'sDelay', 'sDur', 'sMinShow', 'sSound'].forEach(function(id){
+    var el = document.getElementById(id), lab = el && el.closest('label');
+    if (lab) box.appendChild(lab);
+  });
+  [['sUfFin','ufFin','bool'], ['sUfKd','ufKd','bool'], ['sUfDec','ufDec','bool'], ['sUfStart','ufStart','bool'],
+   ['sUfList','ufList','bool'], ['sUfOdds','ufOdds','bool'], ['sUfPhoto','ufPhoto','str'], ['sUfFlip','ufFlip','bool'],
+   ['sUfPin','ufPin','str']].forEach(function(b){
+    bind(b[0], b[1], b[2]);
+    document.getElementById(b[0]).addEventListener('change', function(){ render(); });
+  });
+  // the bet box speaks UFC
+  var help = document.getElementById('betHelp');
+  if (help){
+    help.innerHTML =
+      '<div><b>Moneyline</b><code>Adesanya ML</code><code>Israel Adesanya moneyline $20 -175</code></div>' +
+      '<div><b>Method</b><code>Adesanya by KO/TKO +240</code><code>Kopylov by submission</code><code>Adesanya by decision</code></div>' +
+      '<div><b>Round</b><code>Adesanya R2</code><code>Adesanya KO round 1 +900</code><code>Kopylov wins in round 3</code></div>' +
+      '<div><b>Total rounds</b><code>Adesanya/Kopylov o2.5 rounds</code><code>Adesanya vs Kopylov under 1.5 rds</code></div>' +
+      '<div><b>Distance</b><code>Adesanya/Kopylov goes the distance</code><code>Adesanya/Kopylov doesn’t go the distance</code></div>' +
+      '<div><b>Parlay</b><code>Parlay: Adesanya ML + Garry ML $10 +150</code></div>';
+    var note = help.previousElementSibling;
+    if (note && note.tagName === 'P') note.innerHTML = 'One bet per line, pasted from DraftKings or typed. A <b>$20</b> stake and <b>-110</b> odds can sit anywhere on the line. A surname is enough when nobody else on the card shares it. Fighters come from tonight’s card.';
+  }
+  var t = cfg.ptab;
+  if (!t || /^(board|alerts|fantasy|games|teams)$/.test(t)) showTab('fight');
+  document.getElementById('ufc').addEventListener('click', function(e){
+    var row = e.target.closest && e.target.closest('.ufrow');
+    if (!row) return;
+    var id = row.getAttribute('data-f');
+    cfg.ufPin = cfg.ufPin === id ? '' : id;
+    save(); render();
+  });
+  render();
+}
+
 /* ---------------- boot ---------------- */
 TEAMS.forEach(function(t){
   var o = document.createElement('option');
@@ -9792,8 +10964,8 @@ document.getElementById('sTest').addEventListener('click', function(){
 ['buildS','buildG'].forEach(function(id){
   var el = document.getElementById(id); if (el) el.textContent = BUILD;
 });
-setInterval(function(){ if (cfg.fanBar) paintFanBar(); }, 30000);  // keep the ages honest
-if (cfg.sleeperUser) sleeperConnect();          // a board set up from the phone has the name but not yet the id
+setInterval(function(){ if (cfg.fanBar && !UFC) paintFanBar(); }, 30000);  // keep the ages honest
+if (cfg.sleeperUser && !UFC) sleeperConnect();          // a board set up from the phone has the name but not yet the id
 /* ---- the little "i" beside each setting ----
    Every control gets a button that explains, in one line, what the setting
    actually does — hover on a laptop, tap on a tablet. The text lives here rather
@@ -10094,7 +11266,8 @@ function phoneMode(){
   document.body.classList.add('phone');     // the gate and the board stay, hidden
   var wrap = document.createElement('div');
   wrap.id = 'phone';
-  wrap.innerHTML = '<h1>SUNDAY<em>BOARD</em> <span>bets</span></h1>' +
+  if (UFC) ufLearnPhone();
+  wrap.innerHTML = '<h1>' + (UFC ? 'FIGHT<em>NIGHT</em>' : (CFB ? 'SATURDAY' : 'SUNDAY') + '<em>BOARD</em>') + ' <span>bets</span></h1>' +
     '<div id="phoneConn"><h4>Connection</h4></div>';
   document.body.appendChild(wrap);
   var conn = document.getElementById('phoneConn');
@@ -10169,7 +11342,8 @@ function remoteMode(){
   document.body.classList.add('phone');
   var wrap = document.createElement('div');
   wrap.id = 'phone'; wrap.className = 'remote';
-  wrap.innerHTML = '<h1>' + (CFB ? 'SATURDAY' : 'SUNDAY') + '<em>BOARD</em> <span>remote</span></h1>';
+  wrap.innerHTML = '<h1>' + (UFC ? 'FIGHT<em>NIGHT</em>' : (CFB ? 'SATURDAY' : 'SUNDAY') + '<em>BOARD</em>') + ' <span>remote</span></h1>';
+  if (UFC) ufLearnPhone();                  // fighter names, for reading bets
   /* The remote never runs the board, but college team names come from the
      feed: without it no bet could be read here. So it reads the scoreboard for
      names only, now and every ten minutes, and checks the bet box again. */
@@ -10199,7 +11373,8 @@ function remoteMode(){
     '<p class="note cfgSyncNote">Connecting\u2026</p>' +
     '<h4>Delay</h4><div class="rrow"><button data-d="-5">\u2212 5s</button><b id="rDelay"></b><button data-d="5">+ 5s</button></div>' +
     '<h4>Sound</h4><div class="rrow"><button id="rMute"></button></div>' +
-    '<h4>Spotlight</h4><p class="note" style="margin-top:0">Tap a game to spotlight it. \u201cOnly this\u201d gives it the whole board.</p><div id="rGames" class="rgames"></div>' +
+    (UFC ? '<h4>Big panel</h4><p class="note" style="margin-top:0">Tap a fight to keep it in the big panel on the TV. Tap it again to follow the night.</p><div id="rGames" class="rgames"></div>'
+         : '<h4>Spotlight</h4><p class="note" style="margin-top:0">Tap a game to spotlight it. \u201cOnly this\u201d gives it the whole board.</p><div id="rGames" class="rgames"></div>') +
     '<h4>Lights</h4><div class="rrow"><button id="rStop">Stop the lights now</button></div>' +
     '<h4>Friends\u2019 bets</h4><p class="note" style="margin-top:0">Hold your phone up for a friend to scan. Bets only, under their own name.</p>' +
     '<div id="rGuestQR" class="qrbox"></div>' +
@@ -10266,6 +11441,7 @@ function remoteMode(){
 /* Live games for the spotlight buttons, straight from the same feed the board reads. */
 var RGAMES = RGAMES || [];     // the phone page starts before this line runs
 function remoteGames(){
+  if (UFC) return;                          // the fight list comes with the names (ufLearnPhone)
   fetch(API + '?limit=100&_=' + Date.now(), {cache:'no-store'})
     .then(function(r){ return r.json(); })
     .then(function(d){
@@ -10284,6 +11460,23 @@ function paintRemote(){
   var m = document.getElementById('rMute'); if (m) m.textContent = cfg.sound ? 'Chimes on \u2014 tap to mute' : 'Muted \u2014 tap for chimes';
   var box = document.getElementById('rGames');
   if (!box) return;
+  if (UFC){
+    var fs = (UF.fights || []).slice().reverse();
+    box.innerHTML = fs.length ? fs.map(function(f){
+      var st = f.state === 'in' ? ' \u00b7 LIVE R' + (f.period || 1) : (f.res ? ' \u00b7 ' + ufMethodWord(f.res) : '');
+      return '<div class="rg"><button data-u="' + esc(f.id) + '" class="' + (cfg.ufPin === f.id ? 'on' : '') + '">' +
+        esc(f.f[0].last + ' vs ' + f.f[1].last + st) + '</button></div>';
+    }).join('') : '<p class="note">No UFC card found yet.</p>';
+    box.querySelectorAll('button[data-u]').forEach(function(bt){
+      bt.addEventListener('click', function(){
+        var id = bt.getAttribute('data-u');
+        cfg.ufPin = cfg.ufPin === id ? '' : id;
+        var sel = document.getElementById('sUfPin'); if (sel) sel.value = cfg.ufPin;
+        save(); paintRemote();
+      });
+    });
+    return;
+  }
   var games = RGAMES || [];
   box.innerHTML = (games.length ? games.map(function(g){
       return '<div class="rg"><button data-g="' + esc(g.id) + '" class="' + (cfg.pinId === g.id ? 'on' : '') + '"' + (cfg.spot === 'off' ? ' disabled title="Spotlight is off (Board tab)"' : '') + '>' + esc(g.txt) + '</button>' +
@@ -10315,7 +11508,8 @@ function boot(demo){
   unlockAudio();
   keepAwake();
   fullscreen();
-  if (demo) startDemo();
+  if (UFC) ufStart(demo);
+  else if (demo) startDemo();
   else {
     poll();
     setInterval(paintStatus, 1000);
@@ -10327,12 +11521,14 @@ function boot(demo){
 }
 document.getElementById('start').addEventListener('click', function(){ boot(false); });
 if (CFB) cfbBoot();
+if (UFC) ufcBoot();
 /* The first screen picks the board. Each league is a tile; a league that
    gets its own mode adds one line here. A link that names a league
    (?league=cfb), a self-update and the phone pages go straight in. */
 var LEAGUES = [
   {id:'nfl', name:'NFL', sub:'Sunday Board'},
-  {id:'cfb', name:'College football', sub:'Saturday Board'}
+  {id:'cfb', name:'College football', sub:'Saturday Board'},
+  {id:'ufc', name:'UFC', sub:'Fight Night'}
 ];
 (function(){
   var gate = document.getElementById('gate'), auto = '';
@@ -10370,7 +11566,7 @@ var LEAGUES = [
   if (auto && !/^#(bets|remote|pair)/.test(location.hash)) setTimeout(function(){ boot(false); }, 300);
 })();
 document.getElementById('demo').addEventListener('click', function(){ boot(true); });
-if (/[?&]demo/i.test(location.search)) document.getElementById('demo').textContent = 'Run a demo ' + (CFB ? 'Saturday' : 'Sunday') + ' (from the link you opened)';
+if (/[?&]demo/i.test(location.search)) document.getElementById('demo').textContent = 'Run a demo ' + (UFC ? 'fight night' : CFB ? 'Saturday' : 'Sunday') + ' (from the link you opened)';
 document.getElementById('sDemo').addEventListener('click', function(){
   togglePanel(false); unlockAudio(); startDemo();
 });
