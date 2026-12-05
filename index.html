@@ -1120,7 +1120,7 @@ body.ufc:not(.uflist) #ufc .ufcard{display:none}
   background:linear-gradient(to top,rgba(10,20,16,.92),rgba(10,20,16,.55) 70%,transparent);line-height:1}
 .ufname .fn{font-size:calc(.8 * var(--fu));font-weight:600;color:var(--sideline);text-transform:uppercase;letter-spacing:.06em}
 .ufname .ln{font-size:calc(2 * var(--fu));font-weight:800;text-transform:uppercase;letter-spacing:.01em;
-  max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  max-width:100%;overflow:hidden;white-space:nowrap}
 .uff.red .ln{text-shadow:0 0 .5em rgba(210,31,60,.55)}
 .uff.blue .ln{text-shadow:0 0 .5em rgba(37,99,235,.55)}
 .uff.win .ln{color:var(--flag)}
@@ -1533,7 +1533,7 @@ body.ufc #bets{flex:none}
 
 /* Bump on every change. Shown on the start screen and in Settings so you can
    tell at a glance whether the browser is running the file you just uploaded. */
-var BUILD = 'build 2026-12-05l';
+var BUILD = 'build 2026-12-05m';
 
 /* One page, two leagues. ?league=cfb (college.html forwards there) makes this
    the Saturday Board: ESPN's college feed, its own settings, bets and
@@ -10470,12 +10470,7 @@ function ufRender(){
   ufFitCard(card);
   ufFitMid(tape.querySelector('.ufmid'));
   ufHeat(f);
-  // a long surname shrinks to fit its half rather than losing letters
-  [].forEach.call(tape.querySelectorAll('.ufname .ln'), function(el){
-    el.style.fontSize = '';
-    var w = el.parentNode.clientWidth - 8;
-    if (el.scrollWidth > w) el.style.fontSize = (parseFloat(getComputedStyle(el).fontSize) * w / el.scrollWidth).toFixed(1) + 'px';
-  });
+  ufFitNames(tape);
   paintBets();
 }
 /* ---- where the damage is ----
@@ -10647,7 +10642,31 @@ function ufFitCard(card){
   card.classList.remove('fit');
 }
 // web fonts and window size change how much fits: fit the card again
-function ufRefitCard(){ var c = UFC && document.querySelector('#ufc .ufcard'); if (c && c.offsetHeight) ufFitCard(c); }
+function ufRefitCard(){
+  var c = UFC && document.querySelector('#ufc .ufcard'); if (c && c.offsetHeight) ufFitCard(c);
+  var t = UFC && document.querySelector('#ufc .uftape'); if (t) ufFitNames(t);
+}
+/* a long surname shrinks to fit its half in full, and past a point goes onto
+   two lines instead of getting any smaller; never cut off */
+function ufFitNames(tape){
+  [].forEach.call(tape.querySelectorAll('.ufname .ln'), function(el){
+    el.style.fontSize = ''; el.style.whiteSpace = '';
+    var par = el.parentNode, cs = getComputedStyle(par);
+    var w = par.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 2;
+    if (w <= 0) return;
+    var base = parseFloat(getComputedStyle(el).fontSize), fs = base;
+    for (var i = 0; i < 8 && el.scrollWidth > w; i++){
+      fs = fs * w / el.scrollWidth * 0.99; el.style.fontSize = fs.toFixed(1) + 'px';
+    }
+    if (fs < base * 0.6 && /\s/.test(el.textContent.trim())){       // two words: two lines read bigger
+      el.style.whiteSpace = 'normal'; el.style.lineHeight = '0.95';
+      fs = base * 0.8; el.style.fontSize = fs.toFixed(1) + 'px';
+      for (i = 0; i < 8 && el.scrollWidth > w; i++){
+        fs = fs * w / el.scrollWidth * 0.99; el.style.fontSize = fs.toFixed(1) + 'px';
+      }
+    }
+  });
+}
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ setTimeout(ufRefitCard, 50); });
 if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function(){ setTimeout(ufRefitCard, 50); });
 window.addEventListener('resize', function(){ clearTimeout(ufRefitCard.t); ufRefitCard.t = setTimeout(ufRefitCard, 150); });
