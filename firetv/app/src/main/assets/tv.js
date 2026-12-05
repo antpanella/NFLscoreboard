@@ -425,10 +425,19 @@
         clearCur();
         return 'handled';
       }
+      if (picking()) return 'none';              // Back on the board picker leaves the app
       if (cur){ clearCur(); return 'handled'; }
       var before = sig();
       press('Escape');
-      return sig() !== before ? 'handled' : 'none';
+      if (sig() !== before) return 'handled';
+      /* Nothing left to close on the board: Back goes to the board picker, and
+         only Back on the picker leaves the app. */
+      if (!$('gate') && !/^#(bets|remote|pair)/.test(location.hash)){
+        try { sessionStorage.removeItem('sundayBoardAuto'); } catch(e){}
+        location.replace(location.pathname);
+        return 'handled';
+      }
+      return 'none';
     }
   };
 
