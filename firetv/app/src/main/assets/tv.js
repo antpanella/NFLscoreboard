@@ -288,7 +288,15 @@
     for (var i = 0; i < all.length; i++) if (visible(all[i])) out.push(all[i]);
     return out;
   }
-  var lastOk = {el: null, t: 0}, hinted = false;
+  var lastOk = {id: null, t: 0}, hinted = false;
+  // the board redraws its cards when one is spotlit: the cursor's card may be a
+  // copy that has just left the page, so find the same game in the new cards
+  function sameCard(el, list){
+    if (!el || list.indexOf(el) >= 0) return el;
+    var id = el.getAttribute && el.getAttribute('data-g');
+    var again = id && document.querySelector('#live .game[data-g="' + id + '"]');
+    return again && list.indexOf(again) >= 0 ? again : null;
+  }
   function boardNav(dir){
     var lobby = document.querySelector('#empty.lobby .pane');
     var list = boardTargets();
@@ -296,6 +304,8 @@
       if (lobby && (dir === 'left' || dir === 'right')) press(dir === 'left' ? 'ArrowLeft' : 'ArrowRight');
       return;
     }
+    var same = sameCard(cur, list);
+    if (same && same !== cur) setCur(same);
     if (!cur || list.indexOf(cur) < 0){
       setCur(document.querySelector('#live .game.spot') || list[0]);
       if (!hinted){ hinted = true; toast('OK spotlights a game · OK twice: just that game', 3200); }
@@ -306,25 +316,27 @@
   }
   function boardOk(){
     var list = boardTargets();
-    if (!cur || list.indexOf(cur) < 0){ boardNav('down'); return 'ok'; }
-    var el = cur, now = Date.now();
+    var el = sameCard(cur, list), now = Date.now();
+    if (!el){ boardNav('down'); return 'ok'; }
     setCur(el);                                  // keeps the cursor from fading mid-press
-    if (lastOk.el === el && now - lastOk.t < 500){
-      lastOk = {el: null, t: 0};
+    var gid = el.getAttribute('data-g');
+    if (gid && lastOk.id === gid && now - lastOk.t < 500){
+      lastOk = {id: null, t: 0};
       var ev;
       try { ev = new MouseEvent('dblclick', {bubbles: true}); }
       catch(e){ ev = document.createEvent('MouseEvents'); ev.initEvent('dblclick', true, true); }
       el.dispatchEvent(ev);
     } else {
-      lastOk = {el: el, t: now};
+      lastOk = {id: gid, t: now};
       el.click();
     }
-    // the board redraws its cards: find the same game again
-    var id = el.getAttribute('data-g');
+    // the board redraws its cards (straight away now): put the cursor on the same game
+    var again = gid && document.querySelector('#live .game[data-g="' + gid + '"]');
+    if (again && !panelOpen()) setCur(again);
     setTimeout(function(){
-      if (!id || panelOpen()) return;
-      var again = document.querySelector('#live .game[data-g="' + id + '"]');
-      if (again) setCur(again);
+      if (!gid || panelOpen()) return;
+      var later = document.querySelector('#live .game[data-g="' + gid + '"]');
+      if (later && later !== cur) setCur(later);
     }, 450);
     return 'ok';
   }
