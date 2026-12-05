@@ -1411,7 +1411,7 @@ body.tint #empty.lobby .sg div{color:#C7D6CC}
 
 /* Bump on every change. Shown on the start screen and in Settings so you can
    tell at a glance whether the browser is running the file you just uploaded. */
-var BUILD = 'build 2026-12-05e';
+var BUILD = 'build 2026-12-05f';
 
 /* One page, two leagues. ?league=cfb (college.html forwards there) makes this
    the Saturday Board: ESPN's college feed, its own settings, bets and
@@ -1538,7 +1538,7 @@ function bind(id, key, kind){
     if (/^(fanProj|fanRoll|fanPlays|fanBar)$/.test(key)) paintFanBar();
     if (key === 'fanEvery'){ fanSchedule(); fanPoints(); }
     if (key === 'order'){ HOLD.n = -1; }
-    if (/^(scale|recs|stripUp|stripFin|stripBets|betMoney|liveOnly|odds|tick|tint|dimLose|fanRow|fanFoes|order|timeouts|spot|field|prime|showNet|showWp|qrLive)$/.test(key)){ if (key === 'spot') SPOT.pin = null; render(); }
+    if (/^(scale|recs|stripUp|stripFin|stripBets|betMoney|liveOnly|odds|tick|tint|dimLose|fanRow|fanFoes|order|timeouts|spot|field|prime|showNet|showWp|qrLive)$/.test(key)){ if (key === 'spot') SPOT.pin = null; redraw(); }
     if (key === 'deep'){
       /* Off means stop asking for the per-game detail, but what had already
          arrived stayed on the cards, so the setting looked like it did nothing.
@@ -1555,10 +1555,14 @@ function bind(id, key, kind){
       LASTSIG = ''; render();
     }
     if (key === 'interval') schedule();
-    if (key === 'today' || key === 'fav') render();
+    if (key === 'today' || key === 'fav') redraw();
     if (key === 'delay'){ drain(); paintStatus(); }
   });
 }
+/* A change from the phone remote sets each control and runs its handler, then
+   redraws once at the end; a redraw from every handler on the way was several
+   full layouts for one tap. */
+function redraw(){ if (typeof RSYNC === 'object' && RSYNC && RSYNC.applying) return; render(); }
 
 /* ---------------- audio ---------------- */
 // the screen coming back, or the laptop waking, both land here
@@ -5895,43 +5899,66 @@ function fit(cols, rows){
      runs every time, so a longer play description still gets its own pass. */
   var sig = [cols, rows, box.children.length, SPOT.id || '', box.classList.contains('prime'), w, h, need.rec, need.meta, need.info,
              need.fan, need.fp, cfg.scale].join(':');
-  var tw = 1, u = 11, best = -1;
-  var CAND = (FITC.sig === sig) ? [FITC.tw] : [1, 1.15, 1.3, 1.45];
+  var tw = 1, u = 11, best = -1, un = 0;
+  var hot = FITC.sig === sig;
+  var CAND = hot ? [FITC.tw] : [1, 1.15, 1.3, 1.45];
   for (var ci = 0; ci < CAND.length; ci++){
     var k = CAND[ci];
     document.documentElement.style.setProperty('--tw', k.toFixed(2));
-    var uk = Math.min(cw / (fixedW + scaleW * k), ch / (fixedH + scaleH * k)) * scale;
-    uk = Math.max(11, Math.min(uk, window.innerHeight / 3.4));
-    setU(uk);
-    for (var t = 0; t < 14 && uk > 11 && spills(box); t++){ uk *= 0.95; setU(uk); }
-    if (uk * k > best){ best = uk * k; tw = k; u = uk; }
+    var uk0 = Math.min(cw / (fixedW + scaleW * k), ch / (fixedH + scaleH * k)) * scale;
+    uk0 = Math.max(11, Math.min(uk0, window.innerHeight / 3.4));
+    /* Each step of this search is a reflow of the whole page, and a Fire TV
+       takes tens of milliseconds over each: a full search from the top was
+       blocking the remote for a second or more on every redraw. With the board's
+       shape unchanged, the last answer is checked first: it fits, and one step
+       bigger doesn't. Only if either check fails does the full search run. */
+    var r = hot ? fitStepsFrom(box, uk0, FITC.un) : null;
+    if (!r) r = fitSteps(box, uk0, 0);
+    if (r.u * k > best){ best = r.u * k; tw = k; u = r.u; un = r.n; }
   }
   document.documentElement.style.setProperty('--tw', tw.toFixed(2));
-  FITC.sig = sig; FITC.tw = tw;
+  FITC.sig = sig; FITC.tw = tw; FITC.un = un;
   // with one or two games a card is enormous; cap against screen height so the
   // score can't outgrow the panel
   setU(u);
 
   /* The information rows carry their own unit, so a long down-and-distance line
      changes their size rather than the scores'. */
-  var u2 = u;
-  setU2(u2);
-  // wrapped rows overflow downward now, so this pulls back on height, not width
-  for (var pass = 0; pass < 6 && u2 > u * 0.6 && spills(box); pass++){
-    u2 *= 0.93;
+  var u2 = u, cap = u * 1.45, pass = 0, gp = 0, done = false;
+  /* Same shortcut as above: the last answer, if it still fits and one step
+     more still doesn't. */
+  if (hot && FITC.u2 != null){
+    var g2 = u2;
+    for (var a = 0; a < FITC.a; a++) g2 *= 0.93;
+    for (var b = 0; b < FITC.b; b++) g2 = Math.min(cap, g2 * 1.05);
+    setU2(g2);
+    if (!spills(box)){
+      var up = Math.min(cap, g2 * 1.05);
+      if (FITC.b >= 14 || g2 >= cap){ done = true; }
+      else { setU2(up); if (spills(box)) done = true; setU2(g2); }
+    }
+    if (done){ u2 = g2; pass = FITC.a; gp = FITC.b; }
+  }
+  if (!done){
+    u2 = u;
     setU2(u2);
-  }
+    // wrapped rows overflow downward now, so this pulls back on height, not width
+    for (pass = 0; pass < 6 && u2 > u * 0.6 && spills(box); pass++){
+      u2 *= 0.93;
+      setU2(u2);
+    }
 
-  /* Whatever height is left over after the scores have taken their share goes to
-     the three information rows, a step at a time, until something would spill.
-     This is what closes the gap at the bottom of a card on a short slate. */
-  var cap = u * 1.45;
-  for (var gp = 0; gp < 14 && u2 < cap; gp++){
-    var next2 = Math.min(cap, u2 * 1.05);
-    setU2(next2);
-    if (spills(box)){ setU2(u2); break; }
-    u2 = next2;
+    /* Whatever height is left over after the scores have taken their share goes to
+       the three information rows, a step at a time, until something would spill.
+       This is what closes the gap at the bottom of a card on a short slate. */
+    for (gp = 0; gp < 14 && u2 < cap; gp++){
+      var next2 = Math.min(cap, u2 * 1.05);
+      setU2(next2);
+      if (spills(box)){ setU2(u2); break; }
+      u2 = next2;
+    }
   }
+  FITC.u2 = u2; FITC.a = pass; FITC.b = gp;
 
   fillCards(box, u2);
   fitSpot(box, cw, ch, gap);
@@ -5982,9 +6009,10 @@ function rollPlays(el){
    rows: measure what it is actually using, hand it the slack, verify. */
 function fillCards(box, u2){
   var cards = box.querySelectorAll(':scope > .game'), want = [];
+  // every write first, then every read: one reflow for all the cards, not one each
+  for (var i0 = 0; i0 < cards.length; i0++) cards[i0].style.removeProperty('--u2');
   for (var i = 0; i < cards.length; i++){
     var c = cards[i];
-    c.style.removeProperty('--u2');
     if (c.classList.contains('spot')){ want.push(0); continue; }
     var kids = c.children;
     if (!kids.length) continue;
@@ -6004,13 +6032,15 @@ function fillCards(box, u2){
   for (var i2 = 0; i2 < cards.length; i2++){
     if (want[i2]) cards[i2].style.setProperty('--u2', want[i2].toFixed(2) + 'px');
   }
-  for (var i3 = 0; i3 < cards.length; i3++){
-    var c3 = cards[i3], v = want[i3];
-    for (var t3 = 0; t3 < 4 && v && (c3.scrollHeight > c3.clientHeight + 0.5 ||
-                                     rowsSpill(c3)); t3++){
-      v *= 0.93;
-      c3.style.setProperty('--u2', v.toFixed(2) + 'px');
+  // the check-and-shrink passes, all cards at once each round
+  for (var t3 = 0; t3 < 4; t3++){
+    var over = [];
+    for (var i3 = 0; i3 < cards.length; i3++){
+      var c3 = cards[i3];
+      if (want[i3] && (c3.scrollHeight > c3.clientHeight + 0.5 || rowsSpill(c3))) over.push(i3);
     }
+    if (!over.length) break;
+    over.forEach(function(j){ want[j] *= 0.93; cards[j].style.setProperty('--u2', want[j].toFixed(2) + 'px'); });
   }
 }
 function fitFanLines(box){
@@ -6038,7 +6068,26 @@ function rowsSpill(card){
 
 /* True when any card is taller or wider than its slot, or when one of the
    information rows has been squeezed past what it can show. */
-var FITC = {sig:'', tw:1};
+var FITC = {sig:'', tw:1, un:0, u2:null, a:0, b:0};
+/* The score unit's search: from the formula's size, shrink 5% a step until
+   nothing spills (at most 14 steps, never below 11px). n is how many steps. */
+function fitSteps(box, uk0, n){
+  var uk = uk0;
+  for (var i = 0; i < n; i++) uk *= 0.95;
+  setU(uk);
+  for (; n < 14 && uk > 11 && spills(box); n++){ uk *= 0.95; setU(uk); }
+  return {u:uk, n:n};
+}
+/* The last answer, checked: it has to fit (or be where the search gives up) and
+   one step bigger has to spill. Null sends the caller to the full search. */
+function fitStepsFrom(box, uk0, n){
+  if (!n) return fitSteps(box, uk0, 0);       // the formula's size fitted last time: one check
+  var bigger = uk0;
+  for (var i = 0; i < n - 1; i++) bigger *= 0.95;
+  setU(bigger);
+  if (!(bigger > 11 && spills(box))) return null;   // there's room now: search from the top
+  return fitSteps(box, uk0, n);                 // and from here on, as the search would have
+}
 function setU2(v){
   document.documentElement.style.setProperty('--u2', v.toFixed(2) + 'px');
   document.documentElement.style.setProperty('--U2', v.toFixed(2) + 'px');
@@ -6553,7 +6602,7 @@ function cfgChanged(){
   if (!RSYNC || RSYNC.applying || !RSYNC.ready || !remoteOn()) return;
   if (JSON.stringify(sharedCfg()) === RSYNC.last) return;
   clearTimeout(RSYNC.timer);
-  RSYNC.timer = setTimeout(cfgPush, RSYNC.phone ? 600 : 1200);
+  RSYNC.timer = setTimeout(cfgPush, RSYNC.phone ? 150 : 1200);
 }
 function cfgPush(){
   if (!remoteOn()) return;
@@ -6592,6 +6641,7 @@ function cfgPull(){
          a snapshot on every check would swallow a change made here in the second
          before its upload — which is how a [ ] nudge on the board got lost. */
       if (j.rev > RSYNC.rev && j.from !== RSYNC.me){
+        RSYNC.hotAt = Date.now();
         applyRemote(j.cfg);
         RSYNC.last = JSON.stringify(sharedCfg());
       } else if (!RSYNC.ready) RSYNC.last = JSON.stringify(sharedCfg());
@@ -6641,7 +6691,21 @@ function startRemote(seed){
   if (seed){ RSYNC.ready = true; RSYNC.last = ''; cfgPush(); }
   else cfgPull();
 }
-setInterval(function(){ if (remoteOn() && RSYNC.ready) cfgPull(); }, 4000);
+/* How often the board looks for the phone's changes. It was every 4 seconds,
+   which with the phone's own wait made a tap take 1 to 5 seconds to land. Now
+   every 2 seconds, and every second for two minutes after a change from the
+   phone arrives, since one tap is usually followed by another. The phone itself
+   only needs to check now and then, to pick up changes made on the board. */
+function cfgPullEvery(){
+  if (RSYNC.phone) return 4000;
+  if (document.hidden) return 6000;
+  return Date.now() - (RSYNC.hotAt || 0) < 120000 ? 1000 : 2000;
+}
+function cfgLoop(){
+  if (RSYNC.ready && remoteOn()) cfgPull();
+  setTimeout(cfgLoop, cfgPullEvery());
+}
+setTimeout(cfgLoop, 2000);
 
 /* ---- friends' bets: the guest code ----
    A friend's phone gets a code, not the token. The relay lets that code add
@@ -9119,6 +9183,10 @@ document.getElementById('alsolive').addEventListener('click', function(e){
 document.getElementById('live').addEventListener('click', function(e){
   var c = e.target.closest && e.target.closest('.game');
   if (!c || cfg.spot === 'off' || cfg.focusId) return;
+  /* The Fire TV remote's OK arrives as a script click (not trusted), and the
+     remote script works out a double press itself, so there is nothing to wait
+     out: spotlight straight away rather than a quarter-second later. */
+  if (!e.isTrusted){ clearTimeout(CLICKT); CLICKT = null; spotClick(c.getAttribute('data-g')); return; }
   // wait out a possible second click: a double-click means single-game view
   clearTimeout(CLICKT);
   CLICKT = setTimeout(function(){ CLICKT = null; spotClick(c.getAttribute('data-g')); }, 260);
