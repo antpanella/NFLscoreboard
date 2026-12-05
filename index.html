@@ -1091,14 +1091,25 @@ body.ufc:not(.uflist) #ufc .ufcard{display:none}
 .ufst.done{border:1px solid var(--line)}
 .ufstage{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr) minmax(0,1fr);position:relative}
 .uff{position:relative;min-width:0;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
-.uff.red{background:linear-gradient(to top,rgba(210,31,60,.34),rgba(210,31,60,.06) 55%,transparent 80%)}
-.uff.blue{background:linear-gradient(to top,rgba(37,99,235,.34),rgba(37,99,235,.06) 55%,transparent 80%)}
+.uff.red{background:linear-gradient(to top,rgba(210,31,60,.16),transparent 40%);box-shadow:inset 0 .35em 0 #D21F3C}
+.uff.blue{background:linear-gradient(to top,rgba(37,99,235,.16),transparent 40%);box-shadow:inset 0 .35em 0 #2563EB}
 .ufpic{position:absolute;left:-8%;right:-8%;top:.4em;bottom:calc(2.6 * var(--fu));display:flex;align-items:flex-end;justify-content:center}
 .ufbody{height:100%;width:auto;max-width:100%;object-fit:contain;object-position:50% 100%;
   filter:drop-shadow(0 .4em .8em rgba(0,0,0,.6));transition:opacity .4s,filter .4s}
 .ufbody.k-head{height:auto;width:82%;max-height:78%}
 .ufheat{position:absolute;pointer-events:none;display:none;mix-blend-mode:normal}
 .ufheat.hit{animation:ufhit .7s ease-out}
+.ufzones{position:absolute;inset:0;pointer-events:none}
+.ufzones .zt{position:absolute;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;
+  font-size:calc(.5 * var(--fu));font-weight:800;letter-spacing:.1em;color:#fff;line-height:1;padding:.35em .5em;border-radius:6px;
+  background:rgba(0,0,0,.55);border:2px solid transparent}
+.ufzones .zt b{font-size:2.3em;font-weight:800;letter-spacing:0;margin-bottom:.05em}
+.ufzones .zt.s0{color:var(--sideline)}
+.ufzones .zt.s1{border-color:#FFB000;color:#FFD27A}
+.ufzones .zt.s2{border-color:#FF3B30;background:rgba(150,10,10,.75)}
+.ufzones .zt.s3{border-color:#FF0A0A;background:#C8000A;box-shadow:0 0 1em rgba(255,0,0,.85)}
+.uff.red .ufzones .zt{left:11%}
+.uff.blue .ufzones .zt{right:11%}
 @keyframes ufhit{0%{filter:brightness(1.7) saturate(1.4)}100%{filter:none}}
 .uff.lose .ufheat{opacity:.35}
 .ufbody.k-sil{height:88%;opacity:.7}
@@ -1520,7 +1531,7 @@ body.ufc #bets{flex:none}
 
 /* Bump on every change. Shown on the start screen and in Settings so you can
    tell at a glance whether the browser is running the file you just uploaded. */
-var BUILD = 'build 2026-12-05h';
+var BUILD = 'build 2026-12-05i';
 
 /* One page, two leagues. ?league=cfb (college.html forwards there) makes this
    the Saturday Board: ESPN's college feed, its own settings, bets and
@@ -10362,7 +10373,7 @@ function ufFighterHTML(f, i){
   if (r && r.wi === i) cls += ' win';
   if (r && r.wi === 1 - i) cls += ' lose';
   var flag = p.flag || x.flag;
-  return '<div class="' + cls + '"><div class="ufpic">' + ufImg(p, i, f.id) + '<canvas class="ufheat"></canvas></div>' +
+  return '<div class="' + cls + '"><div class="ufpic">' + ufImg(p, i, f.id) + '<canvas class="ufheat"></canvas><div class="ufzones"></div></div>' +
     '<div class="ufname"><span class="fn">' + esc(p.first) + '</span><span class="ln">' + esc(p.last) + '</span>' +
     '<span class="ufmeta">' + (flag ? '<img class="flag" alt="" src="' + esc(flag) + '">' : '') + esc(p.country || x.country || '') +
     (r && r.wi === i ? '<em class="wb">WINNER</em>' : '') + '</span></div></div>';
@@ -10471,50 +10482,87 @@ function ufRender(){
    The red is painted on a canvas over the photo, clipped to the fighter's own
    outline (drawing a photo from another site onto a canvas is allowed; only
    reading it back is not), so the background stays as it is. */
-var UFHEAT = {head:32, body:24, leg:22};       // landed strikes for full red
+var UFZONE = {head:[0, 0.145], body:[0.145, 0.47], leg:[0.47, 1]};   // of the fighter's height, standing
 function ufDamage(f, i){
   var s = UF.stats[f.id] || {}, o = s[f.f[1 - i].id];
   if (!o || o.head === undefined) return null;
   return {head:Number(o.head) || 0, body:Number(o.body) || 0, leg:Number(o.leg) || 0};
 }
+/* How hurt a zone is, in clear steps rather than a fade: an amber outline from
+   the first landed strike, red from 5, thick glowing red from 10. */
+function ufHurtStep(n){ return n <= 0 ? 0 : n < 5 ? 1 : n < 10 ? 2 : 3; }
+var UFSTEP = [null, {c:'#FFB000', w:3, g:6}, {c:'#FF3B30', w:5, g:14}, {c:'#FF0A0A', w:8, g:26}];
+var UFHC = {s:null, o:null};
+/* Each body part the other fighter has been landing on gets an outline that
+   follows the fighter's own edge, cut out of the photo itself on a canvas
+   (drawing a photo from another site onto a canvas is allowed; only reading it
+   back is not). */
 function ufHeat(f){
   var tape = document.querySelector('#ufc .uftape');
   if (!tape || !f || !f.f) return;
   [0, 1].forEach(function(i){
     var el = tape.querySelectorAll('.uff')[i], img = el && el.querySelector('img.ufbody'), cv = el && el.querySelector('canvas.ufheat');
+    var tags = el && el.querySelector('.ufzones');
     if (!img || !cv) return;
     var d = (f.state === 'in' || f.state === 'post') ? ufDamage(f, i) : null;
-    if (!d || !img.complete || !img.naturalWidth || !(d.head + d.body + d.leg)){ cv.style.display = 'none'; return; }
+    var any = d && (d.head + d.body + d.leg) > 0;
     var w = img.offsetWidth, h = img.offsetHeight;
-    if (!w || !h){ cv.style.display = 'none'; return; }
-    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    var sig = any ? [img.currentSrc || img.src, img.complete, img.naturalWidth, w, h, d.head, d.body, d.leg, img.className].join('|') : 'none';
+    if (cv.getAttribute('data-sig') === sig) return;
+    cv.setAttribute('data-sig', sig);
+    if (!any || !img.complete || !img.naturalWidth || !w || !h){ cv.style.display = 'none'; if (tags) tags.innerHTML = ''; return; }
+    var dpr = Math.min(2, window.devicePixelRatio || 1), sc = dpr * Math.max(1, h / 700);
+    var P = Math.round(34 * sc), W = Math.round(w * dpr) + 2 * P, H = Math.round(h * dpr) + 2 * P;
     cv.style.display = 'block';
-    cv.style.left = img.offsetLeft + 'px'; cv.style.top = img.offsetTop + 'px';
-    cv.style.width = w + 'px'; cv.style.height = h + 'px';
+    cv.style.left = (img.offsetLeft - P / dpr) + 'px'; cv.style.top = (img.offsetTop - P / dpr) + 'px';
+    cv.style.width = (W / dpr) + 'px'; cv.style.height = (H / dpr) + 'px';
     cv.style.transform = getComputedStyle(img).transform;
-    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    cv.width = W; cv.height = H;
+    var iw = w * dpr, ih = h * dpr, k = Math.min(iw / img.naturalWidth, ih / img.naturalHeight);
+    var dw = img.naturalWidth * k, dh = img.naturalHeight * k, dx = P + (iw - dw) / 2, dy = P + ih - dh;
+    // the fighter's silhouette
+    var S = UFHC.s || (UFHC.s = document.createElement('canvas')), O = UFHC.o || (UFHC.o = document.createElement('canvas'));
+    S.width = W; S.height = H;
+    var sc2 = S.getContext('2d');
+    try { sc2.drawImage(img, dx, dy, dw, dh); } catch(e){ cv.style.display = 'none'; return; }
+    sc2.globalCompositeOperation = 'source-in';
+    sc2.fillStyle = '#fff'; sc2.fillRect(0, 0, W, H);
     var ctx = cv.getContext('2d');
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, w, h);
-    // where object-fit put the picture inside its box (bottom, centred)
-    var k = Math.min(w / img.naturalWidth, h / img.naturalHeight), dw = img.naturalWidth * k, dh = img.naturalHeight * k;
-    var dx = (w - dw) / 2, dy = h - dh;
-    try { ctx.drawImage(img, dx, dy, dw, dh); } catch(e){ cv.style.display = 'none'; return; }
-    ctx.globalCompositeOperation = 'source-atop';
-    var a = function(n, cap){ return Math.min(0.78, Math.pow(Math.min(1, n / cap), 0.8) * 0.78); };
-    var ah = a(d.head, UFHEAT.head), ab = a(d.body, UFHEAT.body), al = a(d.leg, UFHEAT.leg);
-    var g = ctx.createLinearGradient(0, dy, 0, dy + dh), red = function(x){ return 'rgba(235,20,30,' + x.toFixed(3) + ')'; };
-    if (/k-head/.test(img.className)){
-      // a headshot is all head
-      g.addColorStop(0, red(ah)); g.addColorStop(1, red(ah));
-    } else {
-      g.addColorStop(0, red(ah)); g.addColorStop(0.15, red(ah));
-      g.addColorStop(0.21, red(ab)); g.addColorStop(0.47, red(ab));
-      g.addColorStop(0.55, red(al)); g.addColorStop(1, red(al));
+    ctx.clearRect(0, 0, W, H);
+    var head = /k-head/.test(img.className);
+    var zones = head ? [['head', 0, 1]] : [['head'].concat(UFZONE.head), ['body'].concat(UFZONE.body), ['leg'].concat(UFZONE.leg)];
+    zones.forEach(function(z){
+      var st = UFSTEP[ufHurtStep(d[z[0]])];
+      if (!st) return;
+      var t = st.w * sc;
+      // grow the silhouette by the line's width, then take the silhouette back out: a ring
+      O.width = W; O.height = H;
+      var oc = O.getContext('2d');
+      for (var a = 0; a < 16; a++) oc.drawImage(S, Math.cos(a * Math.PI / 8) * t, Math.sin(a * Math.PI / 8) * t);
+      oc.globalCompositeOperation = 'source-in';
+      oc.fillStyle = st.c; oc.fillRect(0, 0, W, H);
+      oc.globalCompositeOperation = 'destination-out';
+      oc.drawImage(S, 0, 0);
+      ctx.save();
+      ctx.beginPath();
+      var y0 = z[1] === 0 ? 0 : dy + dh * z[1], y1 = z[2] === 1 ? H : dy + dh * z[2];
+      ctx.rect(0, y0, W, y1 - y0);
+      ctx.clip();
+      ctx.shadowColor = st.c; ctx.shadowBlur = st.g * sc;
+      ctx.drawImage(O, 0, 0);
+      if (st.g > 20) ctx.drawImage(O, 0, 0);        // the top step glows twice as hard
+      ctx.restore();
+    });
+    // the counts beside each zone
+    if (tags){
+      var ph = el.querySelector('.ufpic').clientHeight || 1;
+      tags.innerHTML = zones.map(function(z){
+        var n = d[z[0]], step = ufHurtStep(n);
+        var mid = (img.offsetTop + ((dy - P) + dh * (z[1] + z[2]) / 2) / dpr) / ph * 100;
+        return '<span class="zt s' + step + '" style="top:' + mid.toFixed(1) + '%"><b>' + n + '</b>' +
+          (z[0] === 'leg' ? 'LEGS' : z[0].toUpperCase()) + '</span>';
+      }).join('');
     }
-    ctx.fillStyle = g;
-    ctx.fillRect(dx, dy, dw, dh);
-    ctx.globalCompositeOperation = 'source-over';
     // a fresh hit flashes
     var key = f.id + ':' + i, tot = d.head + d.body + d.leg, was = UF.kd[key + ':h'];
     UF.kd[key + ':h'] = tot;
@@ -10571,6 +10619,7 @@ function ufTick(){
   // a finished fight's moment in the big panel runs out on a timer, not a poll
   var f = UF.fights.length ? ufFeatured() : null;
   if (f && f.id !== UF.lastFeat){ UF.lastFeat = f.id; render(); }
+  else if (f) ufHeat(f);
 }
 
 /* ---- bets ----
