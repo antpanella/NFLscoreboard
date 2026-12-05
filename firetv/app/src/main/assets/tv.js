@@ -335,6 +335,16 @@
     return s + '|' + document.body.className;
   }
 
+  /* ---------------- the board picker (first screen) ---------------- */
+  function picking(){ var g = $('gate'); return !!(g && g.classList.contains('pick') && document.contains(g)); }
+  function pickTiles(){ return Array.prototype.slice.call(document.querySelectorAll('#leagues button')); }
+  function pickNav(dir){
+    var list = pickTiles(); if (!list.length) return;
+    if (!cur || list.indexOf(cur) < 0){ setCur(document.querySelector('#leagues .last') || list[0], true); return; }
+    var next = best(list, cur, dir, false);
+    if (next) setCur(next, true);
+  }
+
   /* ---------------- what the app calls ---------------- */
   window.__tv = {
     setText: function(id, value){
@@ -354,6 +364,7 @@
         return 'ok';
       }
       if (num){ stepNum(dir === 'right' || dir === 'up' ? 1 : -1); return 'ok'; }
+      if (picking()){ pickNav(dir); return 'ok'; }
       if (panelOpen()){
         var a = document.activeElement;
         if (isText(a)) a.blur();
@@ -365,6 +376,7 @@
       if (!BOARD) return 'ok';
       if (pick){ closePicker(true); return 'ok'; }
       if (num){ endNum(); return 'ok'; }
+      if (picking()){ if (!cur || pickTiles().indexOf(cur) < 0) pickNav('down'); else { var b = cur; clearCur(); b.click(); } return 'ok'; }
       return panelOpen() ? panelOk() : boardOk();
     },
     menu: function(){
@@ -428,7 +440,8 @@
 
   // straight past the start screen: this is a TV, there is nobody to click it
   var start = $('start');
-  if (start && !/^#(bets|remote|pair)/.test(location.hash)) start.click();
+  if (picking()) pickNav('down');            // the board picker: the remote chooses, OK enters
+  else if (start && !/^#(bets|remote|pair)/.test(location.hash)) start.click();
 
   /* First run: the app starts with an empty board (no relay, no token), so open
      Settings on the code that copies the setup from the phone. */
