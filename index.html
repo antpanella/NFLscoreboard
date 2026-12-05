@@ -1097,6 +1097,10 @@ body.ufc:not(.uflist) #ufc .ufcard{display:none}
 .ufbody{height:100%;width:auto;max-width:100%;object-fit:contain;object-position:50% 100%;
   filter:drop-shadow(0 .4em .8em rgba(0,0,0,.6));transition:opacity .4s,filter .4s}
 .ufbody.k-head{height:auto;width:82%;max-height:78%}
+.ufheat{position:absolute;pointer-events:none;display:none;mix-blend-mode:normal}
+.ufheat.hit{animation:ufhit .7s ease-out}
+@keyframes ufhit{0%{filter:brightness(1.7) saturate(1.4)}100%{filter:none}}
+.uff.lose .ufheat{opacity:.35}
 .ufbody.k-sil{height:88%;opacity:.7}
 .uftape:not(.noflip) .uff.blue .ufbody.k-ufc{transform:scaleX(-1)}
 .uff.lose .ufbody{opacity:.32;filter:grayscale(1)}
@@ -1516,7 +1520,7 @@ body.ufc #bets{flex:none}
 
 /* Bump on every change. Shown on the start screen and in Settings so you can
    tell at a glance whether the browser is running the file you just uploaded. */
-var BUILD = 'build 2026-12-05g';
+var BUILD = 'build 2026-12-05h';
 
 /* One page, two leagues. ?league=cfb (college.html forwards there) makes this
    the Saturday Board: ESPN's college feed, its own settings, bets and
@@ -9895,7 +9899,7 @@ function ufDrain(){
 function ufExtras(ev){
   var eid = String(ev.id), now = Date.now();
   var live = (ev.competitions || []).some(function(c){ return c.status && c.status.type && c.status.type.state === 'in'; });
-  if (UF.fcEv !== eid || now - UF.fcAt > (live ? 30e3 : 120e3)){
+  if (UF.fcEv !== eid || now - UF.fcAt > (live ? Math.max(8e3, cfg.interval * 1000) : 120e3)){
     UF.fcAt = now; UF.fcEv = eid;
     ufGet(UFFC + eid + '?region=us&lang=en&_=' + now, 15000)
       .then(function(j){ UF.fcOk = true; ufTakeFc(j); })
@@ -9918,8 +9922,32 @@ function ufOddsOf(list){
   });
   return o;
 }
+/* During a fight (and after it) the fight center's stats are that fight's own
+   numbers, "landed/attempted": strikes by target (head, body, legs),
+   takedowns, knockdowns, control time. Before it they are career averages. */
+function ufLA(s){
+  var m = /^\s*(\d+)\s*\/\s*(\d+)/.exec(String(s.displayValue == null ? '' : s.displayValue));
+  return m ? [+m[1], +m[2]] : [Number(s.value) || 0, Number(s.value) || 0];
+}
+function ufFcLive(list){
+  var by = {};
+  (list || []).forEach(function(s){ if (s && s.name) by[s.name] = s; });
+  if (!by.sigStrikes && !by.totalStrikes && !by.headStrikes && !by.knockDowns) return null;
+  var o = {src:'fc'};
+  [['sigStrikes','sigStrikes'], ['totalStrikes','totalStrikes'], ['takedowns','takedowns'],
+   ['headStrikes','head'], ['bodyStrikes','body'], ['legStrikes','leg']].forEach(function(x){
+    if (!by[x[0]]) return;
+    var la = ufLA(by[x[0]]);
+    o[x[1] + (x[1] === x[0] ? 'Landed' : '')] = la[0];
+    o[x[1] + (x[1] === x[0] ? 'Attempted' : 'Att')] = la[1];
+  });
+  if (o.head !== undefined){ o.headLanded = o.head; }
+  ['knockDowns', 'submissions'].forEach(function(k){ if (by[k]) o[k] = Number(by[k].value) || Number(by[k].displayValue) || 0; });
+  if (by.timeInControl) o.timeInControl = by.timeInControl.displayValue || '';
+  return o;
+}
 function ufTakeFc(j){
-  var res = {};
+  var res = {}, liveSt = [];
   for (var key in (j.cards || {})){
     var card = j.cards[key] || {};
     (card.competitions || []).forEach(function(c){
@@ -9929,8 +9957,9 @@ function ufTakeFc(j){
         var a = k.athlete || {}, id = String(a.id || k.id || '');
         var imgs = {};
         (a.images || []).forEach(function(im){ (im.rel || []).forEach(function(r){ imgs[r] = im.href; }); });
-        var st = {};
-        (k.stats || []).forEach(function(s){ st[s.name] = s.displayValue != null ? s.displayValue : s.value; });
+        var st = {}, live = ufFcLive(k.stats);
+        if (live) liveSt.push({cid:String(c.id), aid:id, s:live});
+        else (k.stats || []).forEach(function(s){ st[s.name] = s.displayValue != null ? s.displayValue : s.value; });
         x.ath[id] = {ht:a.displayHeight || '', wt:a.displayWeight || '', reach:a.displayReach || '', age:a.age || '',
           stance:(a.stance && a.stance.text) || '', head:(a.headshot && a.headshot.href) || '', left:imgs.leftStance || '',
           right:imgs.rightStance || '', rec:k.displayRecord || '', country:a.country || (a.flag && a.flag.alt) || '',
@@ -9950,6 +9979,7 @@ function ufTakeFc(j){
   }
   // a result is a spoiler: it goes through the delay like the scores do
   if (Object.keys(res).length) UF.buf.push({at:Date.now(), res:res});
+  liveSt.forEach(function(x){ UF.statsAt[x.cid + ':fc'] = Date.now(); UF.buf.push({at:Date.now(), st:x}); });
   if (UF.got) render();
 }
 
@@ -9959,7 +9989,8 @@ function ufStatsTick(ev){
   (ev.competitions || []).forEach(function(c){
     var st = c.status && c.status.type && c.status.type.state, id = String(c.id);
     var age = now - (UF.statsAt[id] || 0);
-    if (st === 'in' && age > Math.max(8000, cfg.interval * 1000)) want.push(c);
+    // the fight center brings live numbers itself; this is the second source, for when it doesn't
+    if (st === 'in' && age > Math.max(8000, cfg.interval * 1000) && now - (UF.statsAt[id + ':fc'] || 0) > 30e3) want.push(c);
     // a finished fight's final numbers, once (and again a minute later, when ESPN has settled them)
     else if (st === 'post' && (UF.statsAt[id + ':n'] || 0) < 2 && age > 60e3 && (id === cfg.ufPin || now - (UF.endAt[id] || 0) < 20 * 60e3 || ufFeatured().id === id)){
       UF.statsAt[id + ':n'] = (UF.statsAt[id + ':n'] || 0) + 1; want.push(c);
@@ -9976,6 +10007,11 @@ function ufStatsTick(ev){
           ((j.splits && j.splits.categories) || []).forEach(function(cat){
             (cat.stats || []).forEach(function(x){ s[x.name] = x.name === 'timeInControl' ? (x.displayValue || '') : Number(x.value) || 0; });
           });
+          ['Head', 'Body', 'Leg'].forEach(function(t){
+            var l = 0, a = 0;
+            ['Distance', 'Clinch', 'Ground'].forEach(function(p){ l += s['sig' + p + t + 'StrikesLanded'] || 0; a += s['sig' + p + t + 'StrikesAttempted'] || 0; });
+            s[t.toLowerCase()] = l; s[t.toLowerCase() + 'Att'] = a;
+          });
           UF.statsOk = true;
           UF.buf.push({at:Date.now(), st:{cid:id, aid:aid, s:s}});
         })
@@ -9985,7 +10021,7 @@ function ufStatsTick(ev){
 }
 function ufHasStats(s){
   if (!s) return false;
-  return ['sigStrikesAttempted', 'totalStrikesAttempted', 'takedownsAttempted', 'knockDowns', 'submissions']
+  return ['sigStrikesAttempted', 'totalStrikesAttempted', 'takedownsAttempted', 'knockDowns', 'submissions', 'headAtt']
     .some(function(k){ return Number(s[k]) > 0; });
 }
 function ufTakeStats(cid, aid, s){
@@ -10281,6 +10317,11 @@ function ufMid(f){
       n(sb, 'sigStrikesLanded') + '/' + n(sb, 'sigStrikesAttempted'), [n(sa, 'sigStrikesLanded'), n(sb, 'sigStrikesLanded')], hi('sigStrikesLanded'));
     rows += ufRow('Total strikes', n(sa, 'totalStrikesLanded') + '/' + n(sa, 'totalStrikesAttempted'),
       n(sb, 'totalStrikesLanded') + '/' + n(sb, 'totalStrikesAttempted'), [n(sa, 'totalStrikesLanded'), n(sb, 'totalStrikesLanded')], hi('totalStrikesLanded'));
+    if (sa.head !== undefined || sb.head !== undefined){
+      rows += ufRow('Head', String(n(sa, 'head')), String(n(sb, 'head')), [n(sa, 'head'), n(sb, 'head')], hi('head'));
+      rows += ufRow('Body', String(n(sa, 'body')), String(n(sb, 'body')), [n(sa, 'body'), n(sb, 'body')], hi('body'));
+      rows += ufRow('Legs', String(n(sa, 'leg')), String(n(sb, 'leg')), [n(sa, 'leg'), n(sb, 'leg')], hi('leg'));
+    }
     rows += ufRow('Takedowns', n(sa, 'takedownsLanded') + '/' + n(sa, 'takedownsAttempted'),
       n(sb, 'takedownsLanded') + '/' + n(sb, 'takedownsAttempted'), [n(sa, 'takedownsLanded'), n(sb, 'takedownsLanded')], hi('takedownsLanded'));
     rows += ufRow('Sub. attempts', String(n(sa, 'submissions')), String(n(sb, 'submissions')), null, hi('submissions'));
@@ -10321,7 +10362,7 @@ function ufFighterHTML(f, i){
   if (r && r.wi === i) cls += ' win';
   if (r && r.wi === 1 - i) cls += ' lose';
   var flag = p.flag || x.flag;
-  return '<div class="' + cls + '"><div class="ufpic">' + ufImg(p, i, f.id) + '</div>' +
+  return '<div class="' + cls + '"><div class="ufpic">' + ufImg(p, i, f.id) + '<canvas class="ufheat"></canvas></div>' +
     '<div class="ufname"><span class="fn">' + esc(p.first) + '</span><span class="ln">' + esc(p.last) + '</span>' +
     '<span class="ufmeta">' + (flag ? '<img class="flag" alt="" src="' + esc(flag) + '">' : '') + esc(p.country || x.country || '') +
     (r && r.wi === i ? '<em class="wb">WINNER</em>' : '') + '</span></div></div>';
@@ -10415,6 +10456,7 @@ function ufRender(){
   card.innerHTML = ufCardHTML(f);
   ufFitCard(card);
   ufFitMid(tape.querySelector('.ufmid'));
+  ufHeat(f);
   // a long surname shrinks to fit its half rather than losing letters
   [].forEach.call(tape.querySelectorAll('.ufname .ln'), function(el){
     el.style.fontSize = '';
@@ -10423,6 +10465,71 @@ function ufRender(){
   });
   paintBets();
 }
+/* ---- where the damage is ----
+   Each fighter's picture goes redder where they have been hit: the head, the
+   body and the legs, by the significant strikes the other one has landed there.
+   The red is painted on a canvas over the photo, clipped to the fighter's own
+   outline (drawing a photo from another site onto a canvas is allowed; only
+   reading it back is not), so the background stays as it is. */
+var UFHEAT = {head:32, body:24, leg:22};       // landed strikes for full red
+function ufDamage(f, i){
+  var s = UF.stats[f.id] || {}, o = s[f.f[1 - i].id];
+  if (!o || o.head === undefined) return null;
+  return {head:Number(o.head) || 0, body:Number(o.body) || 0, leg:Number(o.leg) || 0};
+}
+function ufHeat(f){
+  var tape = document.querySelector('#ufc .uftape');
+  if (!tape || !f || !f.f) return;
+  [0, 1].forEach(function(i){
+    var el = tape.querySelectorAll('.uff')[i], img = el && el.querySelector('img.ufbody'), cv = el && el.querySelector('canvas.ufheat');
+    if (!img || !cv) return;
+    var d = (f.state === 'in' || f.state === 'post') ? ufDamage(f, i) : null;
+    if (!d || !img.complete || !img.naturalWidth || !(d.head + d.body + d.leg)){ cv.style.display = 'none'; return; }
+    var w = img.offsetWidth, h = img.offsetHeight;
+    if (!w || !h){ cv.style.display = 'none'; return; }
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.style.display = 'block';
+    cv.style.left = img.offsetLeft + 'px'; cv.style.top = img.offsetTop + 'px';
+    cv.style.width = w + 'px'; cv.style.height = h + 'px';
+    cv.style.transform = getComputedStyle(img).transform;
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    var ctx = cv.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    // where object-fit put the picture inside its box (bottom, centred)
+    var k = Math.min(w / img.naturalWidth, h / img.naturalHeight), dw = img.naturalWidth * k, dh = img.naturalHeight * k;
+    var dx = (w - dw) / 2, dy = h - dh;
+    try { ctx.drawImage(img, dx, dy, dw, dh); } catch(e){ cv.style.display = 'none'; return; }
+    ctx.globalCompositeOperation = 'source-atop';
+    var a = function(n, cap){ return Math.min(0.78, Math.pow(Math.min(1, n / cap), 0.8) * 0.78); };
+    var ah = a(d.head, UFHEAT.head), ab = a(d.body, UFHEAT.body), al = a(d.leg, UFHEAT.leg);
+    var g = ctx.createLinearGradient(0, dy, 0, dy + dh), red = function(x){ return 'rgba(235,20,30,' + x.toFixed(3) + ')'; };
+    if (/k-head/.test(img.className)){
+      // a headshot is all head
+      g.addColorStop(0, red(ah)); g.addColorStop(1, red(ah));
+    } else {
+      g.addColorStop(0, red(ah)); g.addColorStop(0.15, red(ah));
+      g.addColorStop(0.21, red(ab)); g.addColorStop(0.47, red(ab));
+      g.addColorStop(0.55, red(al)); g.addColorStop(1, red(al));
+    }
+    ctx.fillStyle = g;
+    ctx.fillRect(dx, dy, dw, dh);
+    ctx.globalCompositeOperation = 'source-over';
+    // a fresh hit flashes
+    var key = f.id + ':' + i, tot = d.head + d.body + d.leg, was = UF.kd[key + ':h'];
+    UF.kd[key + ':h'] = tot;
+    if (was !== undefined && tot > was){
+      cv.classList.remove('hit'); void cv.offsetWidth; cv.classList.add('hit');
+    }
+  });
+}
+// a photo that finishes loading (or hands over to the next one) gets its red again
+document.addEventListener('load', function(e){
+  var im = e.target;
+  if (!UFC || !im || im.tagName !== 'IMG' || !im.classList.contains('ufbody')) return;
+  var f = UF.fights.length ? ufFeatured() : null;
+  if (f) ufHeat(f);
+}, true);
 /* every fight on the card fits down the side, however many there are */
 function ufFitCard(card){
   var rows = card.querySelectorAll('.ufrow').length, heads = card.querySelectorAll('h3').length;
@@ -10643,10 +10750,11 @@ function ufDemo(){
   clearInterval(UF.demoTimer);
   UF.demoTimer = setInterval(ufDemoTick, 1000);
 }
-function ufDemoZero(){ return {knockDowns:0, sigStrikesLanded:0, sigStrikesAttempted:0, totalStrikesLanded:0, totalStrikesAttempted:0,
+function ufDemoZero(){ return {head:0, body:0, leg:0, headAtt:0, knockDowns:0, sigStrikesLanded:0, sigStrikesAttempted:0, totalStrikesLanded:0, totalStrikesAttempted:0,
   takedownsLanded:0, takedownsAttempted:0, submissions:0, ctl:0, timeInControl:'0:00'}; }
 function ufDemoStats(n){ var s = ufDemoZero(); s.sigStrikesLanded = n; s.sigStrikesAttempted = n * 2; s.totalStrikesLanded = n + 12;
-  s.totalStrikesAttempted = n * 2 + 20; s.takedownsLanded = n % 3; s.takedownsAttempted = n % 5; s.timeInControl = ufClockTxt(n * 3); return s; }
+  s.totalStrikesAttempted = n * 2 + 20; s.takedownsLanded = n % 3;
+  s.head = Math.round(n * 0.55); s.body = Math.round(n * 0.25); s.leg = n - s.head - s.body; s.headAtt = s.head * 2; s.takedownsAttempted = n % 5; s.timeInControl = ufClockTxt(n * 3); return s; }
 function seedUfDemoBets(){
   BETS = BETS.filter(function(b){ return !b.demo; });
   UF.fights = UFD.fights.map(function(f){ return {id:f.id, f:[{name:f.A.name, id:f.A.id}, {name:f.B.name, id:f.B.id}]}; });
@@ -10674,7 +10782,9 @@ function ufDemoTick(){
   [['sa', 'sb'], ['sb', 'sa']].forEach(function(pr, k){
     var s = live[pr[0]], r = Math.random();
     var att = 1 + Math.floor(Math.random() * 4), land = Math.floor(att * (0.35 + Math.random() * 0.4));
-    s.sigStrikesAttempted += att; s.sigStrikesLanded += land; s.totalStrikesAttempted += att + 1; s.totalStrikesLanded += land + (r < 0.5 ? 1 : 0);
+    s.sigStrikesAttempted += att; s.sigStrikesLanded += land;
+    for (var q = 0; q < land; q++){ var z = Math.random(); s[z < 0.55 ? 'head' : z < 0.8 ? 'body' : 'leg']++; }
+    s.headAtt = s.head + Math.floor(s.sigStrikesAttempted * 0.3); s.totalStrikesAttempted += att + 1; s.totalStrikesLanded += land + (r < 0.5 ? 1 : 0);
     if (r < 0.06){ s.takedownsAttempted++; if (Math.random() < 0.45){ s.takedownsLanded++; s.ctl += 30; } }
     if (Math.random() < 0.03) s.submissions++;
     s.timeInControl = ufClockTxt(s.ctl);
