@@ -36,7 +36,7 @@ import java.io.InputStream;
  */
 public class MainActivity extends Activity {
 
-    static final String BOARD = "https://antpanella.github.io/NFLscoreboard/";
+    static final String BOARD = "https://antpanella.github.io/SportsCompanion/";
     static final int RETRY_MS = 15000;
 
     private WebView web;
