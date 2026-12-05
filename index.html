@@ -1100,16 +1100,17 @@ body.ufc:not(.uflist) #ufc .ufcard{display:none}
 .ufheat{position:absolute;pointer-events:none;display:none;mix-blend-mode:normal}
 .ufheat.hit{animation:ufhit .7s ease-out}
 .ufzones{position:absolute;inset:0;pointer-events:none}
-.ufzones .zt{position:absolute;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;
-  font-size:calc(.5 * var(--fu));font-weight:800;letter-spacing:.1em;color:#fff;line-height:1;padding:.35em .5em;border-radius:6px;
-  background:rgba(0,0,0,.55);border:2px solid transparent}
-.ufzones .zt b{font-size:2.3em;font-weight:800;letter-spacing:0;margin-bottom:.05em}
+.ufzones .zt{position:absolute;transform:translateY(-50%);display:flex;align-items:center;gap:.35em;
+  font-size:calc(.36 * var(--fu));font-weight:800;letter-spacing:.08em;color:#fff;line-height:1.05;padding:.3em .7em .3em .55em;border-radius:99px;
+  background:rgba(8,12,16,.72);border:2px solid rgba(255,255,255,.18)}
+.ufzones .zt b{font-size:2.2em;font-weight:800;letter-spacing:0}
+.ufzones .zt i{font-style:normal;opacity:.85}
 .ufzones .zt.s0{color:var(--sideline)}
-.ufzones .zt.s1{border-color:#FFB000;color:#FFD27A}
-.ufzones .zt.s2{border-color:#FF3B30;background:rgba(150,10,10,.75)}
-.ufzones .zt.s3{border-color:#FF0A0A;background:#C8000A;box-shadow:0 0 1em rgba(255,0,0,.85)}
-.uff.red .ufzones .zt{left:11%}
-.uff.blue .ufzones .zt{right:11%}
+.ufzones .zt.s1{border-color:#FFD000}.ufzones .zt.s1 b{color:#FFD000}
+.ufzones .zt.s2{border-color:#FF7A00}.ufzones .zt.s2 b{color:#FF9A33}
+.ufzones .zt.s3{border-color:#FF1A1A;background:rgba(120,0,0,.8)}.ufzones .zt.s3 b{color:#fff}
+.uff.red .ufzones .zt{left:13%}
+.uff.blue .ufzones .zt{right:13%;flex-direction:row-reverse;text-align:right;padding:.3em .55em .3em .7em}
 @keyframes ufhit{0%{filter:brightness(1.7) saturate(1.4)}100%{filter:none}}
 .uff.lose .ufheat{opacity:.35}
 .ufbody.k-sil{height:88%;opacity:.7}
@@ -1531,7 +1532,7 @@ body.ufc #bets{flex:none}
 
 /* Bump on every change. Shown on the start screen and in Settings so you can
    tell at a glance whether the browser is running the file you just uploaded. */
-var BUILD = 'build 2026-12-05i';
+var BUILD = 'build 2026-12-05j';
 
 /* One page, two leagues. ?league=cfb (college.html forwards there) makes this
    the Saturday Board: ESPN's college feed, its own settings, bets and
@@ -10488,15 +10489,31 @@ function ufDamage(f, i){
   if (!o || o.head === undefined) return null;
   return {head:Number(o.head) || 0, body:Number(o.body) || 0, leg:Number(o.leg) || 0};
 }
-/* How hurt a zone is, in clear steps rather than a fade: an amber outline from
-   the first landed strike, red from 5, thick glowing red from 10. */
+/* How hurt a zone is, in clear steps rather than a fade: yellow from the first
+   landed strike, orange from 5, red with a glow from 10. */
 function ufHurtStep(n){ return n <= 0 ? 0 : n < 5 ? 1 : n < 10 ? 2 : 3; }
-var UFSTEP = [null, {c:'#FFB000', w:3, g:6}, {c:'#FF3B30', w:5, g:14}, {c:'#FF0A0A', w:8, g:26}];
-var UFHC = {s:null, o:null};
-/* Each body part the other fighter has been landing on gets an outline that
-   follows the fighter's own edge, cut out of the photo itself on a canvas
-   (drawing a photo from another site onto a canvas is allowed; only reading it
-   back is not). */
+var UFSTEP = [null, {c:'#FFD000'}, {c:'#FF7A00'}, {c:'#FF1A1A'}];
+var UFHC = {s:null, o:null, r:null};
+/* A filter that turns the photo into a solid white cut-out: faint pixels (a
+   soft backdrop some photos carry) drop out, so the line hugs the fighter and
+   never fills a box around them. */
+function ufCutFilter(){
+  if (document.getElementById('ufCut')) return true;
+  try {
+    var ns = 'http://www.w3.org/2000/svg', sv = document.createElementNS(ns, 'svg');
+    sv.setAttribute('width', '0'); sv.setAttribute('height', '0');
+    sv.style.position = 'absolute'; sv.style.left = '-9px'; sv.style.top = '-9px';
+    sv.innerHTML = '<filter id="ufCut" color-interpolation-filters="sRGB" x="0" y="0" width="1" height="1">' +
+      '<feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1 0"/>' +
+      '<feComponentTransfer><feFuncA type="discrete" tableValues="0 0 0 1 1"/></feComponentTransfer></filter>';
+    document.body.appendChild(sv);
+    return true;
+  } catch(e){ return false; }
+}
+/* Each body part the other fighter has been landing on gets one smooth line
+   around the fighter's own edge, coloured zone by zone (head, body, legs), cut
+   from the photo itself on a canvas (drawing a photo from another site onto a
+   canvas is allowed; only reading it back is not). */
 function ufHeat(f){
   var tape = document.querySelector('#ufc .uftape');
   if (!tape || !f || !f.f) return;
@@ -10512,7 +10529,7 @@ function ufHeat(f){
     cv.setAttribute('data-sig', sig);
     if (!any || !img.complete || !img.naturalWidth || !w || !h){ cv.style.display = 'none'; if (tags) tags.innerHTML = ''; return; }
     var dpr = Math.min(2, window.devicePixelRatio || 1), sc = dpr * Math.max(1, h / 700);
-    var P = Math.round(34 * sc), W = Math.round(w * dpr) + 2 * P, H = Math.round(h * dpr) + 2 * P;
+    var P = Math.round(24 * sc), W = Math.round(w * dpr) + 2 * P, H = Math.round(h * dpr) + 2 * P;
     cv.style.display = 'block';
     cv.style.left = (img.offsetLeft - P / dpr) + 'px'; cv.style.top = (img.offsetTop - P / dpr) + 'px';
     cv.style.width = (W / dpr) + 'px'; cv.style.height = (H / dpr) + 'px';
@@ -10520,47 +10537,58 @@ function ufHeat(f){
     cv.width = W; cv.height = H;
     var iw = w * dpr, ih = h * dpr, k = Math.min(iw / img.naturalWidth, ih / img.naturalHeight);
     var dw = img.naturalWidth * k, dh = img.naturalHeight * k, dx = P + (iw - dw) / 2, dy = P + ih - dh;
-    // the fighter's silhouette
+    // the fighter's silhouette, solid white
     var S = UFHC.s || (UFHC.s = document.createElement('canvas')), O = UFHC.o || (UFHC.o = document.createElement('canvas'));
     S.width = W; S.height = H;
     var sc2 = S.getContext('2d');
+    if (ufCutFilter()) sc2.filter = 'url(#ufCut)';
     try { sc2.drawImage(img, dx, dy, dw, dh); } catch(e){ cv.style.display = 'none'; return; }
+    sc2.filter = 'none';
     sc2.globalCompositeOperation = 'source-in';
     sc2.fillStyle = '#fff'; sc2.fillRect(0, 0, W, H);
-    var ctx = cv.getContext('2d');
-    ctx.clearRect(0, 0, W, H);
+    // one ring all the way round: the silhouette grown by the line's width, minus itself
+    var t = 3.2 * sc;
+    O.width = W; O.height = H;
+    var oc = O.getContext('2d');
+    for (var a = 0; a < 24; a++) oc.drawImage(S, Math.cos(a * Math.PI / 12) * t, Math.sin(a * Math.PI / 12) * t);
+    oc.globalCompositeOperation = 'destination-out';
+    oc.drawImage(S, 0, 0);
+    // coloured zone by zone down the body, with a short blend where they meet
     var head = /k-head/.test(img.className);
     var zones = head ? [['head', 0, 1]] : [['head'].concat(UFZONE.head), ['body'].concat(UFZONE.body), ['leg'].concat(UFZONE.leg)];
-    zones.forEach(function(z){
-      var st = UFSTEP[ufHurtStep(d[z[0]])];
-      if (!st) return;
-      var t = st.w * sc;
-      // grow the silhouette by the line's width, then take the silhouette back out: a ring
-      O.width = W; O.height = H;
-      var oc = O.getContext('2d');
-      for (var a = 0; a < 16; a++) oc.drawImage(S, Math.cos(a * Math.PI / 8) * t, Math.sin(a * Math.PI / 8) * t);
-      oc.globalCompositeOperation = 'source-in';
-      oc.fillStyle = st.c; oc.fillRect(0, 0, W, H);
-      oc.globalCompositeOperation = 'destination-out';
-      oc.drawImage(S, 0, 0);
-      ctx.save();
-      ctx.beginPath();
-      var y0 = z[1] === 0 ? 0 : dy + dh * z[1], y1 = z[2] === 1 ? H : dy + dh * z[2];
-      ctx.rect(0, y0, W, y1 - y0);
-      ctx.clip();
-      ctx.shadowColor = st.c; ctx.shadowBlur = st.g * sc;
-      ctx.drawImage(O, 0, 0);
-      if (st.g > 20) ctx.drawImage(O, 0, 0);        // the top step glows twice as hard
-      ctx.restore();
-    });
-    // the counts beside each zone
+    var paint = function(minStep){
+      var g = oc.createLinearGradient(0, dy, 0, dy + dh), bl = 0.012;
+      zones.forEach(function(z, n){
+        var stp = ufHurtStep(d[z[0]]), st = UFSTEP[stp], c = st && stp >= minStep ? st.c : 'rgba(0,0,0,0)';
+        g.addColorStop(Math.min(1, n ? z[1] + bl : 0), c);
+        g.addColorStop(Math.max(0, n < zones.length - 1 ? z[2] - bl : 1), c);
+      });
+      return g;
+    };
+    oc.globalCompositeOperation = 'source-in';
+    oc.fillStyle = paint(1); oc.fillRect(0, 0, W, H);
+    var ctx = cv.getContext('2d');
+    ctx.clearRect(0, 0, W, H);
+    // a soft halo under the line, stronger on the zones that have taken 10 or more
+    var R = UFHC.r || (UFHC.r = document.createElement('canvas'));
+    R.width = W; R.height = H;
+    var rc = R.getContext('2d');
+    rc.drawImage(O, 0, 0);
+    rc.globalCompositeOperation = 'source-in';
+    rc.fillStyle = paint(3); rc.fillRect(0, 0, W, H);
+    ctx.filter = 'blur(' + (5 * sc).toFixed(1) + 'px)';
+    ctx.globalAlpha = 0.55; ctx.drawImage(O, 0, 0);
+    ctx.globalAlpha = 1; ctx.drawImage(R, 0, 0); ctx.drawImage(R, 0, 0);
+    ctx.filter = 'none';
+    ctx.drawImage(O, 0, 0);
+    // the counts beside each zone: hits this fighter has taken there
     if (tags){
       var ph = el.querySelector('.ufpic').clientHeight || 1;
       tags.innerHTML = zones.map(function(z){
         var n = d[z[0]], step = ufHurtStep(n);
         var mid = (img.offsetTop + ((dy - P) + dh * (z[1] + z[2]) / 2) / dpr) / ph * 100;
-        return '<span class="zt s' + step + '" style="top:' + mid.toFixed(1) + '%"><b>' + n + '</b>' +
-          (z[0] === 'leg' ? 'LEGS' : z[0].toUpperCase()) + '</span>';
+        return '<span class="zt s' + step + '" style="top:' + mid.toFixed(1) + '%"><b>' + n + '</b><i>' +
+          (z[0] === 'leg' ? 'LEGS' : z[0].toUpperCase()) + '<br>TAKEN</i></span>';
       }).join('');
     }
     // a fresh hit flashes
