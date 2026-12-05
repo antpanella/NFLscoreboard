@@ -56,6 +56,12 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
 #start{background:var(--flag);color:#0A1410;font-weight:700;font-size:clamp(1.2rem,2.4vw,1.8rem);
   padding:.6em 2em;border-radius:6px;letter-spacing:.01em}
 #start:hover{background:#ffc63d}
+#leagues{display:flex;gap:1.5rem;flex-wrap:wrap;justify-content:center}
+#leagues button{min-width:13em;padding:1.1em 1.6em;border:2px solid var(--line);border-radius:8px;background:var(--turf);
+  font-size:clamp(1.1rem,2.2vw,1.6rem);font-weight:700;line-height:1.2}
+#leagues button small{display:block;font-weight:500;font-size:.62em;color:var(--sideline);margin-top:.35em}
+#leagues button:hover,#leagues button:focus,#leagues button.tvc,#leagues button.last{border-color:var(--flag)}
+#gate.pick #start,#gate.pick #demo{display:none}
 
 /* ---------- header rail ---------- */
 header{display:flex;align-items:baseline;gap:1rem;padding:.5rem 1.2rem;
@@ -1405,7 +1411,7 @@ body.tint #empty.lobby .sg div{color:#C7D6CC}
 
 /* Bump on every change. Shown on the start screen and in Settings so you can
    tell at a glance whether the browser is running the file you just uploaded. */
-var BUILD = 'build 2026-12-05d';
+var BUILD = 'build 2026-12-05e';
 
 /* One page, two leagues. ?league=cfb (college.html forwards there) makes this
    the Saturday Board: ESPN's college feed, its own settings, bets and
@@ -10253,6 +10259,40 @@ function boot(demo){
 }
 document.getElementById('start').addEventListener('click', function(){ boot(false); });
 if (CFB) cfbBoot();
+/* The first screen picks the board. Each league is a tile; a league that
+   gets its own mode adds one line here. A link that names a league
+   (?league=cfb), a self-update and the phone pages go straight in. */
+var LEAGUES = [
+  {id:'nfl', name:'NFL', sub:'Sunday Board'},
+  {id:'cfb', name:'College football', sub:'Saturday Board'}
+];
+(function(){
+  var gate = document.getElementById('gate'), auto = '';
+  try { auto = sessionStorage.getItem('sundayBoardAuto') || ''; } catch(e){}
+  if (!gate || auto === '1' || /[?&](league|demo)=?/i.test(location.search) || /^#(bets|remote|pair)/.test(location.hash)) return;
+  var last = LG;
+  try { last = localStorage.getItem('boardLastLeague') || LG; } catch(e){}
+  gate.classList.add('pick');
+  gate.querySelector('h1').innerHTML = 'Game day<span>Pick a board</span>';
+  gate.querySelector('p').textContent = 'Starting a board also turns on sound and keeps the laptop awake.';
+  var box = document.createElement('div');
+  box.id = 'leagues';
+  box.innerHTML = LEAGUES.map(function(l){
+    return '<button data-lg="' + esc(l.id) + '"' + (l.id === last ? ' class="last"' : '') + '>' + esc(l.name) +
+      '<small>' + esc(l.sub) + '</small></button>';
+  }).join('');
+  gate.insertBefore(box, document.getElementById('start'));
+  box.addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest('button[data-lg]'); if (!b) return;
+    var id = b.getAttribute('data-lg');
+    try { localStorage.setItem('boardLastLeague', id); } catch(e2){}
+    if (id === LG){ boot(false); return; }
+    try { sessionStorage.setItem('boardLeague', id); sessionStorage.setItem('sundayBoardAuto', '1'); } catch(e3){}
+    location.replace('./?league=' + encodeURIComponent(id));
+  });
+  var fb = box.querySelector('.last') || box.querySelector('button');
+  if (fb && fb.focus) fb.focus();
+})();
 /* After a self-update the page skips the start screen. Fullscreen and sound
    need a real click, so the browser may hold those back until someone touches
    the laptop — the scores, banners and lights carry on regardless. */
