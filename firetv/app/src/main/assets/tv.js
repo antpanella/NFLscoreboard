@@ -284,7 +284,7 @@
 
   /* ---------------- the board ---------------- */
   function boardTargets(){
-    var all = document.querySelectorAll('#live .game, #alsolive .al'), out = [];
+    var all = document.querySelectorAll('#live .game, #alsolive .al, #ufc .ufrow'), out = [];
     for (var i = 0; i < all.length; i++) if (visible(all[i])) out.push(all[i]);
     return out;
   }
@@ -294,7 +294,7 @@
   function sameCard(el, list){
     if (!el || list.indexOf(el) >= 0) return el;
     var id = el.getAttribute && el.getAttribute('data-g');
-    var again = id && document.querySelector('#live .game[data-g="' + id + '"]');
+    var again = id && document.querySelector('#live .game[data-g="' + id + '"], #ufc .ufrow[data-g="' + id + '"]');
     return again && list.indexOf(again) >= 0 ? again : null;
   }
   function boardNav(dir){
@@ -307,8 +307,8 @@
     var same = sameCard(cur, list);
     if (same && same !== cur) setCur(same);
     if (!cur || list.indexOf(cur) < 0){
-      setCur(document.querySelector('#live .game.spot') || list[0]);
-      if (!hinted){ hinted = true; toast('OK spotlights a game · OK twice: just that game', 3200); }
+      setCur(document.querySelector('#live .game.spot') || document.querySelector('#ufc .ufrow.feat') || list[0]);
+      if (!hinted){ hinted = true; toast(document.body.classList.contains('ufc') ? 'OK keeps a fight in the big panel · OK again lets go' : 'OK spotlights a game · OK twice: just that game', 3200); }
       return;
     }
     var next = best(list, cur, dir, false);
@@ -331,11 +331,11 @@
       el.click();
     }
     // the board redraws its cards (straight away now): put the cursor on the same game
-    var again = gid && document.querySelector('#live .game[data-g="' + gid + '"]');
+    var again = gid && document.querySelector('#live .game[data-g="' + gid + '"], #ufc .ufrow[data-g="' + gid + '"]');
     if (again && !panelOpen()) setCur(again);
     setTimeout(function(){
       if (!gid || panelOpen()) return;
-      var later = document.querySelector('#live .game[data-g="' + gid + '"]');
+      var later = document.querySelector('#live .game[data-g="' + gid + '"], #ufc .ufrow[data-g="' + gid + '"]');
       if (later && later !== cur) setCur(later);
     }, 450);
     return 'ok';

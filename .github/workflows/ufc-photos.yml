@@ -1,0 +1,34 @@
+name: UFC photos
+# Looks up full-body fighter photos on UFC.com for the coming UFC cards and
+# writes data/ufc/photos.json for the UFC board (see ufc/photos.py).
+on:
+  schedule:
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: ufc-photos
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - name: Look up photos
+        run: python3 ufc/photos.py
+      - name: Commit
+        run: |
+          git config user.name "ufc-bot"
+          git config user.email "ufc-bot@users.noreply.github.com"
+          git add data/ufc/photos.json
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -q -m "ufc: photos $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 1 2 3 4; do
+            if git push -q; then exit 0; fi
+            git pull -q --rebase
+          done
+          exit 1
