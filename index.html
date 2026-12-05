@@ -254,6 +254,7 @@ body.betmoding #bets{display:none}
 .bm-row{flex:1;display:flex;min-height:0;border-bottom:2px solid var(--pitch)}
 .bm-row .ab{flex:none;width:7.6em;background:var(--tc);display:flex;align-items:center;justify-content:center}
 .bm-row .ab span{font-weight:800;font-size:3.3em;line-height:1}
+.bm-row .ab.l4 span{font-size:2.5em}.bm-row .ab.l5 span{font-size:2em}   /* college: TA&M, UCONN */
 .bm-row .bd{flex:1;background:var(--tb);display:flex;align-items:center;gap:.8em;padding:0 1.1em;min-width:0}
 .bm-row .nm{display:flex;flex-direction:column;gap:.3em;min-width:0}
 .bm-row .nm b{font-size:1.6em;font-weight:700;white-space:nowrap}
@@ -1404,7 +1405,7 @@ body.tint #empty.lobby .sg div{color:#C7D6CC}
 
 /* Bump on every change. Shown on the start screen and in Settings so you can
    tell at a glance whether the browser is running the file you just uploaded. */
-var BUILD = 'build 2026-12-05b';
+var BUILD = 'build 2026-12-05c';
 
 /* One page, two leagues. ?league=cfb (college.html forwards there) makes this
    the Saturday Board: ESPN's college feed, its own settings, bets and
@@ -1443,7 +1444,8 @@ if (CFB){
   var CFBDEF = {teams:[], confs:[], allFbs:false, top25:true, topBoth:false, closeAdd:true, maxCards:12,
     alertsFor:'board', upset:true, ranks:true, order:'smart', teamConf:'', ptab:'games',
     // the NFL-only pregame panels: the picks card, the fantasy matchup, the league, Sleeper injuries
-    lobCard:false, lobH2H:false, lobLeague:false, lobInj:false, fanRow:false, fanBar:false};
+    lobCard:false, lobH2H:false, lobLeague:false, lobInj:false, fanRow:false, fanBar:false,
+    nflSeed:0};                 // 1 once the NFL board's own choices have been copied in
   for (var ck in CFBDEF) DEFAULTS[ck] = CFBDEF[ck];
 }
 var cfg = load();
@@ -4041,7 +4043,7 @@ function bmTeam(g, t, side, chips){
   var tc = tint(t.color, t.alt, 0.19);
   return '<div class="bm-row' + (t.score < other.score ? ' lose' : '') + '" style="--tc:' + tc +
       ';--tb:' + bmShade(tc, 0.5) + ';--ta:#FFD100">' +
-    '<div class="ab"><span>' + esc(t.abbr) + '</span></div><div class="bd"><div class="nm"><b>' + esc(t.name || t.abbr) +
+    '<div class="ab' + (String(t.abbr).length > 4 ? ' l5' : String(t.abbr).length > 3 ? ' l4' : '') + '"><span>' + esc(t.abbr) + '</span></div><div class="bd"><div class="nm"><b>' + esc(t.name || t.abbr) +
       (t.rec && cfg.record !== false ? '<span class="rc">' + esc(t.rec) + '</span>' : '') +
       (has ? '<span class="bm-poss" title="has the ball"></span>' : '') + '</b><span class="tos">' + pips + '</span>' +
       ((chips || []).length ? '<div class="bm-chips' + (chips.length > 1 ? ' many' : '') + '">' + chips.join('') + '</div>' : '') +
@@ -9131,7 +9133,24 @@ function cfbSeed(){
       if (k in own && !(k === 'goveeKey' && !own[k])) return;
       cfg[k] = nfl[k];
     });
+  if (!own.nflSeed) cfbFromNfl(cfg, nfl);
   try { localStorage.setItem(SK('sundayBoard'), JSON.stringify(cfg)); } catch(e){}
+}
+/* The college board starts from the NFL board's own choices: bet highlight mode,
+   the ticking clock, the TV delay, sounds, alerts, size, the pregame screen and
+   the rest. Only what is about which games and teams to show, and the NFL-only
+   panels, stays the college board's own. It is done once per board (and once for
+   the synced copy); after that each board keeps what is changed on it. */
+function cfbFromNfl(dst, nfl){
+  if (!nfl || typeof nfl !== 'object') return;
+  // runs before the rest of the page has loaded, so its lists are its own
+  var own = ['fav','focusId','pinId','sleeperUser','sleeperId','league','starterOnly','cfb','cardUnit','nflSeed',
+             'goveeKey','goveeUrl','ptab','record','cfgSync','betSync','gvSeed','seed2','myName','guestCode','teamConf'];
+  for (var k in DEFAULTS){
+    if (k in CFBDEF || own.indexOf(k) >= 0) continue;
+    if (k in nfl && typeof nfl[k] === typeof DEFAULTS[k] && Array.isArray(nfl[k]) === Array.isArray(DEFAULTS[k])) dst[k] = nfl[k];
+  }
+  dst.nflSeed = 1;
 }
 
 /* Settings on other devices: one settings document on the relay serves both
@@ -9149,6 +9168,7 @@ function cfbUnwrap(j){
   var c = null;
   try { c = JSON.parse(RSYNC.doc.cfb || 'null'); } catch(e){}
   if (c && c.s && c.at) c = c.s;              // as the first college page stored it
+  if (c && typeof c === 'object' && !c.nflSeed) cfbFromNfl(c, RSYNC.doc);
   return {rev:j.rev, from:j.from, version:j.version, cfg:c && typeof c === 'object' ? c : null};
 }
 
