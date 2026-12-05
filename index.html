@@ -1152,7 +1152,8 @@ body.ufc:not(.uflist) #ufc .ufcard{display:none}
 .ufcard h3:first-child{margin-top:.3em}
 .ufcard h3 i{font-style:normal;color:var(--flag);margin-left:.5em;letter-spacing:.04em}
 .ufrow{display:grid;grid-template-columns:2.4em minmax(0,1fr) auto minmax(0,1fr) .8em;align-items:center;column-gap:.4em;
-  padding:.12em .3em;border-radius:5px;white-space:nowrap;cursor:pointer;line-height:1.3;border:1px solid transparent}
+  padding:.12em .3em;border-radius:5px;white-space:nowrap;cursor:pointer;line-height:1.3;border:1px solid transparent;flex:1 1 auto;max-height:2.6em}
+.ufcard.fit .ufrow{flex:none}
 .ufrow .wc{font-size:.62em;font-weight:700;color:var(--sideline);letter-spacing:.04em}
 .ufrow .fx{overflow:hidden;text-overflow:ellipsis;font-weight:600}
 .ufrow .fx.a{text-align:right}
@@ -1532,7 +1533,7 @@ body.ufc #bets{flex:none}
 
 /* Bump on every change. Shown on the start screen and in Settings so you can
    tell at a glance whether the browser is running the file you just uploaded. */
-var BUILD = 'build 2026-12-05j';
+var BUILD = 'build 2026-12-05k';
 
 /* One page, two leagues. ?league=cfb (college.html forwards there) makes this
    the Saturday Board: ESPN's college feed, its own settings, bets and
@@ -10606,14 +10607,42 @@ document.addEventListener('load', function(e){
   var f = UF.fights.length ? ufFeatured() : null;
   if (f) ufHeat(f);
 }, true);
-/* every fight on the card fits down the side, however many there are */
+/* every fight on the card fits down the side, however many there are, as big
+   as the panel allows: the largest text that fits the panel's height without
+   cutting names short (a very long name may still be trimmed rather than
+   shrinking the whole card), with the rows then spread to fill it */
 function ufFitCard(card){
-  var rows = card.querySelectorAll('.ufrow').length, heads = card.querySelectorAll('h3').length;
-  if (!rows) return;
-  var h = card.clientHeight || 1, w = card.clientWidth || 1;
-  var fs = Math.max(9, Math.min(h / (rows * 1.62 + heads * 1.5), w / 23, parseFloat(getComputedStyle(card).getPropertyValue('--fu')) || 24));
+  var rows = card.querySelectorAll('.ufrow'), heads = card.querySelectorAll('h3').length;
+  if (!rows.length) return;
+  var h = card.clientHeight || 1;
+  var tall = function(){ return card.scrollHeight > card.clientHeight + 1; };
+  var cut = function(){
+    var fx = card.querySelectorAll('.ufrow .fx');
+    for (var k = 0; k < fx.length; k++) if (fx[k].scrollWidth > fx[k].clientWidth) return true;
+    return false;
+  };
+  card.classList.add('fit');                       // rows at their natural height while measuring
+  var top = Math.max(9, h / (rows.length * 1.4 + heads * 1.2)), lo = 9, hi = top, fitH = 9;
+  for (var i = 0; i < 9; i++){                     // tallest text that fits the height
+    var m = (lo + hi) / 2; card.style.fontSize = m.toFixed(1) + 'px';
+    if (tall()) hi = m; else { lo = m; fitH = m; }
+  }
+  lo = Math.max(9, fitH * 0.72); hi = fitH; var fs = lo;
+  card.style.fontSize = fitH.toFixed(1) + 'px';
+  if (cut()){                                      // then shrink a little, if it saves names
+    for (var j = 0; j < 7; j++){
+      var n = (lo + hi) / 2; card.style.fontSize = n.toFixed(1) + 'px';
+      if (cut()) hi = n; else { lo = n; fs = n; }
+    }
+  } else fs = fitH;
   card.style.fontSize = fs.toFixed(1) + 'px';
+  card.classList.remove('fit');
 }
+// web fonts and window size change how much fits: fit the card again
+function ufRefitCard(){ var c = UFC && document.querySelector('#ufc .ufcard'); if (c && c.offsetHeight) ufFitCard(c); }
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ setTimeout(ufRefitCard, 50); });
+if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function(){ setTimeout(ufRefitCard, 50); });
+window.addEventListener('resize', function(){ clearTimeout(ufRefitCard.t); ufRefitCard.t = setTimeout(ufRefitCard, 150); });
 function ufFitMid(mid){
   if (!mid) return;
   mid.style.fontSize = '';
