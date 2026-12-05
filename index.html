@@ -1405,7 +1405,7 @@ body.tint #empty.lobby .sg div{color:#C7D6CC}
 
 /* Bump on every change. Shown on the start screen and in Settings so you can
    tell at a glance whether the browser is running the file you just uploaded. */
-var BUILD = 'build 2026-12-05c';
+var BUILD = 'build 2026-12-05d';
 
 /* One page, two leagues. ?league=cfb (college.html forwards there) makes this
    the Saturday Board: ESPN's college feed, its own settings, bets and
@@ -9227,8 +9227,12 @@ function cfbLearn(games){
     names[t.abbr] = list;
     list.forEach(function(a){ count[a] = (count[a] || 0) + 1; });
   });
+  // a shared name still belongs to the one team whose own place it is:
+  // "Miami" is Miami (FL) even when Miami (OH) is also called Miami somewhere
+  var home = Object.create(null), homes = Object.create(null);
+  inPlay.forEach(function(t){ var pl = cfbNorm(t.place); if (pl){ homes[pl] = (homes[pl] || 0) + (home[pl] === t.abbr ? 0 : 1); home[pl] = t.abbr; } });
   for (var ab in names){
-    var ok = names[ab].filter(function(a){ return count[a] === 1; });
+    var ok = names[ab].filter(function(a){ return count[a] === 1 || (homes[a] === 1 && home[a] === ab); });
     if (ok.length) TEAM_ALIASES[ab] = ok;
   }
   if (TREG_DIRTY){
@@ -10091,7 +10095,23 @@ function remoteMode(){
   document.body.classList.add('phone');
   var wrap = document.createElement('div');
   wrap.id = 'phone'; wrap.className = 'remote';
-  wrap.innerHTML = '<h1>SUNDAY<em>BOARD</em> <span>remote</span></h1>';
+  wrap.innerHTML = '<h1>' + (CFB ? 'SATURDAY' : 'SUNDAY') + '<em>BOARD</em> <span>remote</span></h1>';
+  /* The remote never runs the board, but college team names come from the
+     feed: without it no bet could be read here. So it reads the scoreboard for
+     names only, now and every ten minutes, and checks the bet box again. */
+  if (CFB){
+    var learn = function(){
+      fetch(API + FEEDQ + '&_=' + Date.now(), {cache:'no-store'})
+        .then(function(r){ return r.json(); })
+        .then(function(d){
+          cfbLearn(parse(d));
+          var bt = document.getElementById('sBetText');
+          if (bt && bt.value) bt.dispatchEvent(new Event('input'));
+        })
+        .catch(function(){});
+    };
+    learn(); setInterval(learn, 600000);
+  }
   document.body.appendChild(wrap);
 
   // the Remote tab, first in the row
