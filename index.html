@@ -1327,6 +1327,7 @@ body.tint #empty.lobby .sg div{color:#C7D6CC}
   <label>Pick up new versions by itself <input type="checkbox" id="sAutoUpd"></label>
   <p class="note">When no game is on, the board checks every half hour for a newer copy of itself and reloads. Never mid-game. It also restarts the score feed if it ever stalls, and asks the laptop to keep the screen on.</p>
   <h4>Tools</h4>
+  <label><button id="sCfbBoard" style="border:1px solid var(--line);background:var(--turf);padding:.3em 1em;border-radius:2px;font-weight:600">Switch to the college football board</button></label>
   <label><button id="sDemo" style="border:1px solid var(--line);background:var(--turf);padding:.3em 1em;border-radius:2px;font-weight:600">Run a demo Sunday</button></label>
   <label>Scroll test (force ticker) <input type="checkbox" id="sTick"></label>
   <label><button id="sReset" style="border:1px solid var(--redzone);color:var(--redzone);background:none;padding:.3em 1em;border-radius:2px;font-weight:600">Reset settings to defaults</button></label>
@@ -1358,7 +1359,7 @@ body.tint #empty.lobby .sg div{color:#C7D6CC}
 
 /* Bump on every change. Shown on the start screen and in Settings so you can
    tell at a glance whether the browser is running the file you just uploaded. */
-var BUILD = 'build 2026-12-03f';
+var BUILD = 'build 2026-12-05a';
 
 var API = 'https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard';
 var SUM = 'https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary';
@@ -1374,7 +1375,8 @@ var DEFAULTS = {betMode:false, interval:5, sound:true, td:true, fg:true, to:true
   goveeUrl:'https://small-silence-9112.antpanella.workers.dev',
   goveeKey:'',                  // never in the file: this page is public
   gvSeed:0, goveeDev:'', goveeSku:'', goveePulses:2, goveeGap:8, goveeMode:'colors', goveeSeg:0, goveeScenes:'{}', goveeHold:8, gvRest:'#ffb46b', gvRestBri:50, gvRestMode:'color', tint:true, dimLose:true, fanRow:true, fanFoes:false, fanBar:true, fanPlays:true, fanProj:true, fanWin:true, fanLeague:false, recap:true, lobby:true, lobSlate:true, lobWhen:true, lobSlip:true, lobCard:true, lobWho:true, cardUnit:'', lobH2H:true, lobLeague:true, lobInj:true, lobbyEvery:12, lobbyBets:true, autoUpdate:true, fanRoll:true, fanAlerts:'both', fanMin:2, betSync:false, qrLive:'both', record:true, ptab:'board', betMoney:false, betAlerts:true, stripBets:true, stripClear:true, slim:false, fanEvery:20, recs:false, stripUp:true, stripFin:true, liveOnly:false, close:true, timeouts:true, closeMin:4, closeMargin:8, seed2:0, odds:true, cover:true, tick:false,
-  sleeperUser:'', sleeperId:'', league:'all', starterOnly:1};
+  sleeperUser:'', sleeperId:'', league:'all', starterOnly:1,
+  cfb:''};                      // the college board's settings (college.html), carried through the relay untouched
 var cfg = load();
 
 /* Settings already saved in this browser normally win over the defaults above,
@@ -8724,7 +8726,7 @@ function showTab(name){
    Accounts, the lights, bets and recordings are someone's setup, not a
    preference, so they stay. */
 var KEEP_ON_RESET = ['sleeperUser','sleeperId','league','starterOnly','govee','goveeUrl','goveeKey',
-  'goveeDev','goveeSku','goveeSeg','goveeScenes','gvSeed','seed2','record','ptab','betSync','cfgSync','myName','guestCode'];
+  'goveeDev','goveeSku','goveeSeg','goveeScenes','gvSeed','seed2','record','ptab','betSync','cfgSync','myName','guestCode','cfb'];
 function resetSettings(){
   if (!confirm('Reset the board\'s settings to their defaults?\n\nYour Sleeper account, lights, bets and recordings are kept.')) return;
   var keep = {};
@@ -8927,6 +8929,8 @@ document.addEventListener('keydown', function(e){
 });
 document.getElementById('gear').addEventListener('click', function(){ togglePanel(); });
 document.getElementById('sSyncTV').addEventListener('click', function(){ syncToTV(); });
+// replace, not a link: on the Fire TV, Back then closes Settings there instead of returning here
+document.getElementById('sCfbBoard').addEventListener('click', function(){ location.replace('college.html'); });
 var CLICKT = null;
 document.getElementById('live').addEventListener('dblclick', function(e){
   var c = e.target.closest && e.target.closest('.game');
