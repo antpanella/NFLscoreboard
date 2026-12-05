@@ -217,6 +217,23 @@ main.qrpinned .strip.qrclear{padding-right:var(--qrw,9rem)}
 .yb .ball.c{border-radius:50%}
 .game.rzon .yb .ball{background:#fff}
 body.noyb .yb{display:none}
+/* the college board (?league=cfb): its own tabs, and the NFL-only ones put away */
+body:not(.cfb) .cfbonly{display:none !important}
+body.cfb .nflonly{display:none !important}
+.row .rk{font-weight:700;font-size:calc(.42 * var(--tw,1) * var(--u));color:var(--flag);white-space:nowrap;
+  margin-right:calc(-.08 * var(--u));align-self:flex-start;margin-top:calc(.06 * var(--u))}
+body.tint .row .rk{text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.row.lose .rk{opacity:.6}
+.strip .rk{color:var(--flag);font-size:.75em;font-weight:700;margin-right:.12em}
+.info .why{color:#0A1410;background:var(--hot);border-radius:3px;padding:0 .35em;font-weight:700;letter-spacing:.03em}
+.info .why.up{background:var(--redzone);color:#fff}
+.info .nt{color:var(--chalk);font-weight:500;opacity:.85}
+.game.mine{border-left-color:#A855F7}
+#panel label.sub{padding-left:1.2rem}
+#panel label .ab{color:var(--sideline);font-size:.9rem;font-weight:600;margin-left:auto;margin-right:.2rem}
+#panel label .rkn{color:var(--flag);font-size:.85rem;font-weight:700;margin-right:.3rem}
+#mineList{color:var(--chalk);font-size:1.05rem;line-height:1.4;margin:.3rem 0 .2rem}
+#mineList i{font-style:normal;color:var(--sideline)}
 .game .lp{display:none}
 /* Prime time: one game on, so the board gives it the room. The card takes the
    left, and the right carries what a single game has time for. */
@@ -1091,8 +1108,29 @@ body.tint #empty.lobby .sg div{color:#C7D6CC}
 <div id="scrim"></div>
 <aside id="panel">
   <div class="phead"><h2>Settings</h2><span id="buildS" class="note" style="margin:0 0 0 .8rem;flex:1;white-space:nowrap;font-size:.8rem;opacity:.7"></span><button id="sClose">Done</button></div>
-<nav id="ptabs"><button data-tab="board">Board</button><button data-tab="alerts">Alerts</button><button data-tab="fantasy">Fantasy</button><button data-tab="bets">Bets</button><button data-tab="lights">Lights</button><button data-tab="system">System</button></nav>
+<nav id="ptabs"><button data-tab="games" class="cfbonly">Games</button><button data-tab="teams" class="cfbonly">My teams</button><button data-tab="board">Board</button><button data-tab="alerts">Alerts</button><button data-tab="fantasy" class="nflonly">Fantasy</button><button data-tab="bets">Bets</button><button data-tab="lights">Lights</button><button data-tab="system">System</button></nav>
 <div id="ptabBody">
+<section class="ptab cfbonly" data-tab="games">
+  <h4>Which games</h4>
+  <label>Top 25 games <input type="checkbox" id="sTop"></label>
+  <label class="sub">· Only when both teams are ranked <input type="checkbox" id="sTopBoth"></label>
+  <label>Close finishes and upsets in progress <input type="checkbox" id="sCloseAdd"></label>
+  <label>Every FBS game <input type="checkbox" id="sAll"></label>
+  <h4>Conferences</h4>
+  <div id="confList"></div>
+  <p class="note" id="gamesNote">Your teams are always on. A game shows when it matches any line you tick.</p>
+  <h4>Fitting them on</h4>
+  <label>Most cards on screen <input type="number" id="sMax" min="1" max="30" step="1"></label>
+  <p class="note" style="margin-top:.3rem">Games past the limit go to the Also live strip as one line each. Your teams get a card first, then a close finish or an upset in progress, then the best-ranked games.</p>
+</section>
+<section class="ptab cfbonly" data-tab="teams">
+  <h4>My teams</h4>
+  <div id="mineList"></div>
+  <label>Conference <select id="sTeamConf" style="width:11rem"></select></label>
+  <div id="teamList"></div>
+  <p class="note" id="teamNote">Tick a team and its games are always on the board, always get a card, and always get an alert.</p>
+  <label><button id="sClearTeams" style="border:1px solid var(--redzone);color:var(--redzone);background:none;padding:.3em 1em;border-radius:2px;font-weight:600">Clear my teams</button></label>
+</section>
 <section class="ptab" data-tab="board">
   <h4>Layout</h4>
   <label>Text size <select id="sScale">
@@ -1118,11 +1156,11 @@ body.tint #empty.lobby .sg div{color:#C7D6CC}
   <label style="padding-left:1.2rem">· Today’s slate <input type="checkbox" id="sLobSlate"></label>
   <label style="padding-left:1.2rem">· Who’s on when <input type="checkbox" id="sLobWhen"></label>
   <label style="padding-left:1.2rem">· The bet slip <input type="checkbox" id="sLobSlip"></label>
-  <label style="padding-left:1.2rem">· Today’s card (the picks) <input type="checkbox" id="sLobCard"></label>
+  <label class="nflonly" style="padding-left:1.2rem">· Today’s card (the picks) <input type="checkbox" id="sLobCard"></label>
   <label style="padding-left:1.2rem">· Who’s up (friends’ standings) <input type="checkbox" id="sLobWho"></label>
-  <label style="padding-left:1.2rem">· My fantasy matchup <input type="checkbox" id="sLobH2H"></label>
-  <label style="padding-left:1.2rem">· Rest of the league <input type="checkbox" id="sLobLeague"></label>
-  <label style="padding-left:1.2rem">· Injury flags on my matchup <input type="checkbox" id="sLobInj"></label>
+  <label class="nflonly" style="padding-left:1.2rem">· My fantasy matchup <input type="checkbox" id="sLobH2H"></label>
+  <label class="nflonly" style="padding-left:1.2rem">· Rest of the league <input type="checkbox" id="sLobLeague"></label>
+  <label class="nflonly" style="padding-left:1.2rem">· Injury flags on my matchup <input type="checkbox" id="sLobInj"></label>
   <label style="padding-left:1.2rem">· Flash new bets as they arrive <input type="checkbox" id="sLobBets"></label>
   <label style="padding-left:1.2rem">· Seconds per panel <input type="number" id="sLobEvery" min="4" max="120" step="1" style="width:5rem"></label>
   <label>Today's games only <input type="checkbox" id="sToday"></label>
@@ -1139,7 +1177,8 @@ body.tint #empty.lobby .sg div{color:#C7D6CC}
   <label>Betting lines on cards <input type="checkbox" id="sOdds"></label>
   <label>TV channel on cards <input type="checkbox" id="sShowNet"></label>
   <label>Win probability on cards <input type="checkbox" id="sShowWp"></label>
-  <label>Highlight team
+  <label class="cfbonly">Rankings <input type="checkbox" id="sRanks"></label>
+  <label class="nflonly">Highlight team
     <select id="sFav"><option value="">none</option></select></label>
   <h4>Feed</h4>
   <label>Refresh every
@@ -1166,6 +1205,12 @@ body.tint #empty.lobby .sg div{color:#C7D6CC}
   <label>Long plays over <input type="number" id="sYards" min="0" max="99" step="5"> yds</label>
   <label>Final score alerts <input type="checkbox" id="sFinal"></label>
   <label>Cover flips (4th qtr) <input type="checkbox" id="sCover"></label>
+  <label class="cfbonly">Upsets (a ranked team going down) <input type="checkbox" id="sUpset"></label>
+  <label class="cfbonly">Alerts for <select id="sFor" style="width:11rem">
+      <option value="mine">my teams only</option>
+      <option value="board">games on the board</option>
+      <option value="all">every FBS game</option>
+    </select></label>
   <h4>Close games</h4>
   <label>Close game &amp; overtime <input type="checkbox" id="sCloseOn"></label>
   <label>…inside the last <select id="sCloseMin">
@@ -1359,12 +1404,28 @@ body.tint #empty.lobby .sg div{color:#C7D6CC}
 
 /* Bump on every change. Shown on the start screen and in Settings so you can
    tell at a glance whether the browser is running the file you just uploaded. */
-var BUILD = 'build 2026-12-05a';
+var BUILD = 'build 2026-12-05b';
 
-var API = 'https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard';
-var SUM = 'https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary';
+/* One page, two leagues. ?league=cfb (college.html forwards there) makes this
+   the Saturday Board: ESPN's college feed, its own settings, bets and
+   recordings, and a choice of which games to show, since an FBS Saturday has
+   sixty-odd. Everything else is the same board. The tab remembers the league
+   through reloads and self-updates, which drop the query string. */
+var LG = (function(){
+  var m = /[?&]league=(nfl|cfb)\b/i.exec(location.search), v = m ? m[1].toLowerCase() : '';
+  try { if (v) sessionStorage.setItem('boardLeague', v); else v = sessionStorage.getItem('boardLeague') || ''; } catch(e){}
+  return v === 'cfb' ? 'cfb' : 'nfl';
+})();
+var CFB = LG === 'cfb';
+// every saved thing has its own copy per league: sundayBoard… for the NFL, saturdayBoard… for college
+function SK(k){ return CFB ? String(k).replace(/^sundayBoard/, 'saturdayBoard') : k; }
+var SPORT = 'https://site.api.espn.com/apis/site/v2/sports/football/' + (CFB ? 'college-football' : 'nfl') + '/';
+var FEEDQ = CFB ? '?groups=80&limit=400' : '?limit=100';     // 80 = every FBS game
 
-var TEAMS = ['ARI','ATL','BAL','BUF','CAR','CHI','CIN','CLE','DAL','DEN','DET','GB','HOU','IND',
+var API = SPORT + 'scoreboard';
+var SUM = SPORT + 'summary';
+
+var TEAMS = CFB ? [] : ['ARI','ATL','BAL','BUF','CAR','CHI','CIN','CLE','DAL','DEN','DET','GB','HOU','IND',
   'JAX','KC','LAC','LAR','LV','MIA','MIN','NE','NO','NYG','NYJ','PHI','PIT','SEA','SF','TB','TEN','WSH'];
 
 var DEFAULTS = {betMode:false, interval:5, sound:true, td:true, fg:true, to:true, final:true,
@@ -1376,8 +1437,17 @@ var DEFAULTS = {betMode:false, interval:5, sound:true, td:true, fg:true, to:true
   goveeKey:'',                  // never in the file: this page is public
   gvSeed:0, goveeDev:'', goveeSku:'', goveePulses:2, goveeGap:8, goveeMode:'colors', goveeSeg:0, goveeScenes:'{}', goveeHold:8, gvRest:'#ffb46b', gvRestBri:50, gvRestMode:'color', tint:true, dimLose:true, fanRow:true, fanFoes:false, fanBar:true, fanPlays:true, fanProj:true, fanWin:true, fanLeague:false, recap:true, lobby:true, lobSlate:true, lobWhen:true, lobSlip:true, lobCard:true, lobWho:true, cardUnit:'', lobH2H:true, lobLeague:true, lobInj:true, lobbyEvery:12, lobbyBets:true, autoUpdate:true, fanRoll:true, fanAlerts:'both', fanMin:2, betSync:false, qrLive:'both', record:true, ptab:'board', betMoney:false, betAlerts:true, stripBets:true, stripClear:true, slim:false, fanEvery:20, recs:false, stripUp:true, stripFin:true, liveOnly:false, close:true, timeouts:true, closeMin:4, closeMargin:8, seed2:0, odds:true, cover:true, tick:false,
   sleeperUser:'', sleeperId:'', league:'all', starterOnly:1,
-  cfb:''};                      // the college board's settings (college.html), carried through the relay untouched
+  cfb:''};                      // the college board's settings, carried through the relay untouched
+if (CFB){
+  delete DEFAULTS.cfb;
+  var CFBDEF = {teams:[], confs:[], allFbs:false, top25:true, topBoth:false, closeAdd:true, maxCards:12,
+    alertsFor:'board', upset:true, ranks:true, order:'smart', teamConf:'', ptab:'games',
+    // the NFL-only pregame panels: the picks card, the fantasy matchup, the league, Sleeper injuries
+    lobCard:false, lobH2H:false, lobLeague:false, lobInj:false, fanRow:false, fanBar:false};
+  for (var ck in CFBDEF) DEFAULTS[ck] = CFBDEF[ck];
+}
 var cfg = load();
+if (CFB) cfbSeed();
 
 /* Settings already saved in this browser normally win over the defaults above,
    which would leave the relay fields showing whatever was typed before. This
@@ -1386,7 +1456,7 @@ var cfg = load();
 if (cfg.gvSeed !== 1){
   cfg.goveeUrl = 'https://small-silence-9112.antpanella.workers.dev';
   cfg.gvSeed = 1;               // the relay address only — never the token or the on switch
-  try { localStorage.setItem('sundayBoard', JSON.stringify(cfg)); } catch(e){}
+  try { localStorage.setItem(SK('sundayBoard'), JSON.stringify(cfg)); } catch(e){}
 }
 
 /* An earlier build of this page carried the relay's access token in plain text,
@@ -1406,11 +1476,11 @@ if (cfg.seed2 !== 1){
   cfg.close = true;
   // the two strips used to share one switch — keep whatever it was set to
   try {
-    var old = JSON.parse(localStorage.getItem('sundayBoard') || '{}');
+    var old = JSON.parse(localStorage.getItem(SK('sundayBoard')) || '{}');
     if (old.strips === false){ cfg.stripUp = false; cfg.stripFin = false; }
   } catch(e){}
   cfg.seed2 = 1;
-  try { localStorage.setItem('sundayBoard', JSON.stringify(cfg)); } catch(e){}
+  try { localStorage.setItem(SK('sundayBoard'), JSON.stringify(cfg)); } catch(e){}
 }
 
 // when each team last scored a touchdown, so a following +2 can be recognised
@@ -1440,12 +1510,12 @@ function load(){
   var c = {};
   for (var k in DEFAULTS) c[k] = DEFAULTS[k];
   try {
-    var raw = localStorage.getItem('sundayBoard');
-    if (raw){ var s = JSON.parse(raw); for (var j in s) if (j in c) c[j] = s[j]; }
+    var raw = localStorage.getItem(SK('sundayBoard'));
+    if (raw){ var s = JSON.parse(raw); for (var j in s) if (j in c && (!CFB || typeof s[j] === typeof c[j] && Array.isArray(s[j]) === Array.isArray(c[j]))) c[j] = s[j]; }
   } catch(e){}
   return c;
 }
-function save(){ try{ localStorage.setItem('sundayBoard', JSON.stringify(cfg)); }catch(e){} cfgChanged(); }
+function save(){ try{ localStorage.setItem(SK('sundayBoard'), JSON.stringify(cfg)); }catch(e){} cfgChanged(); }
 
 var BOUND = Object.create(null);           // setting -> its control, for the phone remote
 function bind(id, key, kind){
@@ -1561,7 +1631,7 @@ function poll(){
   if (REPLAY){ if (!replayTick()) schedule(); return; }
   var ctl = new AbortController();
   var kill = setTimeout(function(){ ctl.abort(); }, 12000);
-  fetch(API + '?limit=100&_=' + Date.now(), {signal:ctl.signal, cache:'no-store'})
+  fetch(API + FEEDQ + '&_=' + Date.now(), {signal:ctl.signal, cache:'no-store'})
     .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
     .then(function(data){
       clearTimeout(kill);
@@ -1628,7 +1698,7 @@ function aheadWalk(n, fails){
     return;
   }
   var d = new Date(vnow() + n * 86400000);
-  aheadGet(API + '?limit=100&dates=' + ymd(d)).then(function(j){
+  aheadGet(API + FEEDQ + '&dates=' + ymd(d)).then(function(j){
     var got = parse(j).filter(upcoming);
     if (!got.length) return aheadWalk(n + 1, fails);
     // that day's week, whole, so the panels cover the slate and not one game
@@ -1636,7 +1706,7 @@ function aheadWalk(n, fails){
         st = j && j.season && j.season.type,
         yr = j && j.season && j.season.year;
     if (!wk || !st || !yr) return aheadDone(got);
-    return aheadGet(API + '?limit=100&dates=' + yr + '&seasontype=' + st + '&week=' + wk)
+    return aheadGet(API + FEEDQ + '&dates=' + yr + '&seasontype=' + st + '&week=' + wk)
       .then(function(w){
         var all = parse(w).filter(upcoming);
         aheadDone(all.length >= got.length ? all : got);
@@ -1904,7 +1974,7 @@ function deepTick(){
   var ids = [];
   var need = betGameIds();
   for (var i = 0; i < games.length; i++){
-    if (games[i].state === 'in' && (cfg.deep || need[games[i].id])) ids.push(games[i].id);
+    if (games[i].state === 'in' && (cfg.deep || need[games[i].id]) && (!CFB || need[games[i].id] || cfbOn(games[i]))) ids.push(games[i].id);
   }
   if (!ids.length){ deepTimer = setTimeout(deepTick, 4000); return; }
   if (!deepQ.length) deepQ = ids.slice();
@@ -2092,14 +2162,14 @@ function twoOrSafety(game, team, txt){
 var LINES = (function(){
   var out = {};
   try {
-    var raw = JSON.parse(localStorage.getItem('sundayBoardLines')) || {};
+    var raw = JSON.parse(localStorage.getItem(SK('sundayBoardLines'))) || {};
     var cut = Date.now() - 4 * 864e5;
     for (var k in raw) if (raw[k] && raw[k].at > cut) out[k] = raw[k];
   } catch(e){}
   return out;
 })();
 function saveLines(){
-  try { localStorage.setItem('sundayBoardLines', JSON.stringify(LINES)); } catch(e){}
+  try { localStorage.setItem(SK('sundayBoardLines'), JSON.stringify(LINES)); } catch(e){}
 }
 function pinLine(id, cur, state){
   var pin = LINES[id];
@@ -2215,7 +2285,11 @@ function side(c){
     color: '#' + (t.color || '333333'),
     alt: '#' + (t.alternateColor || 'ffffff'),
     score: parseInt(c.score, 10) || 0,
-    rec: rec
+    rec: rec,
+    // college only: the poll ranking (ESPN sends 99 for unranked), conference and the other names a bet may use
+    rank: CFB && c.curatedRank && +c.curatedRank.current >= 1 && +c.curatedRank.current <= 25 ? +c.curatedRank.current : 0,
+    conf: t.conferenceId ? String(t.conferenceId) : '',
+    mascot: t.name || '', place: t.location || '', full: t.displayName || ''
   };
 }
 
@@ -2242,19 +2316,26 @@ function ingest(data){
   polls++;
   LASTDATA = data;
   var games = parse(data);
+  if (CFB) cfbLearn(games);
   overlay(games);
   games.forEach(function(g){ tidy(g); g.lastPlay = cleanPlay(g.lastPlay); });
   var wk = data && data.week && data.week.number;
   var sn = data && data.season;
   paintFanBar();
-  document.getElementById('weekLabel').textContent =
+  document.getElementById('weekLabel').textContent = CFB ? cfbWeek(data) :
     wk ? ('Week ' + wk + (sn && sn.year ? '  ·  ' + sn.year : '')) : '';
 
   var map = Object.create(null);
   for (var i = 0; i < games.length; i++) map[games[i].id] = games[i];
 
   if (prev){
-    for (var id in map) detect(prev[id], map[id]);
+    for (var id in map){
+      // college: games off the board are watched quietly, unless there is a bet on them
+      MUTE = CFB && !cfbWants(map[id]) && !gameBets(map[id]).length;
+      detect(prev[id], map[id]);
+      if (CFB) cfbUpsets(prev[id], map[id]);
+    }
+    MUTE = false;
   }
   prev = map;
   window.__games = games;
@@ -2328,7 +2409,8 @@ function detect(was, now){
     if (d >= 6) LAST6[now.id + ':' + team.abbr] = Date.now();
 
     var fits =
-      kind === 'TOUCHDOWN'       ? /touchdown|\bTD\b/i.test(txt) :
+      // college play-by-play writes a TD as "Marcel Reed 12 Yd Run (Randy Bond Kick)"
+      kind === 'TOUCHDOWN'       ? /touchdown|\bTD\b|\([^)]*\b(kick|pat|two-point|2pt)\b[^)]*\)/i.test(txt) :
       kind === 'FIELD GOAL'      ? /field goal|\bFG\b/i.test(txt) :
       kind === '2-PT CONVERSION' ? /two.?point|conversion/i.test(txt) :
       kind === 'SAFETY'          ? /safety/i.test(txt) : false;
@@ -2371,7 +2453,7 @@ function detect(was, now){
      through the score, a muffed punt through the turnover. */
   if (/kickoff|punt/i.test(ty) || (!ty && /\bkicks\b[^.]*\byards from\b|\bpunts\b \d+ yards/i.test(txt))) return;
   if (cfg.yards > 0){
-    var m = /for (\d+) yards?/i.exec(txt);
+    var m = /for (\d+) (?:yards?|yds?)\b/i.exec(txt);
     if (m && parseInt(m[1], 10) >= cfg.yards){
       push(now, m[1] + '-YARD PLAY', txt, false);
     }
@@ -2395,7 +2477,9 @@ function accentFor(kind, mine, hot){
   return '#FFFFFF';                       // long plays and everything else
 }
 
+var MUTE = false;
 function push(game, kind, body, quiet, team, hot, whoList){
+  if (MUTE) quiet = true;
   // GO WATCH THIS and OVERTIME are once-per-game states. A cover flip can happen
   // several times in a fourth quarter, so it dedupes on the scoreline instead.
   var once = /^(GO WATCH THIS|OVERTIME)/.test(kind);
@@ -2634,11 +2718,12 @@ function renderBoard(){
   document.getElementById('live').classList.remove('betmode');
   document.body.classList.remove('betmoding');
   var games = window.__games || [];
+  if (CFB) games = cfbFilter(games);          // only the games picked in Settings → Games
   /* The lobby counts down to the next kickoff whenever it is, so it works off
      the whole upcoming list rather than whatever the strips are filtered to. */
   var allSoon = games.filter(upcoming);
   // nothing upcoming in this week's feed: fall back on the look-ahead
-  if (!allSoon.length && AHEAD.games.length) allSoon = AHEAD.games.slice();
+  if (!allSoon.length && AHEAD.games.length) allSoon = CFB ? cfbFilter(AHEAD.games) : AHEAD.games.slice();
   if (cfg.today) games = games.filter(function(g){ return isToday(g.date); });
 
   var live = [], soon = [], done = [];
@@ -2651,7 +2736,7 @@ function renderBoard(){
 
   live.sort(cfg.order === 'heat'
     ? function(a, b){ return heat(b) - heat(a); }
-    : byKick);
+    : cfg.order === 'smart' ? cfbStanding : byKick);
   if (cfg.order !== 'heat') live = holdOrder(live);
   // soon/done are ordered inside dayRows, which buckets them by calendar day first
 
@@ -2663,10 +2748,23 @@ function renderBoard(){
     cfg.focusId = ''; save();
   }
   var others = focus ? live.filter(function(g){ return g !== focus; }) : [];
+  /* College: more live games than the card limit, and the rest go to the Also
+     live strip. Your teams get a card first, then a close finish or an upset,
+     then the best-ranked games; the cards keep their usual order. */
+  var capped = false;
+  if (CFB && !focus && live.length > Math.max(1, cfg.maxCards | 0)){
+    var keep = live.slice().sort(function(a, b){ return cfbUrgency(b) - cfbUrgency(a); }).slice(0, Math.max(1, cfg.maxCards | 0));
+    others = live.filter(function(g){ return keep.indexOf(g) < 0; });
+    live = live.filter(function(g){ return keep.indexOf(g) >= 0; });
+    capped = true;
+  }
   others.forEach(logPlay);           // keep their play-by-play going for when you switch
   if (focus) live = [focus];
   var al = document.getElementById('alsolive');
   al.hidden = !others.length;
+  var alSum = al.querySelector('.sum');
+  if (alSum) alSum.textContent = capped ? others.length + ' more on your list \u00b7 click one to show just it'
+    : 'double-click the game to go back to all of them';
   al.querySelector('.items').innerHTML = others.map(function(g){
     var aw = g.away.score > g.home.score, hw = g.home.score > g.away.score;
     return '<span class="al' + (g.redzone ? ' rz' : '') + '" data-g="' + esc(g.id) + '">' +
@@ -2683,7 +2781,7 @@ function renderBoard(){
   var up = document.getElementById('upcoming');
   // on a dead Tuesday the week's feed has nothing left in it, so the strip shows
   // the look-ahead rather than sitting empty under a lobby full of next week
-  var upList = soon.length ? soon : (AHEAD.games || []);
+  var upList = soon.length ? soon : (CFB ? cfbFilter(AHEAD.games || []) : (AHEAD.games || []));
   up.hidden = !upList.length || hideBoth || !cfg.stripUp;
   up.querySelector('.items').innerHTML = dayRows(upList, function(g){
     return '<span><b class="t">' + kickoff(g.date) + '</b>' +
@@ -2819,7 +2917,7 @@ function renderBoard(){
    day so a reload in the evening doesn't wipe it. */
 var DAY = (function(){
   try {
-    var d = JSON.parse(localStorage.getItem('sundayBoardDay') || 'null');
+    var d = JSON.parse(localStorage.getItem(SK('sundayBoardDay')) || 'null');
     if (d && d.day === new Date().toDateString()) return d;
   } catch(e){}
   return {day:new Date().toDateString(), plays:[]};
@@ -2833,7 +2931,7 @@ function noteDayPlay(game, kind, body, whoList){
   DAY.plays.push({k:kind, w:who, b:String(body || '').slice(0, 110), g:game.away.abbr + ' ' + game.away.score + '-' + game.home.score + ' ' + game.home.abbr,
                   m:!!fanHit(whoList !== undefined ? whoList : game.who), t:Date.now()});
   if (DAY.plays.length > 60) DAY.plays.shift();
-  try { localStorage.setItem('sundayBoardDay', JSON.stringify(DAY)); } catch(e){}
+  try { localStorage.setItem(SK('sundayBoardDay'), JSON.stringify(DAY)); } catch(e){}
 }
 function recapCardHTML(){
   var out = [];
@@ -3366,6 +3464,7 @@ function sleeperInjuries(all){
   LOBSIG = null;
 }
 function sinjTick(){
+  if (CFB) return;                          // Sleeper's injury list is NFL players only
   if (REPLAY || DEMO || cfg.lobInj === false || SINJ.busy) return;
   if (!document.body.classList.contains('lobbying')) return;
   if (Date.now() - SINJ.at < 45 * 60000) return;
@@ -4297,6 +4396,7 @@ function card(g){
   else if (g.redzone) cls += ' rz';
   if (g.redzone) cls += ' rzon';
   else if (cfg.fav && (g.home.abbr === cfg.fav || g.away.abbr === cfg.fav)) cls += ' fav';
+  if (CFB && cfbMine(g)) cls += ' mine';
   var spot = SPOT.id && String(g.id) === SPOT.id;
   if (spot) cls += ' spot' + (SPOT.pin === SPOT.id ? ' pinned' : '');
 
@@ -4329,8 +4429,8 @@ function card(g){
    extra points, a quarter break — the bar stays but the ball goes. */
 function fieldSpot(g){
   var dd = String(g.dd || '').trim();
-  var m = /(?:^|\s)([A-Z]{2,4})\s+(\d{1,2})$/.exec(dd) ||
-          /^([A-Z]{2,4})\s+(\d{1,2})$/.exec(String(g.spot || '').trim()), x = null;
+  var m = /(?:^|\s)([A-Z][A-Z&\-]{1,4})\s+(\d{1,2})$/.exec(dd) ||
+          /^([A-Z][A-Z&\-]{1,4})\s+(\d{1,2})$/.exec(String(g.spot || '').trim()), x = null;
   if (m){
     var n = +m[2];
     if (m[1] === g.away.abbr) x = n;
@@ -4371,6 +4471,7 @@ function fieldBar(g){
    closing line to drive the COVER FLIP alerts. */
 function infoLine(g){
   var out = [];
+  if (CFB) out = cfbTags(g);
 
   if (cfg.odds){
     /* ESPN's scoreboard carries only open and close prices — there is no live
@@ -4412,6 +4513,7 @@ function team(t, hasBall, losing, tos){
   return '<div class="row' + (hasBall ? ' has' : '') + (losing ? ' lose' : '') + '">' +
     '<span class="poss"></span>' +
     (t.logo ? '<img src="' + esc(t.logo) + '" alt="" onerror="this.style.visibility=\'hidden\'">' : '') +
+    (CFB && cfg.ranks !== false && t.rank ? '<span class="rk">' + t.rank + '</span>' : '') +
     '<span class="abbr">' + esc(t.abbr) + '</span>' +
     (t.rec ? '<span class="rec">' + esc(t.rec) + '</span>' : '') +
     timeouts(tos) +
@@ -4582,12 +4684,38 @@ var LONG = ['pass to the sideline for 44 yards','run up the middle for 38 yards'
 var SHORT = ['run for 3 yards','pass incomplete','run for 6 yards','pass for 9 yards','sacked for -7 yards'];
 
 function tm(ab){
+  if (CFB){
+    var c = CFBDEMO[ab] || [ab, ab, '444444', '', 0, ''];
+    return {id:ab, abbreviation:ab, shortDisplayName:c[1], name:c[5], location:c[1], color:c[2], conferenceId:c[3],
+      logo:'https://a.espncdn.com/i/teamlogos/ncaa/500/' + c[0] + '.png'};
+  }
   return {id:ab, abbreviation:ab, shortDisplayName:NAMES[ab] || ab,
     color:TC[ab] || '444444', logo:LOGO + ab.toLowerCase() + '.png'};
 }
+/* the demo Saturday: abbreviation -> ESPN id, name, colour, conference, rank, mascot */
+var CFBDEMO = {
+  ALA:['333','Alabama','9e1b32','8',4,'Crimson Tide'], UGA:['61','Georgia','ba0c2f','8',2,'Bulldogs'],
+  TEX:['251','Texas','bf5700','8',3,'Longhorns'], LSU:['99','LSU','461d7c','8',14,'Tigers'],
+  TENN:['2633','Tennessee','ff8200','8',0,'Volunteers'], MISS:['145','Ole Miss','13294b','8',9,'Rebels'],
+  'TA&M':['245','Texas A&M','500000','8',0,'Aggies'], AUB:['2','Auburn','03244d','8',0,'Tigers'],
+  OSU:['194','Ohio State','bb0000','5',1,'Buckeyes'], MICH:['130','Michigan','00274c','5',12,'Wolverines'],
+  ORE:['2483','Oregon','154733','5',5,'Ducks'], PSU:['213','Penn State','061440','5',8,'Nittany Lions'],
+  USC:['30','USC','990000','5',0,'Trojans'], WIS:['275','Wisconsin','a00000','5',0,'Badgers'],
+  MINN:['135','Minnesota','5e0a2f','5',0,'Golden Gophers'], IOWA:['2294','Iowa','000000','5',22,'Hawkeyes'],
+  CLEM:['228','Clemson','f56600','1',17,'Tigers'], FSU:['52','Florida State','782f40','1',0,'Seminoles'],
+  MIA:['2390','Miami','005030','1',10,'Hurricanes'], UTAH:['254','Utah','be0000','4',6,'Utes'],
+  WVU:['277','West Virginia','eaaa00','4',0,'Mountaineers'], BYU:['252','BYU','002e5d','4',19,'Cougars'],
+  ND:['87','Notre Dame','0c2340','18',7,'Fighting Irish'], BSU:['68','Boise State','0033a0','9',24,'Broncos'],
+  ARMY:['349','Army','000000','151',0,'Black Knights'], NAVY:['2426','Navy','00205b','151',0,'Midshipmen']
+};
 function buildSim(){
   // kick = minutes after 12:55 PM; a game runs 185 minutes
-  var sched = [
+  var sched = CFB ? [
+    ['TEX','TA&M','ABC',5],['MINN','WIS','BTN',5],['WVU','UTAH','FOX',5],['MICH','OSU','FOX',5],
+    ['AUB','ALA','CBS',5],['FSU','MIA','ESPN',5],['LSU','MISS','SEC Network',5],['USC','ORE','NBC',5],
+    ['TENN','UGA','ESPN',190],['CLEM','ND','NBC',190],
+    ['IOWA','PSU','CBS',445],['ARMY','NAVY','CBS',1885]
+  ] : [
     ['TB','CIN','FOX',5],['NO','DET','FOX',5],['NYJ','TEN','CBS',5],['BAL','IND','CBS',5],
     ['ATL','PIT','FOX',5],['CHI','CAR','FOX',5],['CLE','JAX','CBS',5],['BUF','HOU','CBS',5],
     ['ARI','LAC','CBS',190],['DAL','PHI','FOX',190],
@@ -4606,7 +4734,7 @@ function buildSim(){
       date:new Date(base.getTime() + s[3] * 60000).toISOString()};
   });
   // two openers already in the books
-  [['NE','SEA','NBC',17,20,-4300],['SF','LAR','Netflix',24,27,-2860]].forEach(function(s, i){
+  (CFB ? [['BYU','BSU','ESPN',17,20,-4300],['ALA','UGA','ABC',24,27,-2860]] : [['NE','SEA','NBC',17,20,-4300],['SF','LAR','Netflix',24,27,-2860]]).forEach(function(s, i){
     out.push({id:'dp' + i, a:s[0], h:s[1], net:s[2], kick:-9999, as:s[3], hs:s[4],
       poss:'', dd:'', rz:false, play:'', playId:0, done:true,
       date:new Date(base.getTime() + s[5] * 60000).toISOString()});
@@ -4717,8 +4845,8 @@ function demoPayload(){
     var comp = {
       broadcast: g.net,
       competitors: [
-        {homeAway:'home', score:String(g.hs), team:tm(g.h), records:[{summary:'0-0'}]},
-        {homeAway:'away', score:String(g.as), team:tm(g.a), records:[{summary:'0-0'}]}
+        {homeAway:'home', score:String(g.hs), team:tm(g.h), records:[{summary:'0-0'}], curatedRank:{current:CFB && CFBDEMO[g.h] ? CFBDEMO[g.h][4] || 99 : 99}},
+        {homeAway:'away', score:String(g.as), team:tm(g.a), records:[{summary:'0-0'}], curatedRank:{current:CFB && CFBDEMO[g.a] ? CFBDEMO[g.a][4] || 99 : 99}}
       ],
       status:{displayClock:clock, period:period,
         type:{state:state, completed:state === 'post', shortDetail:detail}}
@@ -4772,7 +4900,9 @@ var DEMOBETS = ['Jets +3.5 $20 -110', 'Bengals ML $10 -140', 'Over 47.5 TB CIN $
                 'Ravens -6.5 $10 -110', 'Parlay: Lions ML + Bills ML $5 +260'];
 function seedDemoBets(){
   BETS = BETS.filter(function(b){ return !b.demo; });     // never stack run on run
-  DEMOBETS.forEach(function(line, i){
+  if (CFB){ cfbLearn(buildSim().map(function(g){ return {home:side({team:tm(g.h)}), away:side({team:tm(g.a)})}; })); }
+  (CFB ? ['Texas -3.5 $20 -110', 'Michigan ML $10 +180', 'Over 47.5 USC ORE $25 -110',
+          'Alabama -6.5 $10 -110', 'Parlay: Georgia ML + Miami ML $5 +260'] : DEMOBETS).forEach(function(line, i){
     var b = parseBet(line);
     if (!b || b.error) return;
     if (i === 4) b.by = 'Mike';            // a friend's, to show the name tag
@@ -4837,8 +4967,8 @@ function sget(path){
 }
 function pcache(v){
   try {
-    if (v){ localStorage.setItem('sundayBoardPlayers', JSON.stringify(v)); return v; }
-    return JSON.parse(localStorage.getItem('sundayBoardPlayers')) || {};
+    if (v){ localStorage.setItem(SK('sundayBoardPlayers'), JSON.stringify(v)); return v; }
+    return JSON.parse(localStorage.getItem(SK('sundayBoardPlayers'))) || {};
   } catch(e){ return {}; }
 }
 
@@ -5700,7 +5830,7 @@ function unitNeeds(){
      a card really has none. Reserving for the worst case shrank every card. */
   var tos = cfg.timeouts && cfg.scale < 1.3;
   var fp = cfg.field !== false && cfg.scale < 1.4;
-  return {w: 6.03 + (rec ? 0.62 : 0) + (tos ? 0.95 : 0), tos: tos,
+  return {w: 6.03 + (CFB ? 0.9 : 0) + (rec ? 0.62 : 0) + (tos ? 0.95 : 0), tos: tos,
           h: 3.0 + (meta ? 0.55 : 0) + (info ? 0.5 : 0) + (fan ? 0.95 : 0) + (fp ? 0.5 : 0),
           rec:rec, meta:meta, info:info, fan:fan, fp:fp};
 }
@@ -5746,7 +5876,7 @@ function fit(cols, rows){
   var cw = (w - gap * (cols - 1)) / cols, ch = (h - gap * (rows - 1)) / rows;
   if (box.classList.contains('prime')){ var c0 = box.querySelector('.game'); if (c0) cw = c0.clientWidth; }
   // the possession dot and timeout pips grow with the team row, so they are counted with it
-  var fixedW = 0.77 + (need.tos ? 0.12 : 0), scaleW = 5.1 + (need.rec ? 0.62 : 0) + (need.tos ? 0.45 : 0);
+  var fixedW = 0.77 + (need.tos ? 0.12 : 0), scaleW = 5.1 + (CFB ? 0.9 : 0) + (need.rec ? 0.62 : 0) + (need.tos ? 0.45 : 0);
   var fixedH = 0.55 + (need.meta ? 0.55 : 0) + (need.info ? 0.5 : 0) + (need.fan ? 0.95 : 0) + (need.fp ? 0.5 : 0);
   var scaleH = 2.45, scale = cfg.scale || 1;
 
@@ -6055,7 +6185,7 @@ function gvDevices(){
 
 /* Scenes named after a team ("Bills", "Go Jets", "Niners TD") get that team
    automatically. Only unambiguous names count; a pick you made yourself wins. */
-var TEAM_ALIASES = {
+var TEAM_ALIASES = CFB ? {} : {
   ARI:['cardinals','arizona','cards'], ATL:['falcons','atlanta'], BAL:['ravens','baltimore'],
   BUF:['bills','buffalo'], CAR:['panthers','carolina'], CHI:['bears','chicago'],
   CIN:['bengals','cincinnati','cincy'], CLE:['browns','cleveland'], DAL:['cowboys','dallas'],
@@ -6134,7 +6264,7 @@ function gvTeamRows(){
   if (!box) return;
   var scenes = window.__gvScenes || [], m = gvMap();
 
-  box.innerHTML = TEAMS.map(function(t){
+  box.innerHTML = (CFB ? cfbLightTeams() : TEAMS).map(function(t){
     var cur = m[t], sel = '';
     if (cur === 'colors') sel = 'colors';
     else if (cur === 'segments') sel = 'segments';
@@ -6258,7 +6388,7 @@ var BOXFINAL = Object.create(null);      // games whose final box has been fetch
 var BETSEEN = null;                      // last state per leg/bet, for transitions
 
 function loadBets(){
-  try { return JSON.parse(localStorage.getItem('sundayBoardBets') || '[]') || []; }
+  try { return JSON.parse(localStorage.getItem(SK('sundayBoardBets')) || '[]') || []; }
   catch(e){ return []; }
 }
 /* A bet is stored the way it was read when it was added. When the reader is
@@ -6282,7 +6412,8 @@ function saveBets(){
      off the relay, so running a demo can never plant them on the real board or
      on anybody's phone. */
   var mine = BETS.filter(function(b){ return !b.demo; });
-  try { localStorage.setItem('sundayBoardBets', JSON.stringify(mine)); } catch(e){}
+  mine.forEach(function(b){ if (!b.lg) b.lg = LG; });
+  try { localStorage.setItem(SK('sundayBoardBets'), JSON.stringify(mine)); } catch(e){}
   flogBets();
   if (syncOn() && mine.length === BETS.length) betsPush();
 }
@@ -6310,6 +6441,7 @@ function betsPush(){
   var base = SYNC.base || {}, ops = [], seen = {};
   BETS.forEach(function(b){
     if (b.demo) return;                     // scenery, never anybody's real bet
+    if (!b.lg) b.lg = LG;                   // which board it belongs to: the relay keeps one list for both
     seen[b.id] = 1;
     if (base[b.id] !== betKey(b) && mineBet(b)) ops.push({op:'upsert', bet:b});
   });
@@ -6350,7 +6482,12 @@ function betsPull(){
 }
 var localOnly = [];
 
+function betLeague(b){ return (b && b.lg) || 'nfl'; }
 function takeBets(list){
+  /* The relay holds both boards' bets in one list. Each board takes only its own
+     league's, and its base (what it may delete) is only its own, so the college
+     board can never delete an NFL bet or the other way round. */
+  list = (list || []).filter(function(b){ return betLeague(b) === LG; });
   var live = (list || []).filter(function(b){ return !b.deleted && b.legs && b.legs.length; });
   var before = JSON.stringify(BETS.map(betKey));
   /* Read again before the base is taken, so a bet this build reads differently
@@ -6364,7 +6501,7 @@ function takeBets(list){
      They are scenery, so they stay out of what gets written back. */
   var seeded = BETS.filter(function(b){ return b.demo; });
   BETS = live.concat(seeded);
-  try { localStorage.setItem('sundayBoardBets', JSON.stringify(live)); } catch(e){}
+  try { localStorage.setItem(SK('sundayBoardBets'), JSON.stringify(live)); } catch(e){}
   flogBets();
   syncNote('Shared through the relay \u00b7 ' + live.length + ' bet' + (live.length === 1 ? '' : 's') +
     ' \u00b7 checked ' + new Date().toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit', second:'2-digit'}));
@@ -6390,6 +6527,7 @@ setInterval(function(){ if (syncOn()) betsPull(); }, 10000);
    always shows what the TV is doing. Accounts, the relay itself and which tab is
    open stay per device. */
 var LOCAL_KEYS = ['goveeKey','goveeUrl','ptab','record','cfgSync','betSync','gvSeed','seed2','myName','guestCode'];
+if (CFB) LOCAL_KEYS.push('teamConf');
 var RSYNC = {rev:0, last:'', busy:false, again:false, timer:null, applying:false, ready:false, phone:false,
              me:'d' + Math.random().toString(36).slice(2, 9)};
 function sharedCfg(){
@@ -6412,10 +6550,11 @@ function cfgPush(){
   if (!remoteOn()) return;
   if (RSYNC.busy){ RSYNC.again = true; return; }
   var body = sharedCfg(), txt = JSON.stringify(body);
+  if (CFB && !RSYNC.doc){ cfgPull(); return; }     // the NFL half of the document is needed first
   if (txt === RSYNC.last) return;
   RSYNC.busy = true;
   fetch(gvBase() + '/settings', {method:'POST', headers:{'Content-Type':'application/json'},
-    body: JSON.stringify({key:cfg.goveeKey, cfg:body, from:RSYNC.me})})
+    body: JSON.stringify({key:cfg.goveeKey, cfg:CFB ? cfbWrap(body) : body, from:RSYNC.me})})
     .then(function(r){ return r.json().then(function(j){ return {ok:r.ok, j:j}; }); })
     .then(function(x){
       if (!x.ok){ remoteNote('Relay refused: ' + (x.j.error || 'unknown')); return; }
@@ -6434,6 +6573,7 @@ function cfgPull(){
       if (!x.ok){ remoteNote('Relay said: ' + (x.j.error || 'no') + ' \u2014 check the token, and that the relay is on version 10.'); return; }
       var j = x.j;
       if (j.version && !('rev' in j)){ remoteNote('The relay needs updating to version 10 for the phone remote.'); return; }
+      if (CFB) j = cfbUnwrap(j);                    // the college settings, out of the shared document
       if (!j.cfg){                                  // nothing stored yet: the board's settings seed it
         RSYNC.ready = true;
         if (!RSYNC.phone) cfgPush(); else remoteNote('Waiting for the board to share its settings.');
@@ -6501,7 +6641,7 @@ setInterval(function(){ if (remoteOn() && RSYNC.ready) cfgPull(); }, 4000);
 var GUEST = {code:''};
 function guestNote(t){ ['guestNote', 'rGuestNote'].forEach(function(id){ var el = document.getElementById(id); if (el) el.textContent = t; }); }
 function guestLink(){
-  return location.origin + location.pathname + '#bets&g=' + encodeURIComponent(GUEST.code) + '&r=' + encodeURIComponent(gvBase());
+  return location.origin + location.pathname + LGQ() + '#bets&g=' + encodeURIComponent(GUEST.code) + '&r=' + encodeURIComponent(gvBase());
 }
 function paintGuest(){
   // the board's panel and the phone remote each have a copy of the friends' code
@@ -6829,13 +6969,14 @@ function nameIndex(){
     // bare "Washington" can be settled by who is on the field. v4: initials among
     // ball carriers only, so "E. Wilson" is the Seattle back and not a Minnesota
     // linebacker. Older keys are ignored.
-    var c = JSON.parse(localStorage.getItem('sundayBoardNames4') || 'null');
+    var c = JSON.parse(localStorage.getItem(SK('sundayBoardNames4')) || 'null');
     if (c && c.at && Date.now() - c.at < 36 * 3600000 && c.map) return (NIDX = c.map);
   } catch(e){}
   return null;
 }
 var namesPending = false;
 function fetchNames(){
+  if (CFB){ cfbNames(); return; }
   if (namesPending || nameIndex()) return;
   namesPending = true;
   fetch(SLEEP + '/players/nfl?active=true')
@@ -6865,8 +7006,8 @@ function fetchNames(){
       }
       NIDX = map;
       sleeperInjuries(all);
-      try { localStorage.removeItem('sundayBoardNames2'); localStorage.removeItem('sundayBoardNames3'); } catch(e){}
-      try { localStorage.setItem('sundayBoardNames4', JSON.stringify({at: Date.now(), map: map})); } catch(e){}
+      try { localStorage.removeItem(SK('sundayBoardNames2')); localStorage.removeItem(SK('sundayBoardNames3')); } catch(e){}
+      try { localStorage.setItem(SK('sundayBoardNames4'), JSON.stringify({at: Date.now(), map: map})); } catch(e){}
       paintBets(); render();
     })
     .catch(function(){})
@@ -7361,7 +7502,7 @@ function paneWho(){
    correction — gets its clock back. */
 var SETTLED_MS = 5 * 60 * 1000;
 var SETTLED = (function(){
-  try { return JSON.parse(localStorage.getItem('sundayBoardSettled') || '{}') || {}; } catch(e){ return {}; }
+  try { return JSON.parse(localStorage.getItem(SK('sundayBoardSettled')) || '{}') || {}; } catch(e){ return {}; }
 })();
 var SETTLED_R = null;                   // a replay keeps its own clock, apart from the live one
 function settledStore(){ return REPLAY ? (SETTLED_R || (SETTLED_R = {})) : (SETTLED_R = null, SETTLED); }
@@ -7381,7 +7522,7 @@ function settledClock(rows){
     if (back && SETTLED[id]){ delete SETTLED[id]; changed = true; }
   });
   for (var id in SETTLED) if (!keep[id]){ delete SETTLED[id]; changed = true; }   // bets deleted or aged out
-  if (changed && !REPLAY){ try { localStorage.setItem('sundayBoardSettled', JSON.stringify(SETTLED)); } catch(e){} }
+  if (changed && !REPLAY){ try { localStorage.setItem(SK('sundayBoardSettled'), JSON.stringify(SETTLED)); } catch(e){} }
 }
 function settledGone(r){
   var S = settledStore();
@@ -7899,7 +8040,7 @@ var CARDAT = 0;
 var CARD_STAT = {player_pass_yds:['passingYards', 'pass yds'], player_rush_yds:['rushingYards', 'rush yds'],
                  player_reception_yds:['receivingYards', 'rec yds']};
 function fetchCard(){
-  if (REPLAY) return;
+  if (REPLAY || CFB) return;                // the picks card is built for NFL games
   var bust = '?t=' + Date.now();
   fetch('bets/latest.json' + bust, {cache:'no-store'})
     .then(function(r){ if (!r.ok) throw new Error('no card'); return r.json(); })
@@ -8134,7 +8275,7 @@ function recOpen(){
   if (REC.opening) return REC.opening;
   REC.opening = new Promise(function(res, rej){
     if (!window.indexedDB) return rej(new Error('no indexedDB'));
-    var rq = indexedDB.open('sundayBoardRec', 1);
+    var rq = indexedDB.open(SK('sundayBoardRec'), 1);
     rq.onupgradeneeded = function(){
       var db = rq.result;
       var fr = db.createObjectStore('frames', {autoIncrement:true});
@@ -8734,7 +8875,7 @@ function resetSettings(){
   var fresh = {};
   for (var k in DEFAULTS) fresh[k] = DEFAULTS[k];
   for (var k2 in keep) fresh[k2] = keep[k2];
-  try { localStorage.setItem('sundayBoard', JSON.stringify(fresh)); } catch(e){}
+  try { localStorage.setItem(SK('sundayBoard'), JSON.stringify(fresh)); } catch(e){}
   location.reload();
 }
 
@@ -8785,7 +8926,7 @@ function cfgImport(file){
         BETS.push(b); have[b.id] = 1; keys[betKey(b)] = 1;
       });
     }
-    try { localStorage.setItem('sundayBoard', JSON.stringify(next)); } catch(e){}
+    try { localStorage.setItem(SK('sundayBoard'), JSON.stringify(next)); } catch(e){}
     cfg = next;
     if (nBets) saveBets();
     // give a sync push a moment to reach the relay before the page restarts
@@ -8930,7 +9071,7 @@ document.addEventListener('keydown', function(e){
 document.getElementById('gear').addEventListener('click', function(){ togglePanel(); });
 document.getElementById('sSyncTV').addEventListener('click', function(){ syncToTV(); });
 // replace, not a link: on the Fire TV, Back then closes Settings there instead of returning here
-document.getElementById('sCfbBoard').addEventListener('click', function(){ location.replace('college.html'); });
+document.getElementById('sCfbBoard').addEventListener('click', function(){ location.replace('./?league=' + (CFB ? 'nfl' : 'cfb')); });
 var CLICKT = null;
 document.getElementById('live').addEventListener('dblclick', function(e){
   var c = e.target.closest && e.target.closest('.game');
@@ -8962,6 +9103,370 @@ function spotClick(id){
 }
 document.getElementById('sClose').addEventListener('click', function(){ togglePanel(false); });
 document.getElementById('scrim').addEventListener('click', function(){ togglePanel(false); });
+
+/* ================= the college board (?league=cfb) =================
+   Everything below runs only on the Saturday Board. The rest of the page is the
+   same board for both leagues; these are the parts college football needs that
+   the NFL doesn't: choosing which of sixty-odd games to show, rankings, upsets,
+   team names learned from the feed, and player names from ESPN rosters. */
+function LGQ(){ return CFB ? '?league=cfb' : ''; }
+var CONFS = [['8','SEC'],['5','Big Ten'],['1','ACC'],['4','Big 12'],['9','Pac-12'],['151','American'],
+  ['17','Mountain West'],['37','Sun Belt'],['15','MAC'],['12','Conference USA'],['18','Independents']];
+function confName(id){
+  for (var i = 0; i < CONFS.length; i++) if (CONFS[i][0] === String(id)) return CONFS[i][1];
+  return 'Other';
+}
+
+/* The relay and the lights are set up once, on the NFL board. A college board
+   with none of its own takes them from there (same site, same browser storage). */
+function cfbSeed(){
+  var nfl = {};
+  try { nfl = JSON.parse(localStorage.getItem('sundayBoard') || '{}') || {}; } catch(e){}
+  var own = {};
+  try { own = JSON.parse(localStorage.getItem(SK('sundayBoard')) || '{}') || {}; } catch(e){}
+  ['goveeUrl','goveeKey','cfgSync','betSync','myName','guestCode','govee','goveeDev','goveeSku','goveeSeg',
+   'goveeScenes','goveeMode','goveePulses','goveeGap','goveeHold','gvRest','gvRestBri','gvRestMode','smooth','gvSeed']
+    .forEach(function(k){
+      if (!(k in nfl) || !(k in DEFAULTS)) return;
+      if (k in own && !(k === 'goveeKey' && !own[k])) return;
+      cfg[k] = nfl[k];
+    });
+  try { localStorage.setItem(SK('sundayBoard'), JSON.stringify(cfg)); } catch(e){}
+}
+
+/* Settings on other devices: one settings document on the relay serves both
+   boards. The college board's settings sit inside it under "cfb" (the NFL board
+   keeps that key as it is), and the rest of the document is left untouched. */
+function cfbWrap(body){
+  var d = {}, k;
+  for (k in (RSYNC.doc || {})) d[k] = RSYNC.doc[k];
+  d.cfb = JSON.stringify(body);
+  RSYNC.doc = d;
+  return d;
+}
+function cfbUnwrap(j){
+  RSYNC.doc = j.cfg || {};
+  var c = null;
+  try { c = JSON.parse(RSYNC.doc.cfb || 'null'); } catch(e){}
+  if (c && c.s && c.at) c = c.s;              // as the first college page stored it
+  return {rev:j.rev, from:j.from, version:j.version, cfg:c && typeof c === 'object' ? c : null};
+}
+
+/* ---- the teams ----
+   Every FBS team, learned from the scoreboard itself and kept in this browser.
+   The first time, earlier weeks are read for teams that aren't playing this one. */
+var TREG = (function(){
+  try { var t = JSON.parse(localStorage.getItem(SK('sundayBoardTeams')) || '{}'); return t && t.teams ? t : {teams:{}, at:0}; }
+  catch(e){ return {teams:{}, at:0}; }
+})();
+var TREG_DIRTY = false;
+function cfbNorm(x){ return String(x || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); }
+function cfbLearn(games){
+  var keep = !DEMO && !REPLAY, inPlay = [];
+  games.forEach(function(g){
+    [g.home, g.away].forEach(function(t){
+      if (!t || !t.abbr) return;
+      inPlay.push(t);
+      if (TEAMS.indexOf(t.abbr) < 0) TEAMS.push(t.abbr);
+      if (!keep || !t.id) return;
+      var o = TREG.teams[t.id];
+      if (!o || o.conf !== t.conf || o.name !== t.name || o.abbr !== t.abbr){
+        TREG.teams[t.id] = {id:String(t.id), abbr:t.abbr, name:t.name, conf:t.conf || (o && o.conf) || ''};
+        TREG_DIRTY = true;
+      }
+    });
+  });
+  /* Names for reading bets ("Texas -3.5", "Longhorns ML", "Texas A&M o47.5"):
+     every name of every team playing in this week's feed, minus any name two
+     of them share ("Tigers", "Bulldogs"), which would only guess. */
+  var count = Object.create(null), names = Object.create(null);
+  inPlay.forEach(function(t){
+    if (names[t.abbr]) return;
+    var list = [t.name, t.place, t.full, t.mascot].map(cfbNorm).filter(function(a, i, all){ return a && all.indexOf(a) === i; });
+    names[t.abbr] = list;
+    list.forEach(function(a){ count[a] = (count[a] || 0) + 1; });
+  });
+  for (var ab in names){
+    var ok = names[ab].filter(function(a){ return count[a] === 1; });
+    if (ok.length) TEAM_ALIASES[ab] = ok;
+  }
+  if (TREG_DIRTY){
+    TREG_DIRTY = false;
+    try { localStorage.setItem(SK('sundayBoardTeams'), JSON.stringify(TREG)); } catch(e){}
+  }
+  cfbScan();
+}
+var CFBSCAN = {busy:false};
+function cfbScan(){
+  if (CFBSCAN.busy || DEMO || REPLAY) return;
+  if (Object.keys(TREG.teams).length >= 125 && Date.now() - (TREG.at || 0) < 7 * 86400e3) return;
+  if (Date.now() - (TREG.tried || 0) < 3600e3) return;
+  CFBSCAN.busy = true; TREG.tried = Date.now();
+  var w = 1;
+  (function step(){
+    fetch(API + FEEDQ + '&seasontype=2&week=' + w, {cache:'no-store'})
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(j){
+        var keepDemo = DEMO; DEMO = false;
+        try { cfbLearnOnly(parse(j || {})); } finally { DEMO = keepDemo; }
+        if (w++ < 8 && Object.keys(TREG.teams).length < 136) return step();
+        TREG.at = Date.now();
+        try { localStorage.setItem(SK('sundayBoardTeams'), JSON.stringify(TREG)); } catch(e){}
+        CFBSCAN.busy = false;
+      })
+      .catch(function(){ CFBSCAN.busy = false; });
+  })();
+}
+function cfbLearnOnly(games){
+  games.forEach(function(g){ [g.home, g.away].forEach(function(t){
+    if (t && t.id && !TREG.teams[t.id]) TREG.teams[t.id] = {id:String(t.id), abbr:t.abbr, name:t.name, conf:t.conf || ''};
+  }); });
+}
+function cfbWeek(data){
+  var now = vnow(), lg = data && data.leagues && data.leagues[0], cal = (lg && lg.calendar) || [];
+  for (var i = 0; i < cal.length; i++){
+    var ents = cal[i].entries || [];
+    for (var j = 0; j < ents.length; j++){
+      var a = Date.parse(ents[j].startDate), b = Date.parse(ents[j].endDate);
+      if (now >= a && now <= b) return ents[j].label || '';
+    }
+  }
+  var wk = data && data.week && data.week.number;
+  return wk ? 'Week ' + wk : '';
+}
+
+/* ---- which games ---- */
+function cfbMine(g){ var t = cfg.teams || []; return t.indexOf(String(g.home.id)) >= 0 || t.indexOf(String(g.away.id)) >= 0; }
+function cfbClockSecs(c){ var m = /^(\d+):(\d{2})/.exec(String(c || '')); return m ? (+m[1]) * 60 + (+m[2]) : null; }
+// within one score in the last ten minutes, or in overtime
+function cfbLate(g){
+  if (g.state !== 'in') return false;
+  if (g.period > 4) return true;
+  var s = cfbClockSecs(g.clock);
+  return g.period === 4 && Math.abs(g.home.score - g.away.score) <= 8 && s !== null && s <= 600;
+}
+// a ranked team behind in the second half to an unranked team, or one ranked ten or more places lower
+function cfbUnder(fav, dog){ return !!fav.rank && dog.score > fav.score && (!dog.rank || dog.rank - fav.rank >= 10); }
+function cfbUpsetOn(g){ return g.state === 'in' && g.period >= 3 && (cfbUnder(g.home, g.away) || cfbUnder(g.away, g.home)); }
+function cfbWhy(g){
+  var r = {};
+  if (cfbMine(g)) r.mine = 1;
+  if (cfg.allFbs) r.all = 1;
+  if (cfg.top25 && (cfg.topBoth ? (g.home.rank && g.away.rank) : (g.home.rank || g.away.rank))) r.top = 1;
+  var cs = cfg.confs || [];
+  if (cs.length && (cs.indexOf(g.home.conf) >= 0 || cs.indexOf(g.away.conf) >= 0)) r.conf = 1;
+  if (cfg.closeAdd){ if (cfbUpsetOn(g)) r.upset = 1; else if (cfbLate(g)) r.close = 1; }
+  return r;
+}
+function cfbOn(g){ for (var k in cfbWhy(g)) return true; return false; }
+function cfbFilter(list){ return (list || []).filter(function(g){ return cfbOn(g) || (gameBets(g) || []).length; }); }
+function cfbWants(g){
+  if (cfg.alertsFor === 'all') return true;
+  if (cfg.alertsFor === 'mine') return cfbMine(g);
+  return cfbOn(g);
+}
+function cfbBest(g){ return Math.min(g.home.rank || 99, g.away.rank || 99); }
+function cfbUrgency(g){
+  var r = cfbWhy(g), p = 0;
+  if (r.mine) p += 10000;
+  if (gameBets(g).length) p += 5000;
+  if (r.upset) p += 3000;
+  if (r.close) p += 2500;
+  if (g.home.rank && g.away.rank) p += 1000;
+  if (cfbBest(g) < 99) p += (30 - cfbBest(g)) * 20;
+  return p;
+}
+// where a card sits: steady all game, so cards don't jump about
+function cfbStanding(a, b){
+  var sa = (cfbMine(a) ? 10000 : 0) + (a.home.rank && a.away.rank ? 1000 : 0) + (cfbBest(a) < 99 ? (30 - cfbBest(a)) * 20 : 0);
+  var sb = (cfbMine(b) ? 10000 : 0) + (b.home.rank && b.away.rank ? 1000 : 0) + (cfbBest(b) < 99 ? (30 - cfbBest(b)) * 20 : 0);
+  return (sb - sa) || byKick(a, b);
+}
+function cfbTags(g){
+  var out = [], r = cfbWhy(g);
+  if (g.state === 'in' && cfbUpsetOn(g)) out.push('<span class="why up">UPSET WATCH</span>');
+  else if (r.close && !r.mine && !r.top && !r.conf && !r.all) out.push('<span class="why">CLOSE FINISH</span>');
+  var c = RAW[g.id], note = c && c.notes && c.notes[0] && c.notes[0].headline;
+  if (note && /championship|bowl|playoff|cfp|semifinal|quarterfinal|first round/i.test(note))
+    out.push('<span class="nt">' + esc(note) + '</span>');
+  return out;
+}
+function cfbRankName(t){ return (t.rank ? 'No. ' + t.rank + ' ' : '') + t.name; }
+function cfbUpsets(was, now){
+  if (!was || cfg.upset === false) return;
+  var loud = !MUTE || cfg.alertsFor !== 'mine';     // upsets reach past the board unless alerts are mine-only
+  var keep = MUTE; MUTE = !loud;
+  try {
+    if (was.state === 'in' && now.state === 'post'){
+      var w = now.home.score > now.away.score ? now.home : now.away, l = w === now.home ? now.away : now.home;
+      if (l.rank && (!w.rank || w.rank - l.rank >= 10))
+        push(now, 'UPSET', (w.rank ? 'No. ' + w.rank + ' ' : 'Unranked ') + w.name + ' beat ' + cfbRankName(l) +
+          ' ' + w.score + '–' + l.score, false, w, true);
+    }
+    if (now.state === 'in' && now.period >= 4 && cfbUpsetOn(now) && !(was.period >= 4 && cfbUpsetOn(was))){
+      var fav = cfbUnder(now.home, now.away) ? now.home : now.away, dog = fav === now.home ? now.away : now.home;
+      push(now, 'UPSET ALERT', cfbRankName(dog) + ' leads ' + cfbRankName(fav) + ' ' + dog.score + '–' + fav.score, false, dog, true);
+    }
+  } finally { MUTE = keep; }
+}
+function cfbLightTeams(){
+  var out = [];
+  (cfg.teams || []).forEach(function(id){ var t = TREG.teams[id]; if (t && out.indexOf(t.abbr) < 0) out.push(t.abbr); });
+  (window.__games || []).forEach(function(g){
+    if (!cfbOn(g)) return;
+    [g.away.abbr, g.home.abbr].forEach(function(a){ if (out.indexOf(a) < 0) out.push(a); });
+  });
+  return out.sort();
+}
+
+/* ---- player names for props ----
+   Sleeper's player file is NFL only. For college the index comes from ESPN's
+   rosters of the teams on today's slate (and any team a bet names), read a few
+   at a time and kept for the day. Same shape as the NFL index, so the bet
+   reader doesn't know the difference. */
+var CFBN = {busy:false, done:Object.create(null)};
+function cfbNames(){
+  /* Asked for from deep inside the bet reader, which is itself called while the
+     board is deciding which games to show: start it on its own, afterwards. */
+  if (CFBN.busy || CFBN.soon || DEMO || REPLAY) return;
+  CFBN.soon = setTimeout(function(){ CFBN.soon = null; cfbNamesNow(); }, 0);
+}
+function cfbNamesNow(){
+  if (CFBN.busy) return;
+  var map = NIDX || nameIndex() || Object.create(null);
+  var today = (window.__games || []).filter(function(g){ return g.state !== 'post' || isToday(g.date); });
+  today.sort(function(a, b){ return (cfbOn(b) ? 1 : 0) - (cfbOn(a) ? 1 : 0); });   // games on the board first
+  var want = [];
+  today.forEach(function(g){ [g.home, g.away].forEach(function(t){
+    if (t.id && !CFBN.done[t.id] && want.indexOf(t) < 0) want.push(t);
+  }); });
+  if (!want.length) return;
+  CFBN.busy = true;
+  var once = function(key, team){ map[key] = map[key] === undefined ? {t:team, one:1} : {one:0}; };
+  var take = function(t, j){
+    var groups = (j && j.athletes) || [], people = [];
+    groups.forEach(function(gr){ if (gr && gr.items) people = people.concat(gr.items); else if (gr) people.push(gr); });
+    people.forEach(function(pl){
+      var last = String(pl.lastName || '').replace(/\b(jr|sr|ii|iii|iv|v)\.?\s*$/i, '').trim(), first = String(pl.firstName || '').trim();
+      if (!last) return;
+      var pos = (pl.position && pl.position.abbreviation) || '';
+      var rec = {t:t.abbr, p:pos, j:String(pl.jersey || '')};
+      map[norm(first + ' ' + last)] = rec;
+      map[norm(first + ' ' + pl.lastName)] = rec;
+      if (first) once('^' + first.charAt(0).toLowerCase() + ':' + norm(last), t.abbr);
+      if (first && SKILLPOS[String(pos).toUpperCase()]) once('^^' + first.charAt(0).toLowerCase() + ':' + norm(last), t.abbr);
+      once('~' + norm(last), t.abbr);
+      var lk = '~~' + norm(last);
+      (map[lk] || (map[lk] = [])).push([t.abbr, pos]);
+    });
+    CFBN.done[t.id] = 1;
+  };
+  var i = 0;
+  (function next(){
+    var batch = want.slice(i, i + 4); i += 4;
+    if (!batch.length){
+      NIDX = map; CFBN.busy = false;
+      try { localStorage.setItem(SK('sundayBoardNames4'), JSON.stringify({at:Date.now(), map:map})); } catch(e){}
+      paintBets(); render();
+      return;
+    }
+    Promise.all(batch.map(function(t){
+      return fetch(SPORT + 'teams/' + encodeURIComponent(t.id) + '/roster', {cache:'no-store'})
+        .then(function(r){ return r.ok ? r.json() : null; }).then(function(j){ if (j) take(t, j); }).catch(function(){});
+    })).then(function(){ NIDX = map; next(); });
+  })();
+}
+
+/* ---- Settings: Games and My teams ---- */
+function cfbPaint(){
+  var cl = document.getElementById('confList');
+  if (cl) cl.innerHTML = CONFS.map(function(c){
+    return '<label>' + esc(c[1]) + ' <input type="checkbox" data-conf="' + c[0] + '"' + ((cfg.confs || []).indexOf(c[0]) >= 0 ? ' checked' : '') + '></label>';
+  }).join('');
+  var all = window.__games || [], on = all.filter(cfbOn).length;
+  var gn = document.getElementById('gamesNote');
+  if (gn) gn.innerHTML = 'Your teams are always on. A game shows when it matches any line you tick.' +
+    (all.length ? ' This week: <b>' + on + '</b> of ' + all.length + ' FBS games are on your board.' : '');
+  cfbPaintTeams();
+}
+function cfbRankOf(id){
+  var gs = window.__games || [];
+  for (var i = 0; i < gs.length; i++){
+    if (String(gs[i].home.id) === id) return gs[i].home.rank;
+    if (String(gs[i].away.id) === id) return gs[i].away.rank;
+  }
+  return 0;
+}
+function cfbPaintTeams(){
+  var sel = document.getElementById('sTeamConf'), box = document.getElementById('teamList');
+  if (!sel || !box) return;
+  var opts = [['mine', 'My teams'], ['top', 'Ranked this week']].concat(CONFS, [['other', 'Other (FCS)']]);
+  var conf = cfg.teamConf || ((cfg.teams || []).length ? 'mine' : 'top');
+  sel.innerHTML = opts.map(function(o){ return '<option value="' + o[0] + '">' + esc(o[1]) + '</option>'; }).join('');
+  sel.value = conf;
+  var list = [];
+  for (var id in TREG.teams){
+    var t = TREG.teams[id];
+    if (conf === 'top' ? cfbRankOf(id) : conf === 'mine' ? (cfg.teams || []).indexOf(id) >= 0
+        : conf === 'other' ? confName(t.conf) === 'Other' : t.conf === conf) list.push(t);
+  }
+  list.sort(conf === 'top' ? function(a, b){ return cfbRankOf(a.id) - cfbRankOf(b.id); }
+                           : function(a, b){ return a.name < b.name ? -1 : 1; });
+  box.innerHTML = list.length ? list.map(function(t){
+    var rk = cfbRankOf(t.id);
+    return '<label>' + (rk ? '<span class="rkn">' + rk + '</span>' : '') + esc(t.name) +
+      ' <span class="ab">' + esc(t.abbr) + '</span><input type="checkbox" data-team="' + esc(t.id) + '"' +
+      ((cfg.teams || []).indexOf(t.id) >= 0 ? ' checked' : '') + '></label>';
+  }).join('') : '<p class="note">' + (Object.keys(TREG.teams).length
+      ? (conf === 'mine' ? 'No teams picked yet. Choose a conference above.' : 'No teams here this week.')
+      : 'Loading the team list…') + '</p>';
+  cfbMineList();
+}
+function cfbMineList(){
+  var names = (cfg.teams || []).map(function(id){ var t = TREG.teams[id]; return t ? t.name : null; }).filter(Boolean);
+  var el = document.getElementById('mineList');
+  if (el) el.innerHTML = names.length ? esc(names.join(', ')) : '<i>None yet.</i>';
+}
+function cfbChanged(){ save(); LASTSIG = ''; HOLD.n = -1; render(); }
+function cfbBoot(){
+  document.body.classList.add('cfb');
+  document.title = 'Saturday Board';
+  var h = document.querySelector('header h1'); if (h) h.innerHTML = 'SATURDAY<em>BOARD</em>';
+  var gh = document.querySelector('#gate h1'); if (gh) gh.innerHTML = 'Saturday<span>Board</span>';
+  var gp = document.querySelector('#gate p');
+  if (gp) gp.textContent = 'College football on one screen: your teams, the Top 25 or the conferences you pick, with a shout when somebody scores. Click to start. This also turns on sound and keeps the laptop awake.';
+  var dm = document.getElementById('demo'); if (dm) dm.textContent = dm.textContent.replace('Sunday', 'Saturday');
+  var sd = document.getElementById('sDemo'); if (sd) sd.textContent = 'Run a demo Saturday';
+  var sw = document.getElementById('sCfbBoard'); if (sw) sw.textContent = 'Switch to the NFL board';
+  var so = document.getElementById('sOrder');
+  if (so){
+    var o = document.createElement('option'); o.value = 'smart'; o.textContent = 'my teams, then ranked';
+    so.insertBefore(o, so.firstChild); so.value = cfg.order;
+  }
+  [['sTop','top25','bool'], ['sTopBoth','topBoth','bool'], ['sCloseAdd','closeAdd','bool'], ['sAll','allFbs','bool'],
+   ['sMax','maxCards','num'], ['sRanks','ranks','bool'], ['sUpset','upset','bool'], ['sFor','alertsFor','str']].forEach(function(b){
+    bind(b[0], b[1], b[2]);
+    document.getElementById(b[0]).addEventListener('change', function(){ LASTSIG = ''; HOLD.n = -1; render(); cfbPaint(); });
+  });
+  document.getElementById('confList').addEventListener('change', function(e){
+    var c = e.target.getAttribute('data-conf'); if (!c) return;
+    var list = (cfg.confs || []).filter(function(x){ return x !== c; });
+    if (e.target.checked) list = list.concat([c]);
+    cfg.confs = list; cfbChanged(); cfbPaint();
+  });
+  document.getElementById('sTeamConf').addEventListener('change', function(){ cfg.teamConf = this.value; save(); cfbPaintTeams(); });
+  document.getElementById('teamList').addEventListener('change', function(e){
+    var id = e.target.getAttribute('data-team'); if (!id) return;
+    var list = (cfg.teams || []).filter(function(x){ return x !== id; });
+    if (e.target.checked) list = list.concat([id]);
+    cfg.teams = list; cfbChanged(); cfbMineList();
+  });
+  document.getElementById('sClearTeams').addEventListener('click', function(){ cfg.teams = []; cfbChanged(); cfbPaintTeams(); });
+  document.getElementById('ptabs').addEventListener('click', function(){ setTimeout(cfbPaint, 0); });
+  document.getElementById('gear').addEventListener('click', function(){ setTimeout(cfbPaint, 0); });
+  if (cfg.ptab === 'fantasy') cfg.ptab = 'games';
+  cfbPaint();
+}
 
 /* ---------------- boot ---------------- */
 TEAMS.forEach(function(t){
@@ -9050,7 +9555,7 @@ function paintRemoteQR(){
   if (!box) return;
   var open = document.getElementById('panel').classList.contains('open');
   if (!cfg.cfgSync || !cfg.goveeKey || !open){ box.innerHTML = ''; return; }
-  var url = location.origin + location.pathname + '#remote&t=' + encodeURIComponent(cfg.goveeKey) + '&r=' + encodeURIComponent(gvBase());
+  var url = location.origin + location.pathname + LGQ() + '#remote&t=' + encodeURIComponent(cfg.goveeKey) + '&r=' + encodeURIComponent(gvBase());
   try { box.innerHTML = QR.svg(url, 190); } catch(e){ box.textContent = e.message; }
 }
 bind('sBetSync','betSync','bool');
@@ -9063,7 +9568,7 @@ document.getElementById('sBetSync').addEventListener('change', function(){
    is a key to your bets and lights, so it is only drawn on request and goes
    back to the plain link as soon as Settings closes. */
 function phoneLink(withToken){
-  var url = location.origin + location.pathname + '#bets';
+  var url = location.origin + location.pathname + LGQ() + '#bets';
   if (withToken && cfg.goveeKey)
     url += '&t=' + encodeURIComponent(cfg.goveeKey) + '&r=' + encodeURIComponent(gvBase());
   return url;
@@ -9360,7 +9865,7 @@ function pairStart(){
   PAIR.key = pairHex(16);
   PAIR.since = Math.floor(Date.now() / 1000) - 5;
   PAIR.until = Date.now() + 10 * 60000;
-  var url = location.origin + location.pathname + '#pair&p=' + PAIR.topic + '&k=' + PAIR.key;
+  var url = location.origin + location.pathname + LGQ() + '#pair&p=' + PAIR.topic + '&k=' + PAIR.key;
   try { document.getElementById('pairQR').innerHTML = QR.svg(url, 200); } catch(e){ pairNote(e.message); return; }
   document.getElementById('sPairOff').hidden = false;
   pairNote('Scan this with your phone\u2019s camera and tap Send. Waiting for 10 minutes.');
@@ -9403,7 +9908,7 @@ function pairMode(){
   location.hash.replace(/^#pair&?/, '').split('&').forEach(function(kv){
     var i = kv.indexOf('='); if (i > 0) args[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1));
   });
-  try { history.replaceState(null, '', location.pathname + '#pair'); } catch(e){}
+  try { history.replaceState(null, '', location.pathname + LGQ() + '#pair'); } catch(e){}
   document.body.classList.add('phone');
   var wrap = document.createElement('div');
   wrap.id = 'phone';
@@ -9461,7 +9966,7 @@ function phoneMode(){
   if (args.t || args.r || args.g){
     save();
     // out of the address bar, history and any bookmark made from here on
-    try { history.replaceState(null, '', location.pathname + '#bets'); } catch(e){}
+    try { history.replaceState(null, '', location.pathname + LGQ() + '#bets'); } catch(e){}
     document.getElementById('sGvKey').value = cfg.goveeKey;
     document.getElementById('sGvUrl').value = cfg.goveeUrl;
   }
@@ -9534,7 +10039,7 @@ function remoteMode(){
   if (args.r){ cfg.goveeUrl = args.r; }
   if (args.t || args.r){
     save();
-    try { history.replaceState(null, '', location.pathname + '#remote'); } catch(e){}
+    try { history.replaceState(null, '', location.pathname + LGQ() + '#remote'); } catch(e){}
     document.getElementById('sGvKey').value = cfg.goveeKey;
     document.getElementById('sGvUrl').value = cfg.goveeUrl;
   }
@@ -9684,6 +10189,7 @@ function boot(demo){
   }
 }
 document.getElementById('start').addEventListener('click', function(){ boot(false); });
+if (CFB) cfbBoot();
 /* After a self-update the page skips the start screen. Fullscreen and sound
    need a real click, so the browser may hold those back until someone touches
    the laptop — the scores, banners and lights carry on regardless. */
@@ -9693,7 +10199,7 @@ document.getElementById('start').addEventListener('click', function(){ boot(fals
   if (auto && !/^#(bets|remote|pair)/.test(location.hash)) setTimeout(function(){ boot(false); }, 300);
 })();
 document.getElementById('demo').addEventListener('click', function(){ boot(true); });
-if (/[?&]demo/i.test(location.search)) document.getElementById('demo').textContent = 'Run a demo Sunday (from the link you opened)';
+if (/[?&]demo/i.test(location.search)) document.getElementById('demo').textContent = 'Run a demo ' + (CFB ? 'Saturday' : 'Sunday') + ' (from the link you opened)';
 document.getElementById('sDemo').addEventListener('click', function(){
   togglePanel(false); unlockAudio(); startDemo();
 });
