@@ -1565,7 +1565,7 @@ if (CFB){
     alertsFor:'board', upset:true, ranks:true, order:'smart', teamConf:'', ptab:'games',
     // the NFL-only pregame panels: the picks card, the fantasy matchup, the league, Sleeper injuries
     lobCard:false, lobH2H:false, lobLeague:false, lobInj:false, fanRow:false, fanBar:false,
-    nflSeed:0};                 // 1 once the NFL board's own choices have been copied in
+    nflSeed:0, gvCfb:0};                 // 1 once the NFL board's own choices have been copied in
   for (var ck in CFBDEF) DEFAULTS[ck] = CFBDEF[ck];
 }
 var cfg = load();
@@ -6382,6 +6382,15 @@ var TEAM_ALIASES = CFB ? {} : {
 function sceneTeam(name){
   var n = ' ' + String(name || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
   var hits = [];
+  /* College: only a school's full name or its mascot names a scene, so a scene
+     made for the Miami Dolphins or the Houston Texans never lands on Miami or
+     Houston on a Saturday. */
+  if (CFB){
+    Object.keys(CFB_SCENE).forEach(function(t){
+      if (CFB_SCENE[t].some(function(a){ return n.indexOf(' ' + a + ' ') >= 0; })) hits.push(t);
+    });
+    return hits.length === 1 ? hits[0] : null;
+  }
   Object.keys(TEAM_ALIASES).forEach(function(t){
     var ok = TEAM_ALIASES[t].some(function(a){ return n.indexOf(' ' + a + ' ') >= 0; }) ||
              (t.length >= 2 && n.indexOf(' ' + t.toLowerCase() + ' ') >= 0 &&
@@ -9346,13 +9355,14 @@ function cfbSeed(){
   var own = {};
   try { own = JSON.parse(localStorage.getItem(SK('sundayBoard')) || '{}') || {}; } catch(e){}
   ['goveeUrl','goveeKey','cfgSync','betSync','myName','guestCode','govee','goveeDev','goveeSku','goveeSeg',
-   'goveeScenes','goveeMode','goveePulses','goveeGap','goveeHold','gvRest','gvRestBri','gvRestMode','smooth','gvSeed']
+   'goveeMode','goveePulses','goveeGap','goveeHold','gvRest','gvRestBri','gvRestMode','smooth','gvSeed']
     .forEach(function(k){
       if (!(k in nfl) || !(k in DEFAULTS)) return;
       if (k in own && !(k === 'goveeKey' && !own[k])) return;
       cfg[k] = nfl[k];
     });
   if (!own.nflSeed) (UFC ? ufcFromNfl : cfbFromNfl)(cfg, nfl);
+  if (CFB) cfbOwnScenes(cfg, nfl);
   try { localStorage.setItem(SK('sundayBoard'), JSON.stringify(cfg)); } catch(e){}
 }
 /* The college board starts from the NFL board's own choices: bet highlight mode,
@@ -9360,10 +9370,19 @@ function cfbSeed(){
    the rest. Only what is about which games and teams to show, and the NFL-only
    panels, stays the college board's own. It is done once per board (and once for
    the synced copy); after that each board keeps what is changed on it. */
+/* Light scenes are per team, and NFL and college abbreviations overlap: MIA is
+   the Dolphins on Sunday and the Hurricanes on Saturday (HOU and CIN too). The
+   college board keeps its own team-to-scene list; one copied from the NFL board
+   by an earlier build is cleared once. */
+function cfbOwnScenes(dst, nfl){
+  if (!dst || dst.gvCfb) return;
+  if (nfl && dst.goveeScenes && dst.goveeScenes === nfl.goveeScenes) dst.goveeScenes = '{}';
+  dst.gvCfb = 1;
+}
 function cfbFromNfl(dst, nfl){
   if (!nfl || typeof nfl !== 'object') return;
   // runs before the rest of the page has loaded, so its lists are its own
-  var own = ['fav','focusId','pinId','sleeperUser','sleeperId','league','starterOnly','cfb','cardUnit','nflSeed',
+  var own = ['fav','focusId','pinId','sleeperUser','sleeperId','league','starterOnly','cfb','cardUnit','nflSeed','goveeScenes','gvCfb',
              'goveeKey','goveeUrl','ptab','record','cfgSync','betSync','gvSeed','seed2','myName','guestCode','teamConf'];
   for (var k in DEFAULTS){
     if (k in CFBDEF || own.indexOf(k) >= 0) continue;
@@ -9388,6 +9407,7 @@ function cfbUnwrap(j){
   try { c = JSON.parse(RSYNC.doc[LG] || 'null'); } catch(e){}
   if (c && c.s && c.at) c = c.s;              // as the first college page stored it
   if (c && typeof c === 'object' && !c.nflSeed) (UFC ? ufcFromNfl : cfbFromNfl)(c, RSYNC.doc);
+  if (CFB && c && typeof c === 'object') cfbOwnScenes(c, RSYNC.doc);
   return {rev:j.rev, from:j.from, version:j.version, cfg:c && typeof c === 'object' ? c : null};
 }
 
@@ -9399,6 +9419,7 @@ var TREG = (function(){
   catch(e){ return {teams:{}, at:0}; }
 })();
 var TREG_DIRTY = false;
+var CFB_SCENE = Object.create(null);      // abbr -> the names a light scene can use for it
 function cfbNorm(x){ return String(x || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); }
 function cfbLearn(games){
   var keep = !DEMO && !REPLAY, inPlay = [];
@@ -9429,6 +9450,10 @@ function cfbLearn(games){
   // "Miami" is Miami (FL) even when Miami (OH) is also called Miami somewhere
   var home = Object.create(null), homes = Object.create(null);
   inPlay.forEach(function(t){ var pl = cfbNorm(t.place); if (pl){ homes[pl] = (homes[pl] || 0) + (home[pl] === t.abbr ? 0 : 1); home[pl] = t.abbr; } });
+  inPlay.forEach(function(t){
+    var sc = [cfbNorm(t.full), cfbNorm(t.mascot)].filter(function(a){ return a && count[a] === 1; });
+    if (sc.length) CFB_SCENE[t.abbr] = sc;
+  });
   for (var ab in names){
     var ok = names[ab].filter(function(a){ return count[a] === 1 || (homes[a] === 1 && home[a] === ab); });
     if (ok.length) TEAM_ALIASES[ab] = ok;
