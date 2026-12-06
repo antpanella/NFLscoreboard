@@ -3,6 +3,12 @@ package com.antpanella.sundayboard;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.DialogInterface;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
+import android.webkit.JavascriptInterface;
+import java.util.HashSet;
+import java.util.List;
 import android.text.InputType;
 import android.widget.EditText;
 import org.json.JSONArray;
@@ -44,6 +50,7 @@ public class MainActivity extends Activity {
     private String tvJs = "";
     private long lastBack = 0;
     private boolean offline = false;
+    private volatile String pageUrl = "";
 
     private final Runnable retry = new Runnable() {
         @Override public void run() { offline = false; web.loadUrl(BOARD); }
@@ -71,7 +78,11 @@ public class MainActivity extends Activity {
 
         web.setWebChromeClient(new WebChromeClient());
         web.setWebViewClient(new WebViewClient() {
+            @Override public void onPageStarted(WebView view, String url, android.graphics.Bitmap icon) {
+                pageUrl = url == null ? "" : url;
+            }
             @Override public void onPageFinished(WebView view, String url) {
+                pageUrl = url == null ? "" : url;
                 if (url == null || !url.startsWith(BOARD)) return;
                 // The remote handling is loaded fresh from the published site, so a
                 // change to it reaches the TV like any Board change; the copy built
@@ -93,6 +104,7 @@ public class MainActivity extends Activity {
             }
         });
 
+        web.addJavascriptInterface(new Apps(), "SBApp");
         setContentView(web);
         immersive();
         if (state != null) web.restoreState(state);
@@ -244,5 +256,55 @@ public class MainActivity extends Activity {
             while ((n = in.read(b)) > 0) out.write(b, 0, n);
             return out.toString("UTF-8");
         } catch (Exception ex) { return ""; }
+    }
+
+    /**
+     * "Watch": the Board can list the apps on this TV and open one of them. It
+     * only ever starts an app's own launch screen (no links into an app), and
+     * answers only the published Board, not any other page the view lands on.
+     */
+    private class Apps {
+        private boolean ours() { return pageUrl.startsWith(BOARD); }
+
+        private List<ResolveInfo> launchers(String category) {
+            Intent i = new Intent(Intent.ACTION_MAIN);
+            i.addCategory(category);
+            return getPackageManager().queryIntentActivities(i, 0);
+        }
+
+        @JavascriptInterface public String list() {
+            if (!ours()) return "[]";
+            PackageManager pm = getPackageManager();
+            JSONArray out = new JSONArray();
+            HashSet<String> seen = new HashSet<>();
+            seen.add(getPackageName());
+            try {
+                for (String cat : new String[]{"android.intent.category.LEANBACK_LAUNCHER", Intent.CATEGORY_LAUNCHER}) {
+                    for (ResolveInfo r : launchers(cat)) {
+                        String p = r.activityInfo.packageName;
+                        if (!seen.add(p)) continue;
+                        JSONObject o = new JSONObject();
+                        o.put("p", p);
+                        o.put("l", String.valueOf(r.loadLabel(pm)));
+                        out.put(o);
+                    }
+                }
+            } catch (Exception e) { /* an empty list just hides the button */ }
+            return out.toString();
+        }
+
+        @JavascriptInterface public boolean open(final String pkg) {
+            if (!ours() || pkg == null || pkg.isEmpty()) return false;
+            PackageManager pm = getPackageManager();
+            Intent li = null;
+            if (Build.VERSION.SDK_INT >= 21) li = pm.getLeanbackLaunchIntentForPackage(pkg);
+            if (li == null) li = pm.getLaunchIntentForPackage(pkg);
+            if (li == null) return false;
+            final Intent go = li.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            handler.post(new Runnable() { @Override public void run() {
+                try { startActivity(go); } catch (Exception e) { Toast.makeText(MainActivity.this, "Could not open that app", Toast.LENGTH_SHORT).show(); }
+            }});
+            return true;
+        }
     }
 }

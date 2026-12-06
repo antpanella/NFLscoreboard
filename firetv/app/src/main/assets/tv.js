@@ -7,6 +7,8 @@
                 card, OK twice quickly shows just that game; Back lets go.
                 With bets on today's games, up from the top row reaches the
                 SCORES / BETS switch in the header; OK flips the screen.
+                A spotlit game shows a Watch button: move onto it and press OK
+                to open the app that carries the game.
                 On the pregame screen left/right turn the panels.
      Settings   arrows move the cursor. On a wide screen the sections are a list
                 down the left: up/down switches section, right goes in, left
@@ -339,7 +341,7 @@
     // the SCORES / BETS switch in the header: up from the top row of games, and
     // the only stop on the bets screen. Last in the list, so the first press
     // still lands on a game.
-    var tabs = document.querySelectorAll('#scrTabs:not([hidden]) .scrt');
+    var tabs = document.querySelectorAll('#live .watchbtn, #scrTabs:not([hidden]) .scrt');
     for (var j = 0; j < tabs.length; j++) if (visible(tabs[j])) out.push(tabs[j]);
     return out;
   }

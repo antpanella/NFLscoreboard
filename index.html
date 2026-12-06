@@ -910,6 +910,8 @@ body.lobbying .strip .items{max-height:calc(3.25 * var(--su))}
    One tile per game with every bet on it as a name chip, and a rail down the
    right: the bet closest to cashing, the room's standings and what just
    happened. Sized off the screen unit, for a 55-inch set across the room. */
+.watchbtn{font:inherit;font-size:.7em;font-weight:800;letter-spacing:.02em;color:#111;background:var(--flag);border:0;border-radius:.25em;
+  padding:.05em .5em;margin-left:.4em;cursor:pointer;white-space:nowrap;vertical-align:.05em}
 #scrTabs{display:inline-flex;gap:.3em;margin-left:.6em}
 #scrTabs[hidden]{display:none}
 #scrTabs .scrt{font:inherit;font-size:calc(.8 * var(--suh));font-weight:700;letter-spacing:.04em;padding:.08em .55em;border-radius:.2em;
@@ -1638,6 +1640,11 @@ body.ufc #bets{flex:none}
   <label>Resting brightness <input type="number" id="sGvRestBri" min="1" max="100" step="5"> %</label>
 </section>
 <section class="ptab" data-tab="system">
+  <div id="watchSet" hidden>
+  <h4>Watch</h4>
+  <label>App to open when none of the listed services has the game <select id="sWatchApp"><option value="">none</option></select></label>
+  <p class="note">On a game you've spotlit, or the single-game view, a Watch button opens the app that carries it: Prime Video, Netflix, Paramount+ (CBS), Peacock (NBC), ESPN (ESPN, ABC), FOX One (FOX) or NFL (NFL Network), if it's on this TV. It opens the app's home screen; finding the game is up to you. With none of those, it opens the app picked here.</p>
+  </div>
   <h4>Record &amp; replay</h4>
   <label>Record live Sundays for replay <input type="checkbox" id="sRecord"></label>
   <label>Replay speed <select id="sRecSpeed">
@@ -1684,7 +1691,7 @@ body.ufc #bets{flex:none}
 
 /* Bump on every change. Shown on the start screen and in Settings so you can
    tell at a glance whether the browser is running the file you just uploaded. */
-var BUILD = 'build 2026-12-06p';
+var BUILD = 'build 2026-12-06q';
 
 /* One page, two leagues. ?league=cfb (college.html forwards there) makes this
    the Saturday Board: ESPN's college feed, its own settings, bets and
@@ -1719,7 +1726,7 @@ var DEFAULTS = {betMode:false, interval:5, sound:true, td:true, fg:true, to:true
   smooth:true,                  // must not flash someone else's light strip
   goveeUrl:'https://small-silence-9112.antpanella.workers.dev',
   goveeKey:'',                  // never in the file: this page is public
-  gvSeed:0, goveeDev:'', goveeSku:'', goveePulses:2, goveeGap:8, goveeMode:'colors', goveeSeg:0, goveeScenes:'{}', goveeHold:8, gvRest:'#ffb46b', gvRestBri:50, gvRestMode:'color', tint:true, dimLose:true, fanRow:true, fanFoes:false, fanBar:true, fanPlays:true, fanProj:true, fanWin:true, fanLeague:false, recap:true, lobby:true, lobSlate:true, lobWhen:true, lobSlip:true, lobCard:true, lobWho:true, cardUnit:'', lobH2H:true, lobLeague:true, lobInj:true, lobbyEvery:12, lobbyBets:true, autoUpdate:true, fanRoll:true, fanAlerts:'both', fanMin:2, betSync:false, qrLive:'both', record:true, ptab:'board', betMoney:false, betAlerts:true, stripBets:true, stripClear:true, slim:false, fanEvery:20, recs:false, stripUp:true, stripFin:true, liveOnly:false, close:true, timeouts:true, justScored:true, cardPlay:true, breakLeaders:true, detail:1.35, screen:'scores', scrRot:0, weather:true, upsetTag:true, upCell:true, finalHold:3, closeMin:4, closeMargin:8, seed2:0, odds:true, cover:true, tick:false,
+  gvSeed:0, goveeDev:'', goveeSku:'', goveePulses:2, goveeGap:8, goveeMode:'colors', goveeSeg:0, goveeScenes:'{}', goveeHold:8, gvRest:'#ffb46b', gvRestBri:50, gvRestMode:'color', tint:true, dimLose:true, fanRow:true, fanFoes:false, fanBar:true, fanPlays:true, fanProj:true, fanWin:true, fanLeague:false, recap:true, lobby:true, lobSlate:true, lobWhen:true, lobSlip:true, lobCard:true, lobWho:true, cardUnit:'', lobH2H:true, lobLeague:true, lobInj:true, lobbyEvery:12, lobbyBets:true, autoUpdate:true, fanRoll:true, fanAlerts:'both', fanMin:2, betSync:false, qrLive:'both', record:true, ptab:'board', betMoney:false, betAlerts:true, stripBets:true, stripClear:true, slim:false, fanEvery:20, recs:false, stripUp:true, stripFin:true, liveOnly:false, close:true, timeouts:true, justScored:true, cardPlay:true, breakLeaders:true, detail:1.35, screen:'scores', scrRot:0, watchApp:'', weather:true, upsetTag:true, upCell:true, finalHold:3, closeMin:4, closeMargin:8, seed2:0, odds:true, cover:true, tick:false,
   sleeperUser:'', sleeperId:'', league:'all', starterOnly:1,
   cfb:'', ufc:''};              // the college and UFC boards' settings, carried through the relay untouched
 if (CFB || UFC){ delete DEFAULTS.cfb; delete DEFAULTS.ufc; }
@@ -3051,6 +3058,55 @@ function render(){
    screen showed the top half of "THU 11/5 8:20 PM KC at DEN"). After each render,
    every game that would cross the bottom edge is hidden along with all after it,
    and a day left with nothing showing goes too, so the strip ends on a whole line. */
+/* ---- Watch (Fire TV app only) ----
+   The app tells the Board which apps are on the TV and opens one by name. The
+   broadcaster on the scoreboard picks the official service that carries the
+   game; with none of those on the TV, the app chosen in Settings → System. It
+   only ever opens an app's own home screen. */
+var SBAPPS = null;
+function sbApps(){
+  if (SBAPPS) return SBAPPS;
+  try { SBAPPS = window.SBApp && SBApp.list ? JSON.parse(SBApp.list()) : []; } catch(e){ SBAPPS = []; }
+  return SBAPPS;
+}
+var WATCH = [[/prime/i, /prime video/i], [/netflix/i, /netflix/i], [/paramount|cbs/i, /paramount/i],
+  [/peacock|nbc/i, /peacock/i], [/espn|abc/i, /^espn/i], [/fox|fs1/i, /^fox one|^fox sports/i], [/nfl ?net|nfl\+|nfln/i, /^nfl/i]];
+function watchApp(g){
+  var apps = sbApps();
+  if (!apps.length || !g) return null;
+  var net = String(g.net || '');
+  for (var i = 0; i < WATCH.length; i++){
+    if (!WATCH[i][0].test(net)) continue;
+    var hit = apps.filter(function(a){ return WATCH[i][1].test(a.l || ''); })[0];
+    if (hit) return {p:hit.p, l:hit.l};
+  }
+  if (cfg.watchApp){
+    var mine = apps.filter(function(a){ return a.p === cfg.watchApp; })[0];
+    if (mine) return {p:mine.p, l:mine.l, other:true};
+  }
+  return null;
+}
+function watchBtn(g){
+  var a = watchApp(g);
+  return a ? '<button class="watchbtn" data-p="' + esc(a.p) + '">▶ ' + (a.other ? 'Open ' : 'Watch on ') + esc(a.l) + '</button>' : '';
+}
+document.addEventListener('click', function(e){
+  var b = e.target.closest && e.target.closest('.watchbtn');
+  if (!b) return;
+  e.stopPropagation(); e.preventDefault();
+  try { if (window.SBApp) SBApp.open(b.getAttribute('data-p')); } catch(err){}
+}, true);
+function paintWatchSet(){
+  var box = document.getElementById('watchSet'), sel = document.getElementById('sWatchApp');
+  var apps = sbApps();
+  if (!box || !sel) return;
+  box.hidden = !apps.length;
+  if (!apps.length) return;
+  sel.innerHTML = '<option value="">none</option>' + apps.slice().sort(function(a, b){ return String(a.l).localeCompare(String(b.l)); })
+    .map(function(a){ return '<option value="' + esc(a.p) + '">' + esc(a.l) + '</option>'; }).join('');
+  sel.value = cfg.watchApp || '';
+}
+
 /* ---- the bets screen ---- */
 var BSPREV = null, BSLOG = [], SCRAT = Date.now(), SCRFLIP = false;
 function setScreen(v){
@@ -5119,7 +5175,7 @@ function card(g){
       '<span class="clock" data-c="' + esc(g.id) + '" data-q="' + esc(qLabel(g)) + '">' +
         esc(quarter(g)) + '</span>' +
       (fb.dd ? '<span class="dd">' + esc(fb.redzone ? 'RZ  ' + fb.dd : fb.dd) + '</span>' : '') +
-      betBadge(g) +
+      betBadge(g) + (spot || g === PRIME_G ? watchBtn(g) : '') +
     '</span></div>' + infoLine(g) + (g === PRIME_G ? '' : fanLine(g)) + (spot || LPALL ? lastPlayRow(g) : '') + '</article>';
 }
 
@@ -7317,7 +7373,7 @@ setInterval(function(){ if (syncOn()) betsPull(); }, 10000);
    handlers run. Changes made on the board go up the same way, so the phone
    always shows what the TV is doing. Accounts, the relay itself and which tab is
    open stay per device. */
-var LOCAL_KEYS = ['goveeKey','goveeUrl','ptab','record','cfgSync','betSync','gvSeed','seed2','myName','guestCode'];
+var LOCAL_KEYS = ['goveeKey','goveeUrl','ptab','record','cfgSync','betSync','gvSeed','seed2','myName','guestCode','watchApp'];
 if (CFB) LOCAL_KEYS.push('teamConf');
 var RSYNC = {rev:0, last:'', busy:false, again:false, timer:null, applying:false, ready:false, phone:false,
              me:'d' + Math.random().toString(36).slice(2, 9)};
@@ -9695,7 +9751,7 @@ function showTab(name){
    Accounts, the lights, bets and recordings are someone's setup, not a
    preference, so they stay. */
 var KEEP_ON_RESET = ['sleeperUser','sleeperId','league','starterOnly','govee','goveeUrl','goveeKey',
-  'goveeDev','goveeSku','goveeSeg','goveeScenes','gvSeed','seed2','record','ptab','betSync','cfgSync','myName','guestCode','cfb'];
+  'goveeDev','goveeSku','goveeSeg','goveeScenes','gvSeed','seed2','record','ptab','betSync','cfgSync','myName','guestCode','watchApp','cfb'];
 function resetSettings(){
   if (!confirm('Reset the board\'s settings to their defaults?\n\nYour Sleeper account, lights, bets and recordings are kept.')) return;
   var keep = {};
@@ -9962,7 +10018,7 @@ function cfbSeed(){
   try { nfl = JSON.parse(localStorage.getItem('sundayBoard') || '{}') || {}; } catch(e){}
   var own = {};
   try { own = JSON.parse(localStorage.getItem(SK('sundayBoard')) || '{}') || {}; } catch(e){}
-  ['goveeUrl','goveeKey','cfgSync','betSync','myName','guestCode','govee','goveeDev','goveeSku','goveeSeg',
+  ['goveeUrl','goveeKey','cfgSync','betSync','myName','guestCode','watchApp','govee','goveeDev','goveeSku','goveeSeg',
    'goveeMode','goveePulses','goveeGap','goveeHold','gvRest','gvRestBri','gvRestMode','smooth','gvSeed']
     .forEach(function(k){
       if (!(k in nfl) || !(k in DEFAULTS)) return;
@@ -9991,7 +10047,7 @@ function cfbFromNfl(dst, nfl){
   if (!nfl || typeof nfl !== 'object') return;
   // runs before the rest of the page has loaded, so its lists are its own
   var own = ['fav','focusId','pinId','sleeperUser','sleeperId','league','starterOnly','cfb','cardUnit','nflSeed','goveeScenes','gvCfb',
-             'goveeKey','goveeUrl','ptab','record','cfgSync','betSync','gvSeed','seed2','myName','guestCode','teamConf'];
+             'goveeKey','goveeUrl','ptab','record','cfgSync','betSync','gvSeed','seed2','myName','guestCode','watchApp','teamConf'];
   for (var k in DEFAULTS){
     if (k in CFBDEF || own.indexOf(k) >= 0) continue;
     if (k in nfl && typeof nfl[k] === typeof DEFAULTS[k] && Array.isArray(nfl[k]) === Array.isArray(DEFAULTS[k])) dst[k] = nfl[k];
@@ -11632,7 +11688,7 @@ bind('sFinal','final','bool'); bind('sYards','yards','num'); bind('sDur','dur','
 bind('sMinShow','minShow','num'); bind('sOrder','order','str');
 bind('sSpot','spot','str'); bind('sShowNet','showNet','bool'); bind('sShowWp','showWp','bool'); bind('sPrime','prime','bool'); bind('sBetMode','betMode','bool');
 bind('sCloseMin','closeMin','num'); bind('sCloseMargin','closeMargin','num');
-bind('sTimeouts','timeouts','bool'); bind('sJust','justScored','bool'); bind('sCardPlay','cardPlay','bool'); bind('sScreen','screen','str'); bind('sScrRot','scrRot','num'); bind('sDetail','detail','num'); bind('sBreakLdr','breakLeaders','bool'); bind('sWeather','weather','bool'); bind('sUpsetTag','upsetTag','bool'); bind('sUpCell','upCell','bool'); bind('sFinalHold','finalHold','num'); bind('sField','field','bool');
+bind('sTimeouts','timeouts','bool'); bind('sJust','justScored','bool'); bind('sCardPlay','cardPlay','bool'); paintWatchSet(); bind('sWatchApp','watchApp','str'); bind('sScreen','screen','str'); bind('sScrRot','scrRot','num'); bind('sDetail','detail','num'); bind('sBreakLdr','breakLeaders','bool'); bind('sWeather','weather','bool'); bind('sUpsetTag','upsetTag','bool'); bind('sUpCell','upCell','bool'); bind('sFinalHold','finalHold','num'); bind('sField','field','bool');
 bind('sFav','fav','str'); bind('sToday','today','bool'); bind('sScale','scale','num');
 bind('sDelay','delay','num');
 bind('sStarters','starterOnly','num');
@@ -11865,6 +11921,7 @@ var TIPS = {
   sWeather: 'The forecast ESPN carries for each outdoor game, on the pregame slate and under the countdown. Rain, snow and storms show in blue. Domes and closed roofs say indoors.',
   sBreakLdr: 'At halftime, the end of a quarter and on a final that is still on its card, the last-play line shows the passing, rushing and receiving leaders instead.',
   sDetail: 'How big the quarter and clock, down and distance, line and last-play rows are next to the scores. Large suits a 55-inch set from across the room; the scores give up a little height for it.',
+  sWatchApp: 'Only apps on this TV are listed. The board just opens the app; it never looks inside it for a game or a channel.',
   sScreen: 'Bets swaps the game cards for one tile per game with everybody\'s bets on it, who is up in the room, the bet closest to cashing and what just cashed or busted. The SCORES / BETS buttons at the top do the same; on the Fire TV press up from the top row of games to reach them.',
   sScrRot: 'Flip between the scores and the bets screen on a timer, so the room sees both without anybody touching the remote.',
   sCardPlay: 'With four live games or fewer the cards have room for the last play, two lines at most. More games than that and the scores need the space.',

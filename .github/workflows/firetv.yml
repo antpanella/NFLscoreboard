@@ -37,6 +37,8 @@ jobs:
         working-directory: firetv
         run: gradle --no-daemon assembleRelease
       - name: Publish to the firetv release
+        # a branch build only checks that the app compiles; main publishes it
+        if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
