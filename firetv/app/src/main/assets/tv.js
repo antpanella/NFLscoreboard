@@ -5,6 +5,8 @@
    the web view never does its own focus or scrolling.
      Board      arrows show a yellow cursor on the game cards; OK spotlights the
                 card, OK twice quickly shows just that game; Back lets go.
+                With bets on today's games, up from the top row reaches the
+                SCORES / BETS switch in the header; OK flips the screen.
                 On the pregame screen left/right turn the panels.
      Settings   arrows move the cursor. On a wide screen the sections are a list
                 down the left: up/down switches section, right goes in, left
@@ -334,6 +336,11 @@
   function boardTargets(){
     var all = document.querySelectorAll('#live .game, #alsolive .al, #ufc .ufrow'), out = [];
     for (var i = 0; i < all.length; i++) if (visible(all[i])) out.push(all[i]);
+    // the SCORES / BETS switch in the header: up from the top row of games, and
+    // the only stop on the bets screen. Last in the list, so the first press
+    // still lands on a game.
+    var tabs = document.querySelectorAll('#scrTabs:not([hidden]) .scrt');
+    for (var j = 0; j < tabs.length; j++) if (visible(tabs[j])) out.push(tabs[j]);
     return out;
   }
   var lastOk = {id: null, t: 0}, hinted = false;
