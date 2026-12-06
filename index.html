@@ -469,6 +469,12 @@ body.tint .row .tos i.on{background:#fff;border-color:#fff}
 body.noto .row .tos{display:none}
 .row .pts{margin-left:auto;font-weight:700;font-size:calc(1.18 * var(--tw,1) * var(--u));
   min-width:1.7em;text-align:right}
+/* the "+7" tag: drawn out of the flow, so fit() never has to make room for it */
+.row.just .pts{position:relative}
+.row.just .pts::before{content:attr(data-plus);position:absolute;right:100%;top:.06em;
+  margin-right:.12em;font-size:.34em;line-height:1;padding:.12em .3em;
+  border-radius:.18em;background:var(--flag);color:#111;letter-spacing:0;text-shadow:none;opacity:1}
+body.tint .row.lose.just .pts,.row.lose.just .pts{opacity:1}
 .row.lose .abbr,.row.lose .pts,.row.lose img{opacity:.55}
 body.tint .row.lose .abbr,body.tint .row.lose .pts{opacity:.72}
 body.tint .row.lose img{opacity:.8}
@@ -1303,6 +1309,7 @@ body.ufc #bets{flex:none}
   <label>Dim the team that is behind <input type="checkbox" id="sDim"></label>
   <label>Show team records <input type="checkbox" id="sRecs"></label>
   <label>Timeouts left <input type="checkbox" id="sTimeouts"></label>
+  <label>"+7" tag after a score <input type="checkbox" id="sJust"></label>
   <label>Field position bar <input type="checkbox" id="sField"></label>
   <label>Betting lines on cards <input type="checkbox" id="sOdds"></label>
   <label>TV channel on cards <input type="checkbox" id="sShowNet"></label>
@@ -1535,7 +1542,7 @@ body.ufc #bets{flex:none}
 
 /* Bump on every change. Shown on the start screen and in Settings so you can
    tell at a glance whether the browser is running the file you just uploaded. */
-var BUILD = 'build 2026-12-06a';
+var BUILD = 'build 2026-12-06b';
 
 /* One page, two leagues. ?league=cfb (college.html forwards there) makes this
    the Saturday Board: ESPN's college feed, its own settings, bets and
@@ -1570,7 +1577,7 @@ var DEFAULTS = {betMode:false, interval:5, sound:true, td:true, fg:true, to:true
   smooth:true,                  // must not flash someone else's light strip
   goveeUrl:'https://small-silence-9112.antpanella.workers.dev',
   goveeKey:'',                  // never in the file: this page is public
-  gvSeed:0, goveeDev:'', goveeSku:'', goveePulses:2, goveeGap:8, goveeMode:'colors', goveeSeg:0, goveeScenes:'{}', goveeHold:8, gvRest:'#ffb46b', gvRestBri:50, gvRestMode:'color', tint:true, dimLose:true, fanRow:true, fanFoes:false, fanBar:true, fanPlays:true, fanProj:true, fanWin:true, fanLeague:false, recap:true, lobby:true, lobSlate:true, lobWhen:true, lobSlip:true, lobCard:true, lobWho:true, cardUnit:'', lobH2H:true, lobLeague:true, lobInj:true, lobbyEvery:12, lobbyBets:true, autoUpdate:true, fanRoll:true, fanAlerts:'both', fanMin:2, betSync:false, qrLive:'both', record:true, ptab:'board', betMoney:false, betAlerts:true, stripBets:true, stripClear:true, slim:false, fanEvery:20, recs:false, stripUp:true, stripFin:true, liveOnly:false, close:true, timeouts:true, closeMin:4, closeMargin:8, seed2:0, odds:true, cover:true, tick:false,
+  gvSeed:0, goveeDev:'', goveeSku:'', goveePulses:2, goveeGap:8, goveeMode:'colors', goveeSeg:0, goveeScenes:'{}', goveeHold:8, gvRest:'#ffb46b', gvRestBri:50, gvRestMode:'color', tint:true, dimLose:true, fanRow:true, fanFoes:false, fanBar:true, fanPlays:true, fanProj:true, fanWin:true, fanLeague:false, recap:true, lobby:true, lobSlate:true, lobWhen:true, lobSlip:true, lobCard:true, lobWho:true, cardUnit:'', lobH2H:true, lobLeague:true, lobInj:true, lobbyEvery:12, lobbyBets:true, autoUpdate:true, fanRoll:true, fanAlerts:'both', fanMin:2, betSync:false, qrLive:'both', record:true, ptab:'board', betMoney:false, betAlerts:true, stripBets:true, stripClear:true, slim:false, fanEvery:20, recs:false, stripUp:true, stripFin:true, liveOnly:false, close:true, timeouts:true, justScored:true, closeMin:4, closeMargin:8, seed2:0, odds:true, cover:true, tick:false,
   sleeperUser:'', sleeperId:'', league:'all', starterOnly:1,
   cfb:'', ufc:''};              // the college and UFC boards' settings, carried through the relay untouched
 if (CFB || UFC){ delete DEFAULTS.cfb; delete DEFAULTS.ufc; }
@@ -1671,7 +1678,7 @@ function bind(id, key, kind){
     if (/^(fanProj|fanRoll|fanPlays|fanBar)$/.test(key)) paintFanBar();
     if (key === 'fanEvery'){ fanSchedule(); fanPoints(); }
     if (key === 'order'){ HOLD.n = -1; }
-    if (/^(scale|recs|stripUp|stripFin|stripBets|betMoney|liveOnly|odds|tick|tint|dimLose|fanRow|fanFoes|order|timeouts|spot|field|prime|showNet|showWp|qrLive)$/.test(key)){ if (key === 'spot') SPOT.pin = null; redraw(); }
+    if (/^(scale|recs|stripUp|stripFin|stripBets|betMoney|liveOnly|odds|tick|tint|dimLose|fanRow|fanFoes|order|timeouts|justScored|spot|field|prime|showNet|showWp|qrLive)$/.test(key)){ if (key === 'spot') SPOT.pin = null; redraw(); }
     if (key === 'deep'){
       /* Off means stop asking for the per-game detail, but what had already
          arrived stayed on the cards, so the setting looked like it did nothing.
@@ -2932,15 +2939,16 @@ function renderBoard(){
   // on a dead Tuesday the week's feed has nothing left in it, so the strip shows
   // the look-ahead rather than sitting empty under a lobby full of next week
   var upList = soon.length ? soon : (CFB ? cfbFilter(AHEAD.games || []) : (AHEAD.games || []));
-  up.hidden = !upList.length || hideBoth || !cfg.stripUp;
-  up.querySelector('.items').innerHTML = dayRows(upList, function(g){
+  var upRow = function(list){ return dayRows(list, function(g){
     return '<span><b class="t">' + kickoff(g.date) + '</b>' +
       esc(g.away.abbr) + (g.neutral ? ' vs ' : ' at ') + esc(g.home.abbr) +
       (g.net ? '<i class="net" style="font-style:normal">' + esc(g.net) + '</i>' : '') +
       (cfg.odds && g.odds && g.odds.text
         ? '<i class="net" style="font-style:normal">' + esc(g.odds.text) +
           (g.odds.ou !== null ? '  o/u ' + g.odds.ou : '') + '</i>' : '') + '</span>';
-  });
+  }); };
+  up.hidden = !upList.length || hideBoth || !cfg.stripUp;
+  up.querySelector('.items').innerHTML = upRow(upList);
 
   var fin = document.getElementById('finals');
   fin.hidden = !done.length || hideBoth || !cfg.stripFin;
@@ -2966,6 +2974,18 @@ function renderBoard(){
     wins.forEach(function(w){ w.games.forEach(function(g){ INJ.ids.push(g.id); }); });
     empty.classList.toggle('lobby', !!wins.length);
     document.body.classList.toggle('lobbying', !!wins.length);
+    /* The slate panel already lists every game in the countdown's windows, so the
+       strip under the lobby keeps only what the slate leaves out (Monday night,
+       on a Sunday morning) and goes when that is nothing. */
+    if (wins.length && cfg.lobSlate !== false && !up.hidden){
+      var onSlate = Object.create(null);
+      wins.forEach(function(w){ w.games.forEach(function(g){ onSlate[g.id] = 1; }); });
+      var rest = upList.filter(function(g){ return !onSlate[g.id]; });
+      if (rest.length < upList.length){
+        up.hidden = !rest.length;
+        up.querySelector('.items').innerHTML = upRow(rest);
+      }
+    }
     document.getElementById('live').innerHTML = '';
     if (wins.length){
       var sig = lobbySig(wins);
@@ -4561,9 +4581,9 @@ function card(g){
 
   return '<article class="' + cls + '"' + style + ' data-g="' + esc(g.id) + '">' +
     team(g.away, g.possession === g.away.id, lead === 'home',
-         g.state === 'in' && g.tos ? g.tos.away : null) +
+         g.state === 'in' && g.tos ? g.tos.away : null, justScored(g, 'away')) +
     team(g.home, g.possession === g.home.id, lead === 'away',
-         g.state === 'in' && g.tos ? g.tos.home : null) +
+         g.state === 'in' && g.tos ? g.tos.home : null, justScored(g, 'home')) +
     fieldBar(g) +
     '<div class="meta" data-k="' + esc(g.id) + ':m"><span class="track">' +
       '<span class="clock" data-c="' + esc(g.id) + '" data-q="' + esc(qLabel(g)) + '">' +
@@ -4659,15 +4679,33 @@ function timeouts(n){
   return '<span class="tos" title="' + n + ' timeouts left">' + out + '</span>';
 }
 
-function team(t, hasBall, losing, tos){
-  return '<div class="row' + (hasBall ? ' has' : '') + (losing ? ' lose' : '') + '">' +
+/* "+7" beside a score for a few minutes after it goes up. The banner is up for
+   twelve seconds and a room full of people misses most of them; this says which
+   game just scored, and how, to whoever looks up next. It works off the score
+   as drawn, so it waits for the TV delay like everything else. A touchdown and
+   its extra point land in separate polls, so a score inside the window adds to
+   the tag rather than starting a new one. */
+var JUST = Object.create(null), JUST_MS = 3 * 60e3;
+function justScored(g, sideKey){
+  if (cfg.justScored === false || g.state !== 'in') return 0;
+  var k = g.id + '|' + sideKey, s = g[sideKey].score, j = JUST[k], now = Date.now();
+  if (!j){ JUST[k] = {s:s, at:0, plus:0}; return 0; }       // first sight: no history, no tag
+  if (s < j.s){ JUST[k] = {s:s, at:0, plus:0}; return 0; }  // a correction takes it away
+  if (s > j.s){
+    j.plus = (j.at && now - j.at < JUST_MS ? j.plus : 0) + (s - j.s);
+    j.at = now; j.s = s;
+  }
+  return j.at && now - j.at < JUST_MS ? j.plus : 0;
+}
+function team(t, hasBall, losing, tos, plus){
+  return '<div class="row' + (hasBall ? ' has' : '') + (losing ? ' lose' : '') + (plus ? ' just' : '') + '">' +
     '<span class="poss"></span>' +
     (t.logo ? '<img src="' + esc(t.logo) + '" alt="" onerror="this.style.visibility=\'hidden\'">' : '') +
     (CFB && cfg.ranks !== false && t.rank ? '<span class="rk">' + t.rank + '</span>' : '') +
     '<span class="abbr">' + esc(t.abbr) + '</span>' +
     (t.rec ? '<span class="rec">' + esc(t.rec) + '</span>' : '') +
     timeouts(tos) +
-    '<span class="pts">' + t.score + '</span></div>';
+    '<span class="pts"' + (plus ? ' data-plus="+' + plus + '"' : '') + '>' + t.score + '</span></div>';
 }
 
 /* ESPN only moves the clock when we poll it. Between polls we run it down locally
@@ -11043,7 +11081,7 @@ bind('sFinal','final','bool'); bind('sYards','yards','num'); bind('sDur','dur','
 bind('sMinShow','minShow','num'); bind('sOrder','order','str');
 bind('sSpot','spot','str'); bind('sShowNet','showNet','bool'); bind('sShowWp','showWp','bool'); bind('sPrime','prime','bool'); bind('sBetMode','betMode','bool');
 bind('sCloseMin','closeMin','num'); bind('sCloseMargin','closeMargin','num');
-bind('sTimeouts','timeouts','bool'); bind('sField','field','bool');
+bind('sTimeouts','timeouts','bool'); bind('sJust','justScored','bool'); bind('sField','field','bool');
 bind('sFav','fav','str'); bind('sToday','today','bool'); bind('sScale','scale','num');
 bind('sDelay','delay','num');
 bind('sStarters','starterOnly','num');
@@ -11270,6 +11308,7 @@ var TIPS = {
   sDim: 'Fade the team that is behind, so the leader reads first from across the room.',
   sRecs: 'Show each team’s win-loss record beside the abbreviation. It costs a little type size when space is tight.',
   sTimeouts: 'Three pips per team, filled for each timeout still in hand.',
+  sJust: 'For three minutes after a team scores, a gold tag beside its score says how many points went up, so whoever looks up late can see what happened.',
   sField: 'A bar across the card showing where the ball is, which way the offence is going, the first-down marker and the red zone.',
   sOdds: 'Show the spread and over/under on the cards and in the kicking-off-later strip. The closing line is pinned when the game starts, so a drifting live number cannot rewrite it.',
   sShowNet: 'Show which channel each game is on.',
