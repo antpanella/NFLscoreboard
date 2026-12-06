@@ -1691,7 +1691,7 @@ body.ufc #bets{flex:none}
 
 /* Bump on every change. Shown on the start screen and in Settings so you can
    tell at a glance whether the browser is running the file you just uploaded. */
-var BUILD = 'build 2026-12-06s';
+var BUILD = 'build 2026-12-06t';
 
 /* One page, two leagues. ?league=cfb (college.html forwards there) makes this
    the Saturday Board: ESPN's college feed, its own settings, bets and
@@ -5021,6 +5021,9 @@ function leadersRow(g){
 function lastPlayRow(g){
   if (cfg.breakLeaders !== false && g.leaders && g.leaders.length && (g.held || atBreak(g))) return leadersRow(g);
   var t = g.cardPlay !== undefined ? g.cardPlay : g.lastPlay;
+  // came in during a TV break: the game detail still has the last snap
+  var dt = !t && DEEP[g.id] && DEEP[g.id].dtext;
+  if (dt && dt.length) t = dt[dt.length - 1].text;
   if (!t) return '<div class="lp"></div>';
   return '<div class="lp"><b>Last play</b>' + esc(cardText(t)) + '</div>';
 }
