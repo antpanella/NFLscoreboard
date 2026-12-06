@@ -1691,7 +1691,7 @@ body.ufc #bets{flex:none}
 
 /* Bump on every change. Shown on the start screen and in Settings so you can
    tell at a glance whether the browser is running the file you just uploaded. */
-var BUILD = 'build 2026-12-06r';
+var BUILD = 'build 2026-12-06s';
 
 /* One page, two leagues. ?league=cfb (college.html forwards there) makes this
    the Saturday Board: ESPN's college feed, its own settings, bets and
@@ -2224,6 +2224,14 @@ function readSummary(j){
   if (dc){
     if (!out.possession && dc.team && dc.team.id) out.possession = String(dc.team.id);
     var plays = dc.plays || [];
+    // the plays the single-game panel can show straight away, newest last: the
+    // end of the previous drive, then this one (the panel used to start empty)
+    var prevD = (j.drives.previous || []).slice(-1)[0];
+    var pp = (prevD && prevD.plays || []).slice(-4).concat(plays.slice(-8)).slice(-8);
+    out.dtext = pp.map(function(p){
+      return {id:String(p.id || ''), period:(p.period && p.period.number) || 0,
+              clock:(p.clock && p.clock.displayValue) || '', text:cleanPlay(p.text)};
+    }).filter(function(p){ return p.id && p.text && !TVBREAK.test(p.text); });
     // each play's own quarter and clock, for the play-by-play list and for
     // catching a scoreboard clock that has stopped updating
     out.dplays = plays.slice(-8).map(function(p){
@@ -4554,11 +4562,23 @@ function primeSide(g, W, H){
     });
   });
 
+  // fill the list from the game detail, so it isn't empty after a switch or a reload
+  (d.dtext || []).forEach(function(p){
+    if (log.some(function(e){ return e.id === p.id; })) return;
+    log.push({id:p.id, text:p.text, when:(p.period > 4 ? 'OT' : 'Q' + p.period) + ' ' + p.clock, fixed:true,
+              big:/touchdown|intercept|fumble|field goal is good|safety/i.test(p.text)});
+  });
+  var ord = function(e){
+    var m = /^(Q(\d)|OT)\s+(\d+):(\d+)/.exec(e.when || '');
+    return m ? (m[2] ? +m[2] : 5) * 10000 - (+m[3] * 60 + +m[4]) : 0;
+  };
+  log.sort(function(a, b){ return ord(b) - ord(a); });
+  if (log.length > 14) log.length = 14;
   var drive = d.drive && d.drive.desc ? '<i>' + esc((d.drive.team ? d.drive.team + ' \u00b7 ' : '') + d.drive.desc) + '</i>' : '';
   out.push('<section class="plays"><h3>Play by play' + drive + '</h3>' +
     (log.length ? log.slice(0, 8).map(function(p, i){
       return '<div class="pl' + (p.big ? ' big' : '') + (i === 0 ? ' new' : i > 4 ? ' old' : '') + '">' +
-        '<span class="when">' + esc(p.when) + '</span><span class="txt">' + esc(p.text) + '</span></div>';
+        '<span class="when">' + esc(p.when) + '</span><span class="txt">' + esc(cardText(p.text)) + '</span></div>';
     }).join('') : '<div class="pl"><span class="txt" style="color:var(--sideline)">Plays show here as they happen.</span></div>') +
     '</section>');
 
@@ -4568,7 +4588,8 @@ function primeSide(g, W, H){
                 ['firstDowns','First downs'],['thirdDownEff','3rd down'],['turnovers','Turnovers'],
                 ['possessionTime','Possession']];
     var body = rows.filter(function(r){ return ts[A][r[0]] || ts[Hh][r[0]]; }).map(function(r){
-      return '<tr><td class="n">' + esc(ts[A][r[0]] || '-') + '</td><td class="k">' + r[1] +
+      var cut = {possessionTime:1, thirdDownEff:2, firstDowns:3, rushingYards:4, netPassingYards:5}[r[0]];
+      return '<tr' + (cut ? ' data-cut="' + cut + '"' : '') + '><td class="n">' + esc(ts[A][r[0]] || '-') + '</td><td class="k">' + r[1] +
              '</td><td class="n">' + esc(ts[Hh][r[0]] || '-') + '</td></tr>';
     }).join('');
     if (body) out.push('<section><h3>Team stats</h3><table class="ts">' +
@@ -6777,8 +6798,16 @@ function fitSide(box){
   for (var t = 0; t < 30 && pu > floor && el.scrollHeight > el.clientHeight + 1; t++){
     pu *= 0.95; el.style.setProperty('--pu', pu.toFixed(1) + 'px');
   }
+  // the plays are what this view is for: before a list shorter than four, the
+  // team stats give up their minor rows (possession, 3rd down, first downs...)
   var pl = el.querySelectorAll('.pl');
-  for (var k = pl.length - 1; k > 0 && el.scrollHeight > el.clientHeight + 1; k--) pl[k].remove();
+  for (var k = pl.length - 1; k > Math.min(3, pl.length - 1) && el.scrollHeight > el.clientHeight + 1; k--) pl[k].remove();
+  for (var c = 1; c <= 5 && el.scrollHeight > el.clientHeight + 1; c++){
+    var tr = el.querySelectorAll('tr[data-cut="' + c + '"]');
+    for (var q = 0; q < tr.length; q++) tr[q].remove();
+  }
+  pl = el.querySelectorAll('.pl');
+  for (k = pl.length - 1; k > 0 && el.scrollHeight > el.clientHeight + 1; k--) pl[k].remove();
   rollPlays(el);
 }
 /* Plays cut off at their last line scroll the rest into view instead: hold,
