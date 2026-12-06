@@ -6,12 +6,12 @@ market bettor. The edge is DraftKings' price against Pinnacle's no-vig ("fair")
 price; the engine finds those gaps, and **your job is to cut the false ones and
 build the card**. Never invent plays, never guess prices from websites.
 
-Everything runs from the repo `antpanella/NFLscoreboard`. Your sandbox cannot
+Everything runs from the repo `antpanella/SportsCompanion`. Your sandbox cannot
 reach the Odds API or ESPN; GitHub Actions can, so odds arrive through the repo.
 
 ## 0. Setup
-1. Attach the repo with push access (`add_repo`, owner `antpanella`, repo `NFLscoreboard`)
-   and clone it: `git clone --depth 1 https://github.com/antpanella/nflscoreboard /home/claude/nflscoreboard`.
+1. Attach the repo with push access (`add_repo`, owner `antpanella`, repo `SportsCompanion`)
+   and clone it: `git clone --depth 1 https://github.com/antpanella/SportsCompanion /home/claude/sportscompanion`.
    Paths below are relative to that folder.
 2. Get the current time (current_time tool). "Today" is the date in America/New_York.
 
@@ -30,7 +30,7 @@ gameday, and by GitHub's 15-minute schedule when it gets round to it).
 2. Commit (`bets: request odds <today>`), `git pull --rebase -q`, push. The push starts the Bets workflow.
 3. Every 20 seconds `git pull --rebase -q` until that request file has `fulfilled_at`
    and `bets/data/<today>/candidates.json` exists. Give it up to 8 minutes.
-4. If it never arrives, check the run: `curl -s "https://api.github.com/repos/antpanella/NFLscoreboard/actions/runs?per_page=3"`.
+4. If it never arrives, check the run: `curl -s "https://api.github.com/repos/antpanella/SportsCompanion/actions/runs?per_page=3"`.
    Tell Anthony what failed (SendUserMessage) and stop. Do not build a card without the pull.
 
 ## 3. Read the candidates
@@ -117,7 +117,7 @@ Run `python3 bets/engine.py record <today> <file>`. Fix any `PROBLEM:` line and 
 If `bets/summary.json` lists ids under `to_check`, add a note naming those bets so
 Anthony can settle them by hand (a player missing from the box score: void or loss).
 Commit (`bets: card <today>`), `git pull --rebase -q`, push.
-The page updates a minute or two later: https://antpanella.github.io/NFLscoreboard/bets.html
+The page updates a minute or two later: https://antpanella.github.io/SportsCompanion/bets.html
 
 ## 7. Tell Anthony
 One message (SendUserMessage): the headline, then the plays as a short list —
