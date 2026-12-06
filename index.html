@@ -1691,7 +1691,7 @@ body.ufc #bets{flex:none}
 
 /* Bump on every change. Shown on the start screen and in Settings so you can
    tell at a glance whether the browser is running the file you just uploaded. */
-var BUILD = 'build 2026-12-06t';
+var BUILD = 'build 2026-12-06u';
 
 /* One page, two leagues. ?league=cfb (college.html forwards there) makes this
    the Saturday Board: ESPN's college feed, its own settings, bets and
@@ -3329,14 +3329,26 @@ function paintBetScreen(){
 
   var n = tiles.length, cols = n <= 2 ? 1 : n <= 6 ? 2 : 3;
   box.style.fontSize = '';
-  box.innerHTML = ban + '<div class="bsmain"><div class="bsgames" style="grid-template-columns:repeat(' + cols + ',minmax(0,1fr));grid-template-rows:repeat(' + Math.ceil(n / cols) + ',minmax(0,1fr))">' +
+  box.innerHTML = ban + '<div class="bsmain"><div class="bsgames" style="grid-template-columns:repeat(' + cols + ',minmax(0,1fr));grid-template-rows:repeat(' + Math.ceil(n / cols) + ',auto)">' +
     (tiles.join('') || '<div class="none">No bets on today’s games yet.</div>') + '</div><div class="bsrail">' + jp + lb + fd + '</div></div>';
   // anything still spilling: shrink the type until the tiles hold their chips
   var fs = parseFloat(getComputedStyle(box).fontSize) || 16, base = fs;
   var spill = function(){
-    return [].some.call(box.querySelectorAll('.bsc, .bsrail'), function(e){ return e.scrollHeight > e.clientHeight + 1; });
+    // rows size to their busiest tile and share what's left, so a full game
+    // gets the height a quiet one doesn't need; the grid as a whole must fit
+    return [].some.call(box.querySelectorAll('.bsgames, .bsc, .bsrail'), function(e){ return e.scrollHeight > e.clientHeight + 1; }) ||
+           [].some.call(box.querySelectorAll('.bsh, .bsc'), function(e){ return e.scrollWidth > e.clientWidth + 1; });
   };
   for (var t = 0; t < 8 && spill() && fs > base * 0.62; t++){ fs *= 0.92; box.style.fontSize = fs.toFixed(1) + 'px'; }
+  // a light afternoon leaves the tiles half empty: grow the type into the room,
+  // which is what 13 feet away wants (up to a third bigger)
+  if (fs === base) for (var u = 0; u < 5; u++){
+    var up = fs * 1.07;
+    if (up > base * 1.35) break;
+    box.style.fontSize = up.toFixed(1) + 'px';
+    if (spill()){ box.style.fontSize = fs.toFixed(1) + 'px'; break; }
+    fs = up;
+  }
 }
 
 function trimStrip(items){
