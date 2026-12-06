@@ -1031,7 +1031,8 @@ body.betscr #ufc,body.betscr #live,body.betscr #empty,body.betscr #alsolive,body
 #betscr .tdb.off{border-color:#FF7A6E;color:#FF7A6E}
 #betscr .bsset{flex:none;display:flex;gap:.35em .8em;align-items:center;flex-wrap:wrap;max-height:2.9em;overflow:hidden;font-size:.9em;font-weight:700;
   padding:.25em .5em;border-radius:.3em;background:rgba(255,255,255,.04);border:1px solid var(--line)}
-#betscr .bsset .lab{font-size:.75em;letter-spacing:.09em;color:var(--sideline)}
+#betscr .bsset .lab{font-size:.72em;letter-spacing:.09em;color:#111;background:var(--sideline);padding:.12em .45em;border-radius:.2em}
+#betscr .bsset span + span:not(:nth-child(2))::before{content:'\00b7';color:var(--sideline);margin-right:.8em;font-weight:400}
 #betscr .bsset .w{color:var(--live)} #betscr .bsset .l{color:#FF7A6E;opacity:.85}
 #betscr .ch.pm{font-size:.8em;opacity:.85;background:rgba(255,255,255,.03);border-left-style:dashed}
 #betscr .lgl{display:block;margin-top:.25em;font-weight:700}
@@ -1819,7 +1820,7 @@ body.ufc #bets{flex:none}
 
 /* Bump on every change. Shown on the start screen and in Settings so you can
    tell at a glance whether the browser is running the file you just uploaded. */
-var BUILD = 'build 2026-12-06zv';
+var BUILD = 'build 2026-12-06zw';
 
 /* One page, two leagues. ?league=cfb (college.html forwards there) makes this
    the Saturday Board: ESPN's college feed, its own settings, bets and
@@ -3674,7 +3675,7 @@ function paintBetScreen(){
     var gb = gball.filter(function(b){ return single(b) && !old(b); });
     var marks = gball.filter(function(b){ return !single(b) && !old(b); }).map(function(b){
       var bs = betState(b), st = bs.state === 'lost' ? ' dead' : '';
-      return '<span class="ch pm' + st + '>' + (BSSOLO ? '' : '<em>' + esc(bsWho(b)) + '</em>') + 'in ' + esc(bsPoss(b) + betName(b)) + ' <i>' + (bs.state === 'won' ? '✓' : bs.state === 'lost' ? '✗' : bs.hit + '/' + bs.n) + '</i></span>';
+      return '<span class="ch pm' + st + '">' + (BSSOLO ? '' : '<em>' + esc(bsWho(b)) + '</em>') + 'in ' + esc(bsPoss(b) + betName(b)) + ' <i>' + (bs.state === 'won' ? '✓' : bs.state === 'lost' ? '✗' : bs.hit + '/' + bs.n) + '</i></span>';
     });
     var chips = gb.map(function(b){
       var bs = betState(b), who = bsWho(b);
@@ -3837,7 +3838,8 @@ function paintBetScreen(){
   /* The room and just-happened panels are gone (Anthony, 6 Dec: mostly empty,
      a third of the screen); the banner across the top carries cash and bust
      moments, and the tiles take the whole width. */
-  var n = tiles.length, cols = n <= 1 ? 1 : n <= 4 ? 2 : n <= 9 ? 3 : 4;
+  // three tiles sit side by side rather than two over one with a hole beside it
+  var n = tiles.length, cols = n <= 3 ? Math.max(1, n) : n <= 4 ? 2 : n <= 9 ? 3 : 4;
   box.style.fontSize = '';
   box.innerHTML = ban + '<div class="bsmain"><div class="bsgames" style="grid-template-columns:repeat(' + cols + ',minmax(0,1fr));grid-template-rows:repeat(' + Math.ceil(n / cols) + ',auto)">' +
     (tiles.join('') || '<div class="none">' + (gone.length ? 'Nothing live right now.' : 'No bets on today’s games yet.') + '</div>') + '</div></div>' + setl;
