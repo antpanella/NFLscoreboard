@@ -915,7 +915,7 @@ body.lobbying .strip .items{max-height:calc(3.25 * var(--su))}
 #scrTabs .scrt{font:inherit;font-size:calc(.8 * var(--suh));font-weight:700;letter-spacing:.04em;padding:.08em .55em;border-radius:.2em;
   border:0;background:transparent;color:var(--sideline);cursor:pointer}
 #scrTabs .scrt.on{background:var(--flag);color:#111}
-body.betscr #live,body.betscr #empty,body.betscr #alsolive,body.betscr #upcoming,body.betscr #finals,body.betscr #bets,body.betscr #qrpin{display:none !important}
+body.betscr #ufc,body.betscr #live,body.betscr #empty,body.betscr #alsolive,body.betscr #upcoming,body.betscr #finals,body.betscr #bets,body.betscr #qrpin{display:none !important}
 #betscr{flex:1;min-height:0;display:flex;flex-direction:column;gap:.45em;font-size:calc(1.05 * var(--su))}
 #betscr[hidden]{display:none}
 #betscr .bsban{flex:none;display:flex;align-items:center;gap:.6em;padding:.3em .7em;border-radius:.3em;
@@ -1684,7 +1684,7 @@ body.ufc #bets{flex:none}
 
 /* Bump on every change. Shown on the start screen and in Settings so you can
    tell at a glance whether the browser is running the file you just uploaded. */
-var BUILD = 'build 2026-12-06o';
+var BUILD = 'build 2026-12-06p';
 
 /* One page, two leagues. ?league=cfb (college.html forwards there) makes this
    the Saturday Board: ESPN's college feed, its own settings, bets and
@@ -3039,7 +3039,7 @@ function dayRows(list, cell){
 }
 
 function render(){
-  if (UFC){ inRender = true; try { ufRender(); } finally { inRender = false; } return; }
+  if (UFC){ inRender = true; try { ufRender(); } finally { inRender = false; } try { paintBetScreen(); } catch(e){ document.body.classList.remove('betscr'); } return; }
   inRender = true;
   try { renderBoard(); } finally { inRender = false; }
   trimStrips();
@@ -3066,6 +3066,26 @@ function bsLegName(l, ls){
   if (l.type !== 'total' || !g) return legShort(l);
   return g.away.abbr + '/' + g.home.abbr + ' ' + (l.side === 'over' ? 'o' : 'u') + l.line;
 }
+/* The fights, dressed as games: an id that matches what a UFC leg reports as
+   its game ('uf' + the fight), the two last names, and the fight itself. */
+function bsFights(){
+  return ((typeof UF !== 'undefined' && UF.fights) || []).map(function(f){
+    var nm = function(x){ return (x.last || x.name || '').split(' ').slice(-1)[0]; };
+    return {id:'uf' + f.id, state:f.state, date:new Date(f.start || 0).toISOString(), ufc:f,
+      away:{abbr:nm(f.f[0]), score:'', color:'', alt:''}, home:{abbr:nm(f.f[1]), score:'', color:'', alt:''}};
+  });
+}
+function bsStatus(g){
+  if (!g.ufc) return g.state === 'pre' ? kickoff(g.date) : quarter(g);
+  var f = g.ufc, r = f.res;
+  if (f.state === 'in') return /end of|round end|between/i.test(f.detail) ? 'END R' + (f.period || 1) : 'R' + (f.period || 1) + ' ' + (f.clock || '');
+  if (f.state === 'post'){
+    if (!r || (!r.w && !r.m)) return 'FINAL';
+    var w = r.wi >= 0 ? f.f[r.wi] : null, m = {ko:'KO', sub:'SUB', dec:'DEC', draw:'DRAW', nc:'NC'}[r.m] || String(r.m || '').toUpperCase();
+    return (w ? (w.last || w.name).split(' ').slice(-1)[0] + ' ' : '') + m + (r.m && r.m !== 'dec' && r.r ? ' R' + r.r : '');
+  }
+  return f.start ? kickoff(f.start) : 'SOON';
+}
 function bsWho(b){ return (b.by || cfg.myName || 'Me').trim() || 'Me'; }
 /* One leg, as the few words a chip has room for, and its tone. */
 function bsLeg(leg, ls){
@@ -3074,6 +3094,13 @@ function bsLeg(leg, ls){
   if (st === 'lost'){ out.t = '✗'; out.tone = 'bad'; return out; }
   if (st === 'push'){ out.t = 'push'; return out; }
   if (st === 'pending' || !ls.g || ls.g.state === 'pre'){ return out; }
+  if (/^uf/.test(leg.type || '')){
+    var f = (UF.byId || {})[leg.fx];
+    if (leg.type === 'ufml'){ var ld = f ? ufLeader(f) : -1, mi = f && f.f[0].id === leg.fid ? 0 : 1; out.t = ld < 0 ? 'even' : ld === mi ? 'ahead' : 'behind'; }
+    else out.t = f && f.state === 'in' ? 'R' + (f.period || 1) : '';
+    out.tone = ls.good ? 'good' : 'bad';
+    return out;
+  }
   if (leg.type === 'ml') out.t = m > 0 ? 'up ' + m : m < 0 ? 'down ' + (-m) : 'tied';
   else if (leg.type === 'spread') out.t = m > 0 ? 'covering by ' + m : m < 0 ? 'short ' + (-m) : 'on the number';
   else if (leg.type === 'total'){
@@ -3088,13 +3115,14 @@ function bsLeg(leg, ls){
 }
 function bsSideKey(leg, g){
   if (leg.type === 'total') return 'tot:' + leg.side;
+  if (leg.type === 'ufml') return 'team:' + leg.fid;
   if (leg.type === 'ml' || leg.type === 'spread') return 'team:' + (betSide(leg, g) || leg.team);
   return null;
 }
 function paintBetScreen(){
   var box = document.getElementById('betscr'), tabs = document.getElementById('scrTabs');
-  var games = (window.__games || []).slice(), bets = bsBets();
-  var withBets = UFC ? [] : games.filter(function(g){ return gameBets(g).some(function(b){ return betLeague(b) === LG; }); });
+  var games = UFC ? bsFights() : (window.__games || []).slice(), bets = bsBets();
+  var withBets = games.filter(function(g){ return gameBets(g).some(function(b){ return betLeague(b) === LG; }); });
   tabs.hidden = !withBets.length;
   // the timer flips the screen; any switch by hand restarts its count
   if (withBets.length && +cfg.scrRot > 0 && Date.now() - SCRAT > cfg.scrRot * 1000){
@@ -3163,11 +3191,11 @@ function paintBetScreen(){
       if (a && b2 && a !== b2) vs = '⚔ ' + a + ' vs ' + b2;
     });
     var ca = tint(g.away.color, g.away.alt), cb = split(ca, tint(g.home.color, g.home.alt));
-    var sc = g.state === 'pre' ? '' : ' ' + g.away.score;
-    var sh = g.state === 'pre' ? '' : ' ' + g.home.score;
+    var sc = g.state === 'pre' || g.ufc ? '' : ' ' + g.away.score;
+    var sh = g.state === 'pre' || g.ufc ? '' : ' ' + g.home.score;
     return '<div class="bsg' + (hot ? ' hot' : '') + (g.state === 'post' ? ' done' : '') + '" style="--ca:' + ca + ';--cb:' + cb + '">' +
-      '<div class="bsh"><b>' + esc(g.away.abbr) + sc + '</b><b>' + esc(g.home.abbr) + sh + '</b><span class="q">' +
-      esc(g.state === 'pre' ? kickoff(g.date) : quarter(g)) + '</span>' + (vs ? '<span class="vs">' + esc(vs) + '</span>' : '') + '</div>' +
+      '<div class="bsh"><b>' + esc(g.away.abbr) + sc + '</b>' + (g.ufc ? '<span class="q">vs</span>' : '') + '<b>' + esc(g.home.abbr) + sh + '</b><span class="q">' +
+      esc(bsStatus(g)) + '</span>' + (vs ? '<span class="vs">' + esc(vs) + '</span>' : '') + '</div>' +
       '<div class="bsc">' + chips.join('') + '</div></div>';
   });
 
@@ -9859,7 +9887,7 @@ document.addEventListener('keydown', function(e){
   if (typing || e.target.tagName === 'BUTTON') return;
   var k = e.key.toLowerCase();
   if (k === 's') togglePanel();
-  else if (k === 'b' && !UFC){ setScreen(document.body.classList.contains('betscr') ? 'scores' : 'bets'); }
+  else if (k === 'b'){ setScreen(document.body.classList.contains('betscr') ? 'scores' : 'bets'); }
   else if (k === 't') syncToTV();
   else if (k === 'f') fullscreen();
   else if (k === 'r' && !DEMO){ clearTimeout(timer); poll(); }
