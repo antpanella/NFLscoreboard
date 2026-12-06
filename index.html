@@ -1705,7 +1705,7 @@ body.ufc #bets{flex:none}
 
 /* Bump on every change. Shown on the start screen and in Settings so you can
    tell at a glance whether the browser is running the file you just uploaded. */
-var BUILD = 'build 2026-12-06x';
+var BUILD = 'build 2026-12-06y';
 
 /* One page, two leagues. ?league=cfb (college.html forwards there) makes this
    the Saturday Board: ESPN's college feed, its own settings, bets and
@@ -2724,6 +2724,8 @@ function cleanPlay(t){
 function tidy(g){
   g.dd = String(g.dd || '').replace(/\s+and\s+(?=\d|goal)/i, ' & ').replace(/\s+/g, ' ').trim();
   if (g.state !== 'in') return;
+  // nobody is in the red zone at halftime, whatever spot the feed still has
+  if (/halftime/i.test(g.detail || '')){ g.redzone = false; return; }
   var sp = fieldSpot(g);
   if (!sp) g.redzone = false;
   else if (sp.dir !== null) g.redzone = (sp.dir ? 100 - sp.x : sp.x) <= 20;
@@ -5065,7 +5067,7 @@ function leadersRow(g){
   ab[g.home.id] = g.home.abbr; ab[g.away.id] = g.away.abbr;
   return '<div class="lp ldr"><b>' + (g.held ? 'Leaders' : /half/i.test(g.detail || '') ? 'First half' : 'Leaders') + '</b>' +
     L.map(function(l){
-      return '<span>' + esc(l.who) + (ab[l.team] ? ' <i>' + esc(ab[l.team]) + '</i>' : '') + ' ' + l.yds + ' ' + l.k +
+      return '<span>' + esc(l.who) + (ab[l.team] ? ' <i>' + esc(ab[l.team]) + '</i>' : '') + ' ' + l.yds + '\u00a0' + l.k +
         (l.ex ? ', ' + esc(l.ex) : '') + '</span>';
     }).join(' \u00b7 ') + '</div>';
 }
