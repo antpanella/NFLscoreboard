@@ -1820,7 +1820,7 @@ body.ufc #bets{flex:none}
 
 /* Bump on every change. Shown on the start screen and in Settings so you can
    tell at a glance whether the browser is running the file you just uploaded. */
-var BUILD = 'build 2026-12-06zw';
+var BUILD = 'build 2026-12-06zx';
 
 /* One page, two leagues. ?league=cfb (college.html forwards there) makes this
    the Saturday Board: ESPN's college feed, its own settings, bets and
@@ -3735,7 +3735,7 @@ function paintBetScreen(){
     return '<div class="bsg' + (hot ? ' hot' : '') + (chips.length <= 3 ? ' few' : '') + (g.state === 'post' ? ' done' : '') + '" style="--ca:' + ca + ';--cb:' + cb + '">' +
       '<div class="bsh"><b class="ta">' + esc(g.away.abbr) + sc + '</b>' + (g.ufc ? '<span class="q">vs</span>' : '') + '<b class="th">' + esc(g.home.abbr) + sh + '</b><span class="q">' +
       esc(bsStatus(g)) + '</span>' + (vs ? '<span class="vs">' + esc(vs) + '</span>' : '') + '</div>' +
-      '<div class="bsc">' + chips.join('') + marks.join('') + '</div></div>';
+      '<div class="bsc">' + chips.join('') + '</div></div>';   // no parlay markers (Anthony, 6 Dec)
   });
 
   // the ticket closest to cashing: every leg in but one, biggest payout first
