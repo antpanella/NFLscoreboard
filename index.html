@@ -1626,7 +1626,7 @@ body.ufc #bets{flex:none}
 
 /* Bump on every change. Shown on the start screen and in Settings so you can
    tell at a glance whether the browser is running the file you just uploaded. */
-var BUILD = 'build 2026-12-06k';
+var BUILD = 'build 2026-12-06l';
 
 /* One page, two leagues. ?league=cfb (college.html forwards there) makes this
    the Saturday Board: ESPN's college feed, its own settings, bets and
@@ -4090,8 +4090,8 @@ function fitPanes(el){
 
        Two shapes often read within a few per cent of each other, and then the
        one that leaves a quarter of the screen empty below it is the wrong answer
-       even though it measures a hair larger. So among shapes that come within a
-       twentieth of the best type size, the one that reaches furthest down the
+       even though it measures a hair larger. So among shapes that come within about
+       a twelfth of the best type size, the one that reaches furthest down the
        screen wins — a pixel of height is worth more than a pixel of type when
        the alternative is blank screen. */
     var shape = function(rows){
@@ -4109,7 +4109,7 @@ function fitPanes(el){
       shape(try_[t]);
       var f = best(pane, body), fh = body.scrollHeight;
       if (f > bestF * 1.05){ bestF = f; bestR = try_[t]; bestH = fh; }
-      else if (f > bestF * 0.95 && fh > bestH){ bestF = Math.max(bestF, f); bestR = try_[t]; bestH = fh; }
+      else if (f > bestF * 0.92 && fh > bestH){ bestF = Math.max(bestF, f); bestR = try_[t]; bestH = fh; }
     }
     shape(bestR);
     pane.style.fontSize = best(pane, body).toFixed(2) + 'px';
