@@ -1819,7 +1819,7 @@ body.ufc #bets{flex:none}
 
 /* Bump on every change. Shown on the start screen and in Settings so you can
    tell at a glance whether the browser is running the file you just uploaded. */
-var BUILD = 'build 2026-12-06zt';
+var BUILD = 'build 2026-12-06zu';
 
 /* One page, two leagues. ?league=cfb (college.html forwards there) makes this
    the Saturday Board: ESPN's college feed, its own settings, bets and
@@ -6355,7 +6355,7 @@ function seedDemoBets(){
     var b = parseBet(line);
     if (!b || b.error) return;
     if (i === 4) b.by = 'Mike';            // a friend's, to show the name tag
-    b.demo = true;
+    b.demo = true; b.lg = b.lg || LG;      // the college demo's bets were filed as NFL, so its Bets screen was empty
     BETS.push(b);
   });
   paintBetList(); evaluateBets();
@@ -12456,7 +12456,7 @@ function seedUfDemoBets(){
   ufNamesIndex();
   ['Vargas ML $20 -140', 'Okafor by KO $10 +240', 'Lind/Shaw o2.5 rounds $15 -125', 'Petrov ML $10 -165',
    'Parlay: Kessler ML + Lind by decision $10 +410'].forEach(function(l){
-    var b = parseBet(l); if (b && !b.error){ b.demo = true; BETS.push(b); }
+    var b = parseBet(l); if (b && !b.error){ b.demo = true; b.lg = b.lg || LG; BETS.push(b); }
   });
 }
 function ufDemoTick(){
