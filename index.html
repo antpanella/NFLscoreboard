@@ -994,6 +994,27 @@ body.betscr #ufc,body.betscr #live,body.betscr #empty,body.betscr #alsolive,body
 #betscr .ch.hasm .mt i{border-radius:.4em}
 #betscr .ch.hasm .mv{font-size:1em;flex:none}
 #betscr .mv small{font-size:.75em;opacity:.7;font-weight:600}
+/* a parlay's own box: owner, ticket, progress and payout on top, one line per leg */
+#betscr .bsp .bsh{white-space:normal}
+#betscr .bsp .bsh .pw{font-size:1.25em;color:var(--flag)}
+#betscr .bsp .bsh .pn{font-size:1.1em;font-weight:800}
+#betscr .bsp .bsh .pg{font-size:1.15em;margin-left:auto;padding:0 .3em;border-radius:.18em;background:rgba(255,255,255,.1)}
+#betscr .bsp .bsh .pay{flex-basis:100%;font-size:.9em;font-weight:700;color:var(--chalk);opacity:.85}
+#betscr .bsp .bsh .tg{flex-basis:100%;font-size:.72em;font-weight:800;letter-spacing:.09em;color:var(--flag)}
+#betscr .bsp.good{border-color:var(--live)} #betscr .bsp.good .pg{background:var(--live);color:#111;text-shadow:none}
+#betscr .bsp.bust .pg{background:#FF7A6E;color:#111;text-shadow:none}
+#betscr .bsp .bsc{flex-direction:column;flex-wrap:nowrap;gap:.25em}
+#betscr .ch.pl{display:block;width:100%;white-space:normal}
+#betscr .ch.pl .pt{display:flex;align-items:baseline;gap:.5em}
+#betscr .ch.pl .nm{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;font-weight:700}
+#betscr .ch.pl .mv{flex:none;font-size:1em;opacity:1}
+#betscr .ch.pl .gt{font-size:.75em;font-weight:600;opacity:.7;white-space:nowrap}
+#betscr .ch.pl .mt{display:block;width:auto;height:.7em;margin:.2em 0 .1em;border-radius:.35em;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+#betscr .ch.pl .mt i{border-radius:.35em}
+#betscr .ch.pl.won{border-left-color:var(--live)} #betscr .ch.pl.won .nm,#betscr .ch.pl.won .mv{color:var(--live)} #betscr .ch.pl.won .mt i{background:var(--live)}
+#betscr .ch.pl.lost .nm{color:#FF7A6E;text-decoration:line-through}
+#betscr .ch.pl.sweat .mv{color:var(--flag)} #betscr .ch.pl.good .mt i{background:var(--live)}
+#betscr .ch.pm{font-size:.8em;opacity:.85;background:rgba(255,255,255,.03);border-left-style:dashed}
 #betscr .lgl{display:block;margin-top:.25em;font-weight:700}
 #betscr .lgl.ok{color:var(--live)} #betscr .lgl.ok .mt i{background:var(--live)}
 #betscr .lgl.no{color:#FF7A6E;opacity:.85}
@@ -1762,7 +1783,7 @@ body.ufc #bets{flex:none}
 
 /* Bump on every change. Shown on the start screen and in Settings so you can
    tell at a glance whether the browser is running the file you just uploaded. */
-var BUILD = 'build 2026-12-06zo';
+var BUILD = 'build 2026-12-06zp';
 
 /* One page, two leagues. ?league=cfb (college.html forwards there) makes this
    the Saturday Board: ESPN's college feed, its own settings, bets and
@@ -3420,9 +3441,20 @@ function paintBetScreen(){
   var rank = function(g){ return g.state === 'in' ? 0 : g.state === 'pre' ? 1 : 2; };
   withBets.sort(function(a, b){ return (rank(a) - rank(b)) || byKick(a, b); });
 
-  var tiles = withBets.map(function(g){
+  /* Parlays get a box of their own (Anthony, 6 Dec: split across game tiles it
+     was unclear what was in play). A game tile keeps the straight bets, plus a
+     small marker for each parlay with a leg in that game; a game with only
+     parlay legs gets no tile, since the parlay's box shows its legs. */
+  var single = function(b){ return b.legs.length === 1; };
+  var tileGames = withBets.filter(function(g){ return gameBets(g).some(function(b){ return betLeague(b) === LG && single(b); }); });
+  var tiles = tileGames.map(function(g){
     BMG = g;
-    var gb = gameBets(g).filter(function(b){ return betLeague(b) === LG; }), hot = false, sides = {};
+    var gball = gameBets(g).filter(function(b){ return betLeague(b) === LG; }), hot = false, sides = {};
+    var gb = gball.filter(single);
+    var marks = gball.filter(function(b){ return !single(b); }).map(function(b){
+      var bs = betState(b), st = bs.state === 'lost' ? ' dead' : '';
+      return '<span class="ch pm' + st + '"><em>' + esc(bsWho(b)) + '</em>in ' + esc(betName(b)) + ' <i>' + (bs.state === 'won' ? '✓' : bs.state === 'lost' ? '✗' : bs.hit + '/' + bs.n) + '</i></span>';
+    });
     var chips = gb.map(function(b){
       var bs = betState(b), who = bsWho(b);
       var legs = b.legs.map(function(l, i){ return {l:l, s:bs.legs[i]}; }).filter(function(x){ return x.s.g && String(x.s.g.id) === String(g.id); });
@@ -3475,7 +3507,7 @@ function paintBetScreen(){
     return '<div class="bsg' + (hot ? ' hot' : '') + (chips.length <= 3 ? ' few' : '') + (g.state === 'post' ? ' done' : '') + '" style="--ca:' + ca + ';--cb:' + cb + '">' +
       '<div class="bsh"><b class="ta">' + esc(g.away.abbr) + sc + '</b>' + (g.ufc ? '<span class="q">vs</span>' : '') + '<b class="th">' + esc(g.home.abbr) + sh + '</b><span class="q">' +
       esc(bsStatus(g)) + '</span>' + (vs ? '<span class="vs">' + esc(vs) + '</span>' : '') + '</div>' +
-      '<div class="bsc">' + chips.join('') + '</div></div>';
+      '<div class="bsc">' + chips.join('') + marks.join('') + '</div></div>';
   });
 
   // the ticket closest to cashing: every leg in but one, biggest payout first
@@ -3493,17 +3525,42 @@ function paintBetScreen(){
     var cash = BSLOG.filter(function(e){ return e.won && Date.now() - e.at < 300000; })[0];
     if (cash) ban = '<div class="bsban won"><span class="lab">CASHED</span><span>' + esc(cash.txt) + '</span></div>';
   }
-  if (top){
-    var tp = betPays(top.b);
-    jp = '<div class="bx jp"><h3>BIGGEST SWEAT</h3><div class="w">' + esc(bsWho(top.b) + ' · ' + betName(top.b)) + '</div>' +
-      (tp && cfg.betMoney ? '<div class="pay">' + esc(money(tp)) + '</div>' : '<div class="pay">' + top.s.hit + '/' + top.s.n + '</div>') +
-      top.b.legs.map(function(l, i){
-        var s = top.s.legs[i], c = s.state === 'won' ? 'h' : s.state === 'lost' ? 'x' : s.state === 'live' ? 'n' : '';
-        var lv = bsLeg(l, s), t = lv.t;
-        if (lv.pct != null && s.state === 'live') return '<div class="l ' + c + ' m"><div class="ln">◔ ' + esc(bsLegName(l, s)) + '</div>' + bsMeter(lv) + '</div>';
-        return '<div class="l ' + c + '">' + (s.state === 'won' ? '✓ ' : s.state === 'live' ? '◔ ' : '· ') + esc(bsLegName(l, s)) + (t && s.state !== 'won' ? ' · ' + esc(t) : '') + '</div>';
-      }).join('') + '</div>';
-  }
+  var byId = {};
+  games.forEach(function(g){ byId[String(g.id)] = g; });
+  var plist = bets.filter(function(b){ return !single(b); }).map(function(b){ return {b:b, s:betState(b)}; })
+    .filter(function(x){ return x.s.legs.some(function(ls){ return ls.g && byId[String(ls.g.id)]; }); });
+  var prank = function(x){ return x.s.state === 'live' || x.s.state === 'pending' ? 0 : x.s.state === 'won' ? 1 : 2; };
+  plist.sort(function(x, y){ return (prank(x) - prank(y)) || ((x.s.n - x.s.hit) - (y.s.n - y.s.hit)) || (betPays(y.b) - betPays(x.b)); });
+  var ptiles = plist.map(function(x){
+    var b = x.b, bs = x.s, pays = betPays(b), isTop = top && top.b === b && top.s.state === 'live';
+    var prog = bs.state === 'won' ? '✓ CASHED' : bs.state === 'lost' ? '✗ BUSTED' : bs.hit + '/' + bs.n;
+    var legs = b.legs.map(function(l, i){
+      var ls = bs.legs[i], st = ls.state, lv = bsLeg(l, ls), g = ls.g && byId[String(ls.g.id)];
+      var tgt = l.type === 'prop' || l.type === 'total' ? (l.side === 'over' ? Math.floor(l.line) + 1 : l.line) : null;
+      var gt = '';
+      if (g){
+        var nm = g.away.abbr + '\u2013' + g.home.abbr;
+        gt = g.state === 'pre' ? 'kicks ' + bsStatus(g) : g.state === 'post' ? nm + ' final' : nm + ' ' + bsStatus(g);
+      }
+      var cls = st === 'won' ? 'won' : st === 'lost' ? 'lost dead' : st === 'push' ? '' : lv.tone;
+      var icon = st === 'won' ? '✓ ' : st === 'lost' ? '✗ ' : '';
+      var pct = st === 'won' ? 100 : st === 'live' ? lv.pct : null;
+      var cnt = tgt != null && ls.cur != null && (st === 'won' || st === 'live' || st === 'lost') ?
+        '<b class="mv">' + esc(String(ls.cur)) + '<small> / ' + esc(String(tgt)) + '</small></b>' :
+        st === 'live' && lv.t && lv.pct == null ? '<b class="mv">' + esc(lv.t) + '</b>' : st === 'push' ? '<b class="mv">push</b>' : '';
+      return '<span class="ch pl ' + (cls || '') + '"><span class="pt"><span class="nm">' + icon + esc(bsLegName(l, ls)) +
+        (gt ? ' <small class="gt">' + esc(gt) + '</small>' : '') + '</span>' + cnt + '</span>' +
+        (pct != null ? '<span class="mt"><i style="width:' + Math.max(2, pct).toFixed(0) + '%"></i></span>' : '') + '</span>';
+    }).join('');
+    var tone = bs.state === 'won' ? ' good' : bs.state === 'lost' ? ' done bust' : '';
+    return '<div class="bsg bsp' + (isTop ? ' hot' : '') + tone + '">' +
+      '<div class="bsh">' + (isTop ? '<span class="tg">BIGGEST SWEAT</span>' : '') +
+      '<b class="pw">' + esc(bsWho(b)) + '</b><span class="pn">' + esc(betName(b)) + '</span><b class="pg">' + esc(prog) + '</b>' +
+      (pays && cfg.betMoney ? '<span class="pay">' + esc(money(b.stake || 0)) + ' \u2192 ' + esc(money(pays)) + '</span>' : '') +
+      '</div><div class="bsc">' + legs + '</div></div>';
+  });
+  tiles = ptiles.concat(tiles);
+  var jp = '';
 
   // the room: settled money (or a won-lost record), best first
   var ppl = {};
