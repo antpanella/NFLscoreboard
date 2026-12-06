@@ -435,8 +435,17 @@ body.lpall .game .lp,.game.spot .lp{display:-webkit-box;-webkit-box-orient:verti
 .game .lp.ldr i{font-style:normal;opacity:.65}
 body.tint .game .lp{text-shadow:0 1px 3px rgba(0,0,0,.6)}
 body.lpall .game .lp b,.game.spot .lp b{color:var(--flag);font-weight:700;letter-spacing:.01em;margin-right:.5em}
-.game.pinned::after{content:'PINNED';position:absolute;top:calc(.12 * var(--u));right:calc(.2 * var(--u));
-  font-size:calc(.22 * var(--u));font-weight:700;letter-spacing:.1em;color:var(--flag);opacity:.85}
+/* The big card says why it is big and how to put it back: a pinned card was
+   tapped on purpose, but a friend on an iPad tapped one by accident and could
+   not find how to make the cards even again. */
+.game.spot::after{content:'BIG MOMENT \00B7  CLICK TO SHRINK';position:absolute;top:calc(.12 * var(--u));right:calc(.2 * var(--u));
+  font-size:max(11px,calc(.3 * var(--u)));font-weight:700;letter-spacing:.08em;color:var(--flag);opacity:.9;
+  background:rgba(0,0,0,.45);padding:.1em .45em;border-radius:3px}
+.game.pinned::after{content:'PINNED \00B7  CLICK TO UNPIN'}
+body.touch .game.spot::after{content:'BIG MOMENT \00B7  TAP TO SHRINK'}
+body.touch .game.pinned::after{content:'PINNED \00B7  TAP TO UNPIN'}
+body.firetv .game.spot::after{content:'BIG MOMENT \00B7  OK TO SHRINK'}
+body.firetv .game.pinned::after{content:'PINNED \00B7  OK TO UNPIN'}
 #live .game{cursor:pointer}
 
 .game{background:var(--turf);border-left:calc(.14 * var(--u)) solid transparent;
@@ -1427,9 +1436,9 @@ body.ufc #bets{flex:none}
   <label>Spotlight <select id="sSpot">
       <option value="auto">big moments + cards I click</option>
       <option value="manual">only cards I click</option>
-      <option value="off">off</option>
+      <option value="off">off: all cards the same size</option>
     </select></label>
-  <p class="note" style="margin:.1rem 0 .4rem">The spotlit game grows to four times its size where it sits. Big moments are a close finish (the Alerts tab's close-game rule, or overtime) and a red-zone trip in a game where you have a fantasy starter or a live bet. Click any card to pin it there; click it again, or press <kbd>Esc</kbd>, to let go. Clicking a big moment waves it off until it is over. Needs three or more live games.</p>
+  <p class="note" style="margin:.1rem 0 .4rem">The spotlit game grows to four times its size where it sits. Big moments are a close finish (the Alerts tab's close-game rule, or overtime) and a red-zone trip in a game where you have a fantasy starter or a live bet. Click (or tap) any card to pin it there; click it again, or press <kbd>Esc</kbd>, to let go. For an even grid with no big card, set this to off. Clicking a big moment waves it off until it is over. Needs three or more live games.</p>
   <label>Prime-time layout for a single game <input type="checkbox" id="sPrime"></label>
   <label>Screen <select id="sScreen"><option value="scores">Scores</option><option value="bets">Bets (everyone's bets, game by game)</option></select></label>
   <label class="sub">…switch between them every <select id="sScrRot"><option value="0">never</option><option value="45">45 s</option><option value="90">90 s</option><option value="180">3 min</option></select></label>
@@ -1454,7 +1463,6 @@ body.ufc #bets{flex:none}
       <option value="10">10 sec</option><option value="15">15 sec</option>
       <option value="20">20 sec</option><option value="30">30 sec</option>
     </select></label>
-  <label>Smooth clock between polls <input type="checkbox" id="sTickClock"></label>
   <label>Down &amp; distance, live line, win % <input type="checkbox" id="sDeep"></label>
 </section>
 <section class="ptab footonly" data-tab="cards">
@@ -1551,7 +1559,7 @@ body.ufc #bets{flex:none}
   <h4>Banners</h4>
   <label>Fantasy point banners <select id="sFanAlerts">
       <option value="both">both teams</option><option value="mine">my team only</option>
-      <option value="off">off</option>
+      <option value="off">off: all cards the same size</option>
     </select></label>
   <label>…for swings of at least <select id="sFanMin">
       <option value="0.1">any change</option><option value="1">1 point</option>
@@ -1716,7 +1724,7 @@ body.ufc #bets{flex:none}
 
 /* Bump on every change. Shown on the start screen and in Settings so you can
    tell at a glance whether the browser is running the file you just uploaded. */
-var BUILD = 'build 2026-12-06za';
+var BUILD = 'build 2026-12-06zb';
 
 /* One page, two leagues. ?league=cfb (college.html forwards there) makes this
    the Saturday Board: ESPN's college feed, its own settings, bets and
@@ -5346,7 +5354,13 @@ function card(g){
   if (CFB && cfbMine(g)) cls += ' mine';
   if (g.held) cls += ' final';
   var spot = SPOT.id && String(g.id) === SPOT.id;
-  if (spot) cls += ' spot' + (SPOT.pin === SPOT.id ? ' pinned' : '');
+  if (spot){
+    cls += ' spot' + (SPOT.pin === SPOT.id ? ' pinned' : '');
+    // tv.js arrives after load, so the remote-control wording is settled here
+    if ((window.__tv || window.SBApp) && !document.body.classList.contains('firetv')){
+      document.body.classList.remove('touch'); document.body.classList.add('firetv');
+    }
+  }
 
   var lead = g.home.score > g.away.score ? 'home' : g.away.score > g.home.score ? 'away' : '';
 
@@ -5514,8 +5528,11 @@ function noteClock(g){
   var sec = clockSecs(g.clock);
   CLK[g.id] = {sec: sec, at: Date.now(), run: running && sec !== null && sec > 0};
 }
+/* Anthony, 6 Dec: the run-down between polls read wrong more often than right
+   (the real clock stops between plays), so the clock now shows only what the
+   feed says. The setting is gone; this stays a no-op for the timers that call it. */
 function tickClocks(){
-  if (!cfg.smooth) return;
+  return;
   var els = document.querySelectorAll('#live .clock[data-c]');
   for (var i = 0; i < els.length; i++){
     var el = els[i], st = CLK[el.getAttribute('data-c')];
@@ -6001,7 +6018,7 @@ function loadRoster(){
   fanNote('Loading your roster…');
 
   var ids = Object.create(null), starters = Object.create(null);
-  FAN.mine = []; FAN.owner = {}; FAN.team = {};
+  FAN.mine = []; FAN.matchBy = Object.create(null); FAN.owner = {}; FAN.team = {};
   return Promise.all(pick.map(function(l){
     // rosters give every team in the league, users give what they call themselves
     return Promise.all([
@@ -6533,7 +6550,11 @@ function applyPoints(got){
     var m = x.m, rows = x.rows;
     if (!rows) return;
     (function(){
-        // the head-to-head for the first league, for the bar across the top
+        /* Every league's head-to-head goes in the bar across the top: someone
+           with two teams saw only the first league's. */
+        if (!FAN.matchBy) FAN.matchBy = Object.create(null);
+        FAN.matchBy[m.league] = matchupOf(rows, m);
+        // the first league still drives the plays, the league ticker and the cards
         if (m === FAN.mine[0]){
           FAN.match = matchupOf(rows, m);
           FAN.others = otherMatchups(rows, m);
@@ -6695,6 +6716,19 @@ function scoreChips(m){
     '<span class="vs">vs</span>' + side(m.opp, m.opp ? !lead : false) + win;
 }
 
+/* One matchup per league this user plays in, first league first, each with
+   the league's name when there is more than one. */
+function fanMatches(){
+  var out = [], by = FAN.matchBy || {};
+  (FAN.mine || []).forEach(function(mm){
+    var x = mm.league === (FAN.mine[0] || {}).league ? FAN.match : by[mm.league];
+    if (!x || !x.me) return;
+    if (out.some(function(o){ return o.id === mm.league; })) return;
+    var lg = (FAN.leagues || []).filter(function(l){ return l.league_id === mm.league; })[0];
+    out.push({id:mm.league, m:x, lg:lg && lg.name});
+  });
+  return out;
+}
 function paintFanBar(){
   if (UFC) return;
   var el = document.getElementById('fanBar');
@@ -6702,7 +6736,11 @@ function paintFanBar(){
   var m = FAN.match;
   if (!cfg.fanBar || !m || !m.me){ el.hidden = true; fanRun = false; return; }
 
-  var items = [scoreChips(m)];
+  var items = [], ms = fanMatches();
+  ms.forEach(function(x){
+    items.push((ms.length > 1 && x.lg ? '<span class="lgtag">' + esc(shorten(x.lg, 18)) + '</span>' : '') + scoreChips(x.m));
+  });
+  if (!items.length) items.push(scoreChips(m));
   /* League mode turns the whole ticker over to the league: every matchup's
      score, then scoring plays from all ten teams rather than just the two. */
   if (cfg.fanLeague && FAN.others && FAN.others.length){
@@ -7119,6 +7157,8 @@ function fitSpot(box, cw, ch, gap){
    finish a pass — the offsets live here, keyed by game, and the rebuilt elements
    pick up where the old ones left off. */
 var TICK = Object.create(null), TICKERS = [], ticking = false, tickLast = 0;
+if (window.SBApp) document.body.classList.add('firetv');
+else if (window.matchMedia && matchMedia('(pointer:coarse)').matches) document.body.classList.add('touch');
 var STILL = window.matchMedia && window.matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 function collectTickers(){
@@ -8687,7 +8727,9 @@ function layBets(box, chips){
   box.innerHTML = rowsIdx.map(function(idx, r){
     if (!idx.length) return '<div class="brow"></div>';
     var unit = '<span class="bunit">' + idx.map(function(i){ return chips[i]; }).join('') + '</span>';
-    var rolls = !STILL && len[r] > full;
+    // with Reduce Motion on (common on iPads) it still has to move, or the end is
+    // cut off for good: it steps a page at a time instead of gliding
+    var rolls = len[r] > full;
     return '<div class="brow' + (rolls ? ' rolling' : '') + '"><div class="btrack">' + unit + (rolls ? unit : '') + '</div></div>';
   }).join('');
   var tracks = box.querySelectorAll('.btrack');
@@ -8699,7 +8741,21 @@ function layBets(box, chips){
     if (BROW.x[k] >= BROW.half[k]) BROW.x[k] = BROW.x[k] % BROW.half[k];
     t.style.transform = 'translateX(' + (-BROW.x[k]).toFixed(1) + 'px)';
   }
-  if ((BROW.els[0] || BROW.els[1]) && !BROW.run){ BROW.run = true; BROW.last = 0; requestAnimationFrame(betRoll); }
+  BROW.page = full;
+  if ((BROW.els[0] || BROW.els[1]) && !BROW.run){
+    BROW.run = true; BROW.last = 0;
+    if (STILL) BROW.timer = setInterval(betStep, 5000); else requestAnimationFrame(betRoll);
+  }
+}
+function betStep(){
+  if (!BROW.els[0] && !BROW.els[1]){ clearInterval(BROW.timer); BROW.run = false; return; }
+  for (var k = 0; k < 2; k++){
+    var t = BROW.els[k];
+    if (!t || !t.isConnected || !BROW.half[k]) continue;
+    BROW.x[k] += Math.max(80, (BROW.page || 600) * 0.6);
+    if (BROW.x[k] >= BROW.half[k]) BROW.x[k] -= BROW.half[k];
+    t.style.transform = 'translateX(' + (-BROW.x[k]).toFixed(1) + 'px)';
+  }
 }
 function betRoll(ts){
   if (!BROW.els[0] && !BROW.els[1]){ BROW.run = false; return; }
@@ -11157,11 +11213,8 @@ function ufCountdown(ms){
   if (h >= 24) return 'IN ' + Math.floor(h / 24) + 'D ' + (h % 24) + 'H';
   return 'IN ' + (h ? h + ':' + ('0' + m).slice(-2) : m) + ':' + ('0' + s).slice(-2);
 }
-function ufLiveClock(f){
-  var c = UF.clk[f.id];
-  if (!c || !c.dir || cfg.smooth === false || /end of|round end|between/i.test(f.detail)) return f.clock || '';
-  return ufClockTxt(Math.max(0, Math.min(300, c.s + c.dir * (Date.now() - c.at) / 1000)));
-}
+// the feed's clock only: no run-down between polls (see tickClocks)
+function ufLiveClock(f){ return f.clock || ''; }
 function ufStartTime(ms){
   return ms ? new Date(ms).toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'}) : '';
 }
@@ -11855,7 +11908,7 @@ function ufcBoot(){
   var sw = document.getElementById('sCfbBoard'); if (sw) sw.textContent = 'Switch to the NFL board';
   // the shared settings this board uses move onto its own tab
   var box = document.getElementById('ufMoved');
-  ['sScale', 'sInterval', 'sTickClock', 'sDelay', 'sDur', 'sMinShow', 'sSound'].forEach(function(id){
+  ['sScale', 'sInterval', 'sDelay', 'sDur', 'sMinShow', 'sSound'].forEach(function(id){
     var el = document.getElementById(id), lab = el && el.closest('label');
     if (lab) box.appendChild(lab);
   });
@@ -12053,7 +12106,7 @@ document.getElementById('sGvRestNow').addEventListener('click', function(){
   gvStop(true);
   gvNote(cfg.gvRestMode === 'off' ? 'Strip off — that is where it will land after each show.'
        : 'Set to ' + cfg.gvRest + ' at ' + (Number(cfg.gvRestBri) || 50) + '% — where it lands after each show.');
-}); bind('sTickClock','smooth','bool');
+});
 bind('sLiveOnly','liveOnly','bool');
 document.getElementById('sUser').value = cfg.sleeperUser || '';
 document.getElementById('sConnect').addEventListener('click', sleeperConnect);
@@ -12104,7 +12157,7 @@ var TIPS = {
   // board · layout
   sScale: 'How big the type on the cards is. Auto-fit measures the real cards and grows the scores until something would spill; the fixed sizes override that, and the biggest ones drop the records, the down-and-distance line and the timeout pips to make room.',
   sOrder: 'By kickoff keeps each game in the same place all afternoon, so you learn where to look. Most interesting first reshuffles as games heat up, which is livelier but moves things under you.',
-  sSpot: 'A spotlit game grows to four times its size where it sits. Auto picks up big moments on its own; manual only ever spotlights a card you click.',
+  sSpot: 'A spotlit game grows to four times its size where it sits. Auto picks up big moments on its own; manual only ever spotlights a card you click. Off keeps every card the same size.',
   sBetMode: 'For the single-game layout: the scoreboard on top with downs and field position, every bet on the game as a live meter (dials for yardage, bulbs for touchdowns, lights for parlays), your biggest parlay in a lit marquee, your fantasy players along the bottom, and a full-screen cash banner with a sound when a bet or a leg lands. Needs bets on the game; stays on until you turn it off.',
   sPrime: 'When only one game is live, split the screen: the card on the left, and a panel on the right with the plays as they happen, the drive, team totals and your fantasy starters.',
   sRecap: 'Once the last game is final, replace the empty board with the day in summary: how your matchup ended, how the bets did and the plays worth remembering.',
@@ -12148,7 +12201,6 @@ var TIPS = {
   sFav: 'Mark a team as your own: their card gets a gold edge and sorts first.',
   // board · feed
   sInterval: 'How often the scoreboard feed is polled. Faster is more current but hits ESPN harder; the board backs off automatically when requests start failing.',
-  sTickClock: 'Run the game clock down smoothly between polls instead of jumping every few seconds. Cosmetic only — the real clock still comes from the feed.',
   sDeep: 'The scoreboard feed carries scores and the clock, and nothing else. This asks ESPN for a second feed, one game at a time, and that is where the rest comes from: the down and distance, the field position bar, the live betting line, the win percentage, the play-by-play in single-game view, and a fix for when the scoreboard clock sticks. Switch it off and all of that leaves the cards straight away, leaving the score, the clock and the channel. It is also most of the board\u2019s network traffic, so off is much lighter. Games with a live bet on them are fetched either way, and a demo makes its own detail up, so this changes nothing there.',
   sDelay: 'Hold everything back by this many seconds to match a stream that runs behind, so the board never spoils a play. Also on the square-bracket keys, five seconds at a time.',
   sSyncTV: 'Measures the delay instead of guessing it. Press T \u2014 or this, or Play on the Fire TV remote \u2014 the moment a play ends on your television: the board knows when that play reached it, and the gap between the two is what it should be holding. It uses the game shown on its own, the pinned game, or the only game on; with several on and none picked it takes the newest play and names it, and warns if another game had a play at the same moment.',
