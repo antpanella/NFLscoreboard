@@ -1691,7 +1691,7 @@ body.ufc #bets{flex:none}
 
 /* Bump on every change. Shown on the start screen and in Settings so you can
    tell at a glance whether the browser is running the file you just uploaded. */
-var BUILD = 'build 2026-12-06q';
+var BUILD = 'build 2026-12-06r';
 
 /* One page, two leagues. ?league=cfb (college.html forwards there) makes this
    the Saturday Board: ESPN's college feed, its own settings, bets and
@@ -2376,8 +2376,8 @@ function parse(data){
       period: st.period || 0,
       clock: st.displayClock || '',
       date: ev.date,
-      net: comp.broadcast || (comp.broadcasts && comp.broadcasts[0] && comp.broadcasts[0].names &&
-            comp.broadcasts[0].names[0]) || '',
+      net: String(comp.broadcast || (comp.broadcasts && comp.broadcasts[0] && comp.broadcasts[0].names &&
+            comp.broadcasts[0].names[0]) || '').replace(/^fox$/i, 'FOX'),
       home: side(home), away: side(away),
       // ESPN does not always populate situation.possession; the team credited with
       // the last play is the next best signal for who has the ball
@@ -2664,6 +2664,19 @@ function side(c){
 /* ---------------- alerts ---------------- */
 /* "(Shotgun)", "(No Huddle, Shotgun)" and the like say how the offence lined
    up — noise on a banner. */
+/* The card's last-play slot is read from across the room: tacklers in brackets,
+   the pressure note and the "enforced at" clause push the actual result past
+   the two-line clamp, so the card drops them. The play log keeps the full text. */
+function cardText(t){
+  return String(t || '')
+    .replace(/\s*\[[^\]]*\]/g, '')
+    .replace(/\s*\((?:[A-Z][A-Za-z'-]*\.[A-Za-z'.-]+(?:\s+[A-Za-z'.-]+)*[;,]?\s*)+\)/g,
+             function(m){ return /kick|attempt|pass|run|good|fail|block/i.test(m) ? m : ''; })
+    .replace(/,?\s*enforced at [A-Z]{2,3} \d+/gi, '')
+    .replace(/,\s*(?:Center|Holder)-[A-Za-z'.-]+/g, '')
+    .replace(/\s{2,}/g, ' ').replace(/\s+([.,;])/g, '$1').trim();
+}
+var REALPLAY = {}, TVBREAK = /^(official timeout|timeout #?\d)/i;
 function cleanPlay(t){
   return String(t || '').replace(/^\s*\((?:no huddle|shotgun|pistol|under center)[^)]*\)\s*/i, '').trim();
 }
@@ -2686,7 +2699,13 @@ function ingest(data){
   var games = parse(data);
   if (CFB) cfbLearn(games);
   overlay(games);
-  games.forEach(function(g){ tidy(g); g.lastPlay = cleanPlay(g.lastPlay); });
+  games.forEach(function(g){
+    tidy(g); g.lastPlay = cleanPlay(g.lastPlay);
+    // "Official Timeout at 07:39." tells nobody anything: the card keeps the
+    // last real snap until play resumes.
+    if (g.lastPlay && !TVBREAK.test(g.lastPlay)) REALPLAY[g.id] = g.lastPlay;
+    g.cardPlay = g.lastPlay && TVBREAK.test(g.lastPlay) ? (REALPLAY[g.id] || '') : g.lastPlay;
+  });
   var wk = data && data.week && data.week.number;
   var sn = data && data.season;
   paintFanBar();
@@ -4511,7 +4530,7 @@ function fitRecap(el){
 var PLAYLOG = Object.create(null), PRIME_G = null;
 var LASTSIG = '', SKIPS = 0;
 function logPlay(g){
-  if (!g.lastPlay || /^official timeout/i.test(g.lastPlay)) return;      // TV breaks
+  if (!g.lastPlay || TVBREAK.test(g.lastPlay)) return;      // TV breaks
   var log = PLAYLOG[g.id] || (PLAYLOG[g.id] = []);
   var id = String(g.lastPlayId || g.lastPlay);
   if (log.some(function(p){ return p.id === id; })) return;
@@ -4980,8 +4999,9 @@ function leadersRow(g){
 }
 function lastPlayRow(g){
   if (cfg.breakLeaders !== false && g.leaders && g.leaders.length && (g.held || atBreak(g))) return leadersRow(g);
-  if (!g.lastPlay) return '<div class="lp"></div>';
-  return '<div class="lp"><b>Last play</b>' + esc(g.lastPlay) + '</div>';
+  var t = g.cardPlay !== undefined ? g.cardPlay : g.lastPlay;
+  if (!t) return '<div class="lp"></div>';
+  return '<div class="lp"><b>Last play</b>' + esc(cardText(t)) + '</div>';
 }
 
 /* Cards move around when they are ranked by drama, which makes a score you were
