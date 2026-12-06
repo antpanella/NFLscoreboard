@@ -428,7 +428,13 @@ body.betmoding #bets{display:none}
 /* Team stats: three even columns, each one centred (away · stat · home) */
 .pside table.ts{table-layout:fixed}
 .pside table.ts td.n,.pside table.ts th{text-align:center;width:28%}
-.pside table.ts td.k{text-align:center;padding:0 .4em;width:44%}
+.pside table.ts td.k{text-align:center;padding:0 .4em;width:44%;color:#C9D6CC;font-weight:600}
+.pside table.ts td.n{font-size:1.2em;color:#fff}
+.pside table.ts td{padding:calc(.06 * var(--pu)) 0}
+.pside table.ts tr.sbr td{padding:0 0 calc(.12 * var(--pu))}
+.pside table.ts .sb{display:flex;height:calc(.34 * var(--pu));margin:0;border-radius:calc(.11 * var(--pu));overflow:hidden;background:rgba(255,255,255,.1)}
+.pside table.ts .sb i{display:block;height:100%} .pside table.ts .sb i:last-child{flex:1}
+.pside table.ts .sb i:first-child{box-shadow:inset -2px 0 0 #0A1410}
 .pside .fp2 td.n{color:#fff}
 .pside .who{display:flex;flex-wrap:wrap;gap:.25em 1.1em}
 .pside .who span{white-space:nowrap}
@@ -1810,7 +1816,7 @@ body.ufc #bets{flex:none}
 
 /* Bump on every change. Shown on the start screen and in Settings so you can
    tell at a glance whether the browser is running the file you just uploaded. */
-var BUILD = 'build 2026-12-06zr';
+var BUILD = 'build 2026-12-06zs';
 
 /* One page, two leagues. ?league=cfb (college.html forwards there) makes this
    the Saturday Board: ESPN's college feed, its own settings, bets and
@@ -5132,13 +5138,30 @@ function primeSide(g, W, H){
 
   var ts = d.tstats, A = g.away.abbr, Hh = g.home.abbr;
   if (ts && ts[A] && ts[Hh]){
-    var rows = [['totalYards','Total yards'],['netPassingYards','Passing'],['rushingYards','Rushing'],
-                ['firstDowns','First downs'],['thirdDownEff','3rd down'],['turnovers','Turnovers'],
-                ['possessionTime','Possession']];
+    /* Anthony, 6 Dec: team stats in the single-game view, read like the TV's:
+       each row a bar split in the two teams' colours by their share. */
+    var rows = [['totalYards','Total yards'],['possessionTime','Possession'],['turnovers','Turnovers'],
+                ['thirdDownEff','3rd down'],['netPassingYards','Passing'],['rushingYards','Rushing'],
+                ['firstDowns','First downs']];
+    // the brighter of each team's two colours: navy on the dark panel disappears
+    var lum = function(h){ h = String(h || '').replace(/^#/, ''); if (h.length !== 6) return 0;
+      var c = [0, 2, 4].map(function(i){ return parseInt(h.substr(i, 2), 16) / 255; }); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
+    var vis = function(t){ var c = t.color, a = t.alt; return '#' + String(lum(c) < .14 && lum(a) > lum(c) ? a : c).replace(/^#/, ''); };
+    var tca = vis(g.away), tcb = vis(g.home);
+    if (tca === tcb) tcb = '#E8EFE9';
+    var num = function(k, v){
+      v = String(v || '').trim();
+      if (k === 'possessionTime'){ var m = /(\d+):(\d+)/.exec(v); return m ? +m[1] * 60 + +m[2] : 0; }
+      if (k === 'thirdDownEff'){ var e = /(\d+)-(\d+)/.exec(v); return e && +e[2] ? +e[1] / +e[2] : 0; }
+      return parseFloat(v) || 0;
+    };
     var body = rows.filter(function(r){ return ts[A][r[0]] || ts[Hh][r[0]]; }).map(function(r){
-      var cut = {possessionTime:1, thirdDownEff:2, firstDowns:3, rushingYards:4, netPassingYards:5}[r[0]];
-      return '<tr' + (cut ? ' data-cut="' + cut + '"' : '') + '><td class="n">' + esc(ts[A][r[0]] || '-') + '</td><td class="k">' + r[1] +
-             '</td><td class="n">' + esc(ts[Hh][r[0]] || '-') + '</td></tr>';
+      var cut = {firstDowns:1, rushingYards:2, netPassingYards:3, thirdDownEff:4}[r[0]];
+      var va = num(r[0], ts[A][r[0]]), vb = num(r[0], ts[Hh][r[0]]), sh = va + vb > 0 ? va / (va + vb) * 100 : 50;
+      var bar = '<span class="sb"><i style="width:' + sh.toFixed(1) + '%;background:' + tca + '"></i><i style="background:' + tcb + '"></i></span>';
+      var ct = cut ? ' data-cut="' + cut + '"' : '';
+      return '<tr' + ct + '><td class="n">' + esc(String(ts[A][r[0]] || '-').trim()) + '</td><td class="k">' + r[1] +
+             '</td><td class="n">' + esc(String(ts[Hh][r[0]] || '-').trim()) + '</td></tr><tr class="sbr"' + ct + '><td colspan="3">' + bar + '</td></tr>';
     }).join('');
     if (body) out.push('<section><h3>Team stats</h3><table class="ts">' +
       '<tr><th>' + esc(A) + '</th><th></th><th>' + esc(Hh) + '</th></tr>' + body + '</table></section>');
@@ -7437,14 +7460,17 @@ function fitSide(box){
   }
   // the plays are what this view is for: before a list shorter than four, the
   // team stats give up their minor rows (possession, 3rd down, first downs...)
+  // Anthony asked for the team stats here (6 Dec): the play list now goes down
+  // to two before the stats lose rows, and yards, possession, turnovers, 3rd
+  // down and passing stay until the list is down to its latest play
+  var over = function(){ return el.scrollHeight > el.clientHeight + 1; };
+  var cutRows = function(c){ var tr = el.querySelectorAll('tr[data-cut="' + c + '"]'); for (var q = 0; q < tr.length; q++) tr[q].remove(); };
   var pl = el.querySelectorAll('.pl');
-  for (var k = pl.length - 1; k > Math.min(3, pl.length - 1) && el.scrollHeight > el.clientHeight + 1; k--) pl[k].remove();
-  for (var c = 1; c <= 5 && el.scrollHeight > el.clientHeight + 1; c++){
-    var tr = el.querySelectorAll('tr[data-cut="' + c + '"]');
-    for (var q = 0; q < tr.length; q++) tr[q].remove();
-  }
+  for (var k = pl.length - 1; k > Math.min(1, pl.length - 1) && over(); k--) pl[k].remove();
+  for (var c = 1; c <= 2 && over(); c++) cutRows(c);
   pl = el.querySelectorAll('.pl');
-  for (k = pl.length - 1; k > 0 && el.scrollHeight > el.clientHeight + 1; k--) pl[k].remove();
+  for (k = pl.length - 1; k > 0 && over(); k--) pl[k].remove();
+  for (c = 3; c <= 5 && over(); c++) cutRows(c);
   rollPlays(el);
 }
 /* Plays cut off at their last line scroll the rest into view instead: hold,
