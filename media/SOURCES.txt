@@ -1,2 +1,2 @@
-fahhh.mp3: the "Fahhh" meme sound, from https://soundboardguys.com/sound/fahhh (added at the owner's request as the default bust sound; until it is here the board plays its own sad trombone).
+fahhh.mp3: the "Fahhh" meme sound, from https://soundboardguys.com/sound/fahhh (added at the owner's request as the default bust sound).
 awake.mp4: a silent one-pixel loop made for the keep-awake fallback.
