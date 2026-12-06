@@ -60,6 +60,11 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
 #leagues button{min-width:13em;padding:1.1em 1.6em;border:2px solid var(--line);border-radius:8px;background:var(--turf);
   font-size:clamp(1.1rem,2.2vw,1.6rem);font-weight:700;line-height:1.2}
 #leagues button small{display:block;font-weight:500;font-size:.62em;color:var(--sideline);margin-top:.35em}
+#leagues button .st{display:block;font-weight:600;font-size:.6em;color:var(--sideline);margin-top:.5em;letter-spacing:.01em}
+#leagues button.today .st{color:var(--chalk)}
+#leagues button.on .st{color:var(--live,#3DDC84)}
+#leagues button.on .st::before{content:'';display:inline-block;width:.55em;height:.55em;border-radius:50%;
+  background:var(--live,#3DDC84);margin-right:.4em;vertical-align:.05em}
 #leagues button:hover,#leagues button:focus-visible,#leagues button.tvc{border-color:var(--flag)}
 /* the board used last is only marked, so the remote's cursor is the one ring on screen */
 #leagues button.last small::after{content:' \00B7  last used';color:var(--flag)}
@@ -692,6 +697,9 @@ body.phone>*:not(#phone){display:none !important}
 #phone.remote #panel{position:static;transform:none;width:auto;height:auto;max-height:none;overflow:visible;
   box-shadow:none;background:none;padding:0}
 #phone.remote #sClose,#phone.remote #ptabs button[data-tab="system"]{display:none}
+/* ten sections don't fit across a phone: two rows beat a strip you have to swipe */
+#phone.remote #ptabs{flex-wrap:wrap;overflow:visible}
+#phone.remote #ptabs button{padding:.45em .5em}
 #phone.remote .tvonly{display:block}
 #phone.remote .tvqr{display:none}
 #phone.remote #phoneQR,#phone.remote #sQRToken,#phone.remote #qrNote,#phone.remote label:has(#sQRToken),
@@ -1606,7 +1614,7 @@ body.ufc #bets{flex:none}
 
 /* Bump on every change. Shown on the start screen and in Settings so you can
    tell at a glance whether the browser is running the file you just uploaded. */
-var BUILD = 'build 2026-12-06g';
+var BUILD = 'build 2026-12-06h';
 
 /* One page, two leagues. ?league=cfb (college.html forwards there) makes this
    the Saturday Board: ESPN's college feed, its own settings, bets and
@@ -12012,10 +12020,50 @@ if (UFC) ufcBoot();
    gets its own mode adds one line here. A link that names a league
    (?league=cfb), a self-update and the phone pages go straight in. */
 var LEAGUES = [
-  {id:'nfl', name:'NFL', sub:'Sunday Board'},
-  {id:'cfb', name:'College football', sub:'Saturday Board'},
-  {id:'ufc', name:'UFC', sub:'Fight Night'}
+  {id:'nfl', name:'NFL', sub:'Sunday Board', feed:'football/nfl/scoreboard?limit=100'},
+  {id:'cfb', name:'College football', sub:'Saturday Board', feed:'football/college-football/scoreboard'},
+  {id:'ufc', name:'UFC', sub:'Fight Night', feed:'mma/ufc/scoreboard'}
 ];
+/* What each board has on right now, under its name on the picker: "4 live",
+   "13 games today · 1:00 PM", or the next day it has anything. One scoreboard
+   call each, once, when the picker shows; nothing if a feed doesn't answer. */
+function pickStatus(btn, feed){
+  var el = document.createElement('span'); el.className = 'st'; btn.appendChild(el);
+  fetch('https://site.api.espn.com/apis/site/v2/sports/' + feed + (feed.indexOf('?') < 0 ? '?' : '&') + '_=' + Date.now(), {cache:'no-store'})
+    .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(function(d){
+      var ev = (d && d.events) || [], now = Date.now(), live = 0, today = [], later = [];
+      var dayOf = function(t){ var x = new Date(t); return x.getFullYear() + '-' + x.getMonth() + '-' + x.getDate(); };
+      var todayKey = dayOf(now);
+      ev.forEach(function(e){
+        var st = (e.status && e.status.type && e.status.type.state) ||
+          (e.competitions && e.competitions[0] && e.competitions[0].status && e.competitions[0].status.type.state) || 'pre';
+        // a fight card is one event: it is live while any of its fights is
+        if (e.competitions && e.competitions.some(function(c){ return c.status && c.status.type && c.status.type.state === 'in'; })) st = 'in';
+        var t = new Date(e.date).getTime();
+        if (st === 'in') live++;
+        else if (st === 'pre' && dayOf(t) === todayKey) today.push(t);
+        else if (st === 'pre' && t > now) later.push(t);
+      });
+      var hm = function(t){ return new Date(t).toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'}); };
+      var unit = feed.indexOf('mma') === 0 ? ['card', 'cards'] : ['game', 'games'];
+      var txt = '';
+      if (live){
+        txt = (unit[0] === 'card' ? 'On now' : live + ' live') +
+          (today.length ? ' \u00b7 ' + today.length + ' more today' : '');
+        btn.classList.add('on');
+      } else if (today.length){
+        today.sort(function(a, b){ return a - b; });
+        txt = today.length + ' ' + unit[today.length === 1 ? 0 : 1] + ' today \u00b7 ' + hm(today[0]);
+        btn.classList.add('today');
+      } else if (later.length){
+        later.sort(function(a, b){ return a - b; });
+        txt = 'Next: ' + new Date(later[0]).toLocaleDateString('en-US', {weekday:'short', month:'numeric', day:'numeric'});
+      } else txt = 'Nothing scheduled';
+      el.textContent = txt;
+    })
+    .catch(function(){ el.remove(); });
+}
 (function(){
   var gate = document.getElementById('gate'), auto = '';
   try { auto = sessionStorage.getItem('sundayBoardAuto') || ''; } catch(e){}
@@ -12032,6 +12080,10 @@ var LEAGUES = [
       '<small>' + esc(l.sub) + '</small></button>';
   }).join('');
   gate.insertBefore(box, document.getElementById('start'));
+  LEAGUES.forEach(function(l){
+    var b = box.querySelector('button[data-lg="' + l.id + '"]');
+    if (b && l.feed) pickStatus(b, l.feed);
+  });
   box.addEventListener('click', function(e){
     var b = e.target.closest && e.target.closest('button[data-lg]'); if (!b) return;
     var id = b.getAttribute('data-lg');
