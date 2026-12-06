@@ -1691,7 +1691,7 @@ body.ufc #bets{flex:none}
 
 /* Bump on every change. Shown on the start screen and in Settings so you can
    tell at a glance whether the browser is running the file you just uploaded. */
-var BUILD = 'build 2026-12-06u';
+var BUILD = 'build 2026-12-06v';
 
 /* One page, two leagues. ?league=cfb (college.html forwards there) makes this
    the Saturday Board: ESPN's college feed, its own settings, bets and
@@ -3311,17 +3311,27 @@ function paintBetScreen(){
   // the room: settled money (or a won-lost record), best first
   var ppl = {};
   bets.forEach(function(b){
-    var w = bsWho(b), st = betState(b).state, p = ppl[w] || (ppl[w] = {net:0, w:0, l:0, live:0});
+    var bs = betState(b), st = bs.state, w = bsWho(b), p = ppl[w] || (ppl[w] = {net:0, w:0, l:0, live:0, up:0, dn:0});
     if (st === 'won'){ p.w++; p.net += betPays(b) - (b.stake || 0); }
     else if (st === 'lost'){ p.l++; p.net -= (b.stake || 0); }
-    else if (st === 'live' || st === 'pending') p.live++;
+    else if (st === 'live' || st === 'pending'){
+      p.live++;
+      // how the open ones stand right now: a ticket is up only while every
+      // open leg is, and down as soon as one is
+      var tones = b.legs.map(function(l, i){ var x = bs.legs[i]; return x.state === 'live' ? bsLeg(l, x).tone : ''; })
+                        .filter(function(t){ return t; });
+      if (tones.indexOf('bad') >= 0) p.dn++;
+      else if (tones.length && tones.every(function(t){ return t === 'good'; })) p.up++;
+    }
   });
-  var names = Object.keys(ppl).sort(function(a, b){ return (ppl[b].net - ppl[a].net) || ((ppl[b].w - ppl[b].l) - (ppl[a].w - ppl[a].l)); });
+  var names = Object.keys(ppl).sort(function(a, b){ return (ppl[b].net - ppl[a].net) || ((ppl[b].w - ppl[b].l) - (ppl[a].w - ppl[a].l)) || ((ppl[b].up - ppl[b].dn) - (ppl[a].up - ppl[a].dn)); });
   var money_ = !!cfg.betMoney && bets.some(function(b){ return b.stake; });
   var lb = '<div class="bx lb"><h3>THE ROOM</h3>' + names.slice(0, 6).map(function(n){
     var p = ppl[n], v = money_ ? (p.net > 0 ? '+' : '') + money(p.net) : p.w + '–' + p.l;
     var cls = money_ ? (p.net > 0 ? 'up' : p.net < 0 ? 'dn' : '') : (p.w > p.l ? 'up' : p.l > p.w ? 'dn' : '');
-    return '<div><span>' + esc(n) + (p.live ? ' <small>' + p.live + ' live</small>' : '') + '</span><span class="' + cls + '">' + esc(v) + '</span></div>';
+    var now = p.up || p.dn ? ' <small>' + (p.up ? '<b class="up">' + p.up + ' up</b>' : '') + (p.up && p.dn ? ' · ' : '') + (p.dn ? '<b class="dn">' + p.dn + ' down</b>' : '') + '</small>' :
+              p.live ? ' <small>' + p.live + ' live</small>' : '';
+    return '<div><span>' + esc(n) + now + '</span><span class="' + cls + '">' + esc(v) + '</span></div>';
   }).join('') + '</div>';
   var fd = BSLOG.length ? '<div class="bx fd"><h3>JUST HAPPENED</h3>' + BSLOG.slice(0, 4).map(function(e){
     return '<div>' + (e.won ? '<b>' + esc(e.txt) + '</b>' : '<s>' + esc(e.txt) + '</s>') + '</div>';
