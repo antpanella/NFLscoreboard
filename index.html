@@ -988,11 +988,15 @@ body.betscr #ufc,body.betscr #live,body.betscr #empty,body.betscr #alsolive,body
 /* a chip with a meter takes the tile's width: text on top, a thick bar under it */
 #betscr .ch.hasm,#betscr .bsg.few .ch{display:block;width:100%;white-space:normal}
 #betscr .ch.hasm i,#betscr .bsg.few .ch i{white-space:normal}
-#betscr .ch.hasm .mw{display:flex;align-items:center;gap:.45em;margin-top:.2em}
-#betscr .ch.hasm .mt{flex:1 1 auto;width:auto;height:.8em;margin:0;border-radius:.4em;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+#betscr .ch.hasm .mw{display:flex;width:100%;align-items:center;gap:.45em;margin-top:.2em}
+#betscr .ch.hasm .mt{display:block;flex:1 1 0;min-width:3em;width:auto;height:.8em;margin:0;border-radius:.4em;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
 #betscr .ch.hasm .mt i{border-radius:.4em}
 #betscr .ch.hasm .mv{font-size:1em;flex:none}
 #betscr .mv small{font-size:.75em;opacity:.7;font-weight:600}
+#betscr .lgl{display:block;margin-top:.25em;font-weight:700}
+#betscr .lgl.ok{color:var(--live)} #betscr .lgl.ok .mt i{background:var(--live)}
+#betscr .lgl.no{color:#FF7A6E;opacity:.85}
+#betscr .lgl .kk{display:inline;margin:0}
 #betscr .kk{display:block;margin-top:.15em;font-size:.85em;color:var(--sideline);font-weight:700}
 #betscr .mt i{display:block;height:100%;background:var(--flag);border-radius:.25em}
 #betscr .ch.good .mt i,#betscr .l.h .mt i{background:var(--live)}
@@ -1756,7 +1760,7 @@ body.ufc #bets{flex:none}
 
 /* Bump on every change. Shown on the start screen and in Settings so you can
    tell at a glance whether the browser is running the file you just uploaded. */
-var BUILD = 'build 2026-12-06zm';
+var BUILD = 'build 2026-12-06zn';
 
 /* One page, two leagues. ?league=cfb (college.html forwards there) makes this
    the Saturday Board: ESPN's college feed, its own settings, bets and
@@ -3426,10 +3430,20 @@ function paintBetScreen(){
         // a parlay: where the whole ticket stands, and the leg in this game that's still open
         var open = legs.filter(function(x){ return x.s.state === 'live' || x.s.state === 'pending'; })[0];
         label = betName(b);
-        var ov = open ? bsLeg(open.l, open.s) : null;
-        txt = bs.state === 'lost' ? 'busted' : bs.state === 'won' ? '✓ cashed' : bs.hit + '/' + bs.n + (open ? ' · ' + legShort(open.l) + (ov.t && ov.pct == null ? ' ' + ov.t : '') : '');
-        meter = bs.state === 'live' || bs.state === 'pending' ? bsMeter(ov) : '';
-        if (open && !meter && open.s.g && open.s.g.state === 'pre' && open.s.g.date) meter = '<span class="kk">kicks ' + esc(kickoff(open.s.g.date)) + '</span>';
+        /* Every leg in this game, one line each: a hit stays (green tick, full
+           bar), a miss stays (red cross), a live one has its meter. Before, a
+           leg vanished from its tile the moment it hit (Anthony, 6 Dec). */
+        txt = bs.state === 'lost' ? 'busted' : bs.state === 'won' ? '✓ cashed' : bs.hit + '/' + bs.n;
+        meter = legs.map(function(x){
+          var lv = bsLeg(x.l, x.s), nm = esc(legShort(x.l)), st = x.s.state;
+          if (st === 'won') return '<span class="lgl ok">✓ ' + nm + '<span class="mw"><span class="mt"><i style="width:100%"></i></span>' +
+            (x.l.type === 'prop' && x.s.cur != null ? '<b class="mv">' + esc(String(x.s.cur)) + '<small> / ' + esc(String(x.l.side === 'over' ? Math.floor(x.l.line) + 1 : x.l.line)) + '</small></b>' : '') + '</span></span>';
+          if (st === 'lost') return '<span class="lgl no">✗ ' + nm + '</span>';
+          if (st === 'push') return '<span class="lgl">' + nm + ' · push</span>';
+          if (lv.pct != null) return '<span class="lgl">' + nm + bsMeter(lv) + '</span>';
+          var g0 = x.s.g, when = g0 && g0.state === 'pre' && g0.date ? ' <span class="kk">kicks ' + esc(kickoff(g0.date)) + '</span>' : (lv.t ? ' <i>' + esc(lv.t) + '</i>' : '');
+          return '<span class="lgl">' + nm + when + '</span>';
+        }).join('');
         tone = bs.state === 'lost' ? 'bad' : bs.state === 'won' ? 'good' : (bs.n - bs.hit === 1 ? 'sweat' : open ? bsLeg(open.l, open.s).tone : '');
       } else {
         label = legShort(mine.l);
@@ -6275,6 +6289,10 @@ function shortName(n){
   var parts = s.split(/\s+/);
   if (parts.length < 2) return s;
   var first = parts[0].replace(/\./g, '');
+  // "Amon Ra St. Brown" is A. St. Brown: from a surname particle on, it is all surname
+  for (var i = 2; i < parts.length - 1; i++){
+    if (/^(st\.?|saint|van|von|der|den|de|da|del|della|di|du|la|le|ter|ten)$/i.test(parts[i])) return first.charAt(0) + '. ' + parts.slice(i).join(' ');
+  }
   return first.charAt(0) + '. ' + parts.slice(1).join(' ');
 }
 var POS_ORDER = {QB:1, RB:2, WR:3, TE:4, K:5, DEF:6};
