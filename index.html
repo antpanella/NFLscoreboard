@@ -975,6 +975,15 @@ body.betscr #ufc,body.betscr #live,body.betscr #empty,body.betscr #alsolive,body
 #betscr .fd{flex:1 1 auto;min-height:0}
 #betscr .fd div{font-size:.92em;line-height:1.3;white-space:nowrap;overflow:hidden}
 #betscr .fd b{color:var(--live)} #betscr .fd s{color:#FF7A6E;text-decoration:none;font-weight:700}
+#betscr .bsjoin{margin:auto;max-width:34em;text-align:center;display:flex;flex-direction:column;gap:.6em;padding:1em}
+#betscr .bsjoin h2{margin:0;font-size:1.6em;font-weight:800;color:var(--flag)}
+#betscr .bsjoin p{margin:0;font-size:1.1em;line-height:1.35}
+#betscr .bsjoin .sub{font-size:.9em;color:var(--sideline)}
+#betscr .bsjrow{display:flex;gap:.5em;justify-content:center}
+#betscr .bsjrow input{font:inherit;font-size:1.2em;width:9em;padding:.25em .5em;border-radius:.25em;border:1px solid var(--line);background:#0b1510;color:var(--chalk);text-align:center;letter-spacing:.08em}
+#betscr .bsjbtn{font:inherit;font-size:1.1em;font-weight:800;padding:.25em 1em;border-radius:.25em;border:0;background:var(--flag);color:#111;cursor:pointer}
+#betscr .bsjbtn.alt{background:transparent;color:var(--sideline);border:1px solid var(--line);font-size:.9em}
+#betscr .bsjoin a,.claudeslip{color:var(--flag)}
 #betscr .none{margin:auto;color:var(--sideline);font-size:1.2em;text-align:center}
 
 body.primeon #upcoming .items{max-height:calc(1.2 * var(--su))}
@@ -1573,9 +1582,9 @@ body.ufc #bets{flex:none}
     <div><b>Parlay</b><code>Parlay: BUF ML + Allen o1.5 pass TDs $10 +260</code><code>SGP (3 legs) BUF -3.5 + Allen o249.5 pass yds + Cook anytime TD $5 +800</code></div>
   </div>
   </details>
-  <label><button id="sShot" type="button" style="border:1px solid var(--line);background:var(--turf);padding:.3em 1em;border-radius:2px;font-weight:600;white-space:nowrap">Add from screenshot</button>
+  <label><a id="sShot" class="claudeslip" href="https://claude.ai/new" target="_blank" rel="noopener" style="display:inline-block;border:1px solid var(--line);background:var(--turf);padding:.3em 1em;border-radius:2px;font-weight:600;white-space:nowrap;text-decoration:none">Bet slip screenshot &rarr; Claude</a>
     <input type="file" id="sShotFile" accept="image/*" multiple hidden></label>
-  <p class="note" style="margin:.2rem 0 .4rem">Screenshots of DraftKings’ My Bets, with a parlay’s legs showing. Read on this device; the picture goes nowhere.</p>
+  <p class="note" style="margin:.2rem 0 .4rem">Opens a Claude chat with the board’s bet rules already typed in (they’re copied too, in case). Attach your slip screenshot, send, and paste Claude’s reply below. Needs a Claude account.</p>
   <div id="shotNote" class="note" style="margin:.2rem 0 .4rem" hidden></div>
   <textarea id="sBetText" rows="4" style="width:100%;background:var(--turf);color:var(--chalk);border:1px solid var(--line);padding:.4em .5em;font:inherit;font-size:.95rem;border-radius:2px"></textarea>
   <div id="betPreview" class="note" style="margin:.3rem 0"></div>
@@ -1707,7 +1716,7 @@ body.ufc #bets{flex:none}
 
 /* Bump on every change. Shown on the start screen and in Settings so you can
    tell at a glance whether the browser is running the file you just uploaded. */
-var BUILD = 'build 2026-12-06z';
+var BUILD = 'build 2026-12-06za';
 
 /* One page, two leagues. ?league=cfb (college.html forwards there) makes this
    the Saturday Board: ESPN's college feed, its own settings, bets and
@@ -3235,18 +3244,80 @@ function bsSideKey(leg, g){
   if (leg.type === 'ml' || leg.type === 'spread') return 'team:' + (betSide(leg, g) || leg.team);
   return null;
 }
+/* The Bets screen with nothing on it says how to get bets here: the host adds
+   them from a phone, and anyone else joins the group with the friends' code
+   (the one under the QR on the host's board), which needs nothing but this box. */
+/* A Claude chat that reads a sportsbook slip screenshot and writes the lines
+   this box parses: the link opens claude.ai with the rules typed in (and puts
+   the same prompt on the clipboard, in case the prefill doesn't take), so all
+   that's left is attaching the screenshot. Needs the person's own Claude login. */
+var SLIP_PROMPT = [
+  'Turn the sportsbook bet slip in my screenshot (I\u2019m attaching it) into text for my sports board. Reply with ONLY the bet lines in one code block.',
+  'Rules:',
+  '- One bet per line. A parlay or SGP is one line with the legs joined by " + ", optional prefix "SGP (3 legs)". Odds and stake go at the end if shown: +475 $10',
+  '- Football: KC ML / LAR +3.5 / J. Downs 50+ rec yds / K. Walker under 70.5 rush yds / R. Rice anytime TD / K. Walker first TD. Team abbreviations, Washington is WSH.',
+  '- A game total MUST name both teams: KC/LAR o44.5 (a bare "Over 44.5" is rejected and breaks a parlay).',
+  '- College: ESPN abbreviation or school name (Miami FL -3), never a mascot two schools share.',
+  '- UFC, pick first: Adesanya ML / Adesanya by KO/TKO, by submission, by decision / Adesanya R2 / Adesanya/Kopylov o2.5 rounds / Adesanya/Kopylov goes the distance.',
+  '- Full player names when two could be confused.',
+  'Example:', 'KC ML -113 $10', 'SGP (3 legs) K. Walker anytime TD + Kyren Williams 3+ receptions + KC/LAR o44.5 +475 $10'
+].join('\n');
+function slipLink(){ return 'https://claude.ai/new?q=' + encodeURIComponent(SLIP_PROMPT); }
+document.addEventListener('click', function(e){
+  var a = e.target && e.target.closest && e.target.closest('a.claudeslip');
+  if (!a) return;
+  a.href = slipLink();
+  try { if (navigator.clipboard) navigator.clipboard.writeText(SLIP_PROMPT); } catch(x){}
+}, true);
+function paintBetJoin(box){
+  var host = !!cfg.goveeKey, joined = isGuest() && syncOn();
+  var k = (host ? 'h' : joined ? 'g:' + cfg.guestCode : 'n') + ':' + LG;
+  if (box.getAttribute('data-k') === k) return;        // don't wipe a code being typed
+  box.setAttribute('data-k', k);
+  box.style.fontSize = '';
+  var body = host
+    ? '<p>No bets on today’s games yet. Add them from your phone, and the whole room’s bets show up here game by game.</p>' +
+      '<p class="sub">Friends can add theirs too: Settings → Bets → <b>Let friends add bets</b> puts a code and QR on this board.</p>'
+    : joined
+      ? '<p>You’re in the group with code <b>' + esc(cfg.guestCode) + '</b>. Bets show here as soon as anyone adds one.</p>' +
+        '<p class="sub" id="bsJoinNote">' + esc(SYNCNOTE) + '</p><p class="sub"><button class="bsjbtn alt" id="bsLeave">Use a different code</button></p>'
+      : '<p>Watching with friends? Type the group’s code to see everyone’s bets here.</p>' +
+        '<form id="bsJoinF" class="bsjrow"><input id="bsCode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Group code" maxlength="24">' +
+        '<button class="bsjbtn" type="submit">Join</button></form>' +
+        '<p class="sub">The code is under the QR on the host’s board (Settings → Bets → <b>Let friends add bets</b>). Scanning that QR with this device’s camera works too.</p>' +
+        '<p class="sub" id="bsJoinNote"></p>' +
+        '<p class="sub"><a class="claudeslip" href="https://claude.ai/new" target="_blank" rel="noopener">Got a slip screenshot? Have Claude turn it into bet text &rarr;</a></p>';
+  box.innerHTML = '<div class="bsjoin"><h2>Everyone’s bets, game by game</h2>' + body + '</div>';
+}
+document.addEventListener('submit', function(e){
+  if (!e.target || e.target.id !== 'bsJoinF') return;
+  e.preventDefault();
+  var v = String(document.getElementById('bsCode').value || '').trim();
+  if (!v) return;
+  cfg.guestCode = v; cfg.betSync = true; save();
+  var cb = document.getElementById('sBetSync'); if (cb) cb.checked = true;
+  syncNote('Joining\u2026');
+  SYNC.base = null; startSync(); redraw();
+});
+document.addEventListener('click', function(e){
+  if (!e.target || e.target.id !== 'bsLeave') return;
+  cfg.guestCode = ''; save(); SYNC.base = null; redraw();
+});
 function paintBetScreen(){
   var box = document.getElementById('betscr'), tabs = document.getElementById('scrTabs');
   var games = UFC ? bsFights() : (window.__games || []).slice(), bets = bsBets();
   var withBets = games.filter(function(g){ return gameBets(g).some(function(b){ return betLeague(b) === LG; }); });
-  tabs.hidden = !withBets.length;
+  /* The tabs show whenever there is a slate, not only once this device has bets:
+     a friend's iPad that had never been paired had no way to find the screen. */
+  var slate = games.length > 0;
+  tabs.hidden = !slate;
   // the timer flips the screen; any switch by hand restarts its count
   if (withBets.length && +cfg.scrRot > 0 && Date.now() - SCRAT > cfg.scrRot * 1000){
     // flipped here, not in cfg: the synced setting would flip it straight back
     SCRAT = Date.now(); SCRFLIP = !SCRFLIP;
   }
   if (!(+cfg.scrRot > 0)) SCRFLIP = false;
-  var on = !!withBets.length && ((cfg.screen === 'bets') !== SCRFLIP);
+  var on = slate && ((cfg.screen === 'bets') !== (withBets.length ? SCRFLIP : false));
   [].forEach.call(tabs.querySelectorAll('.scrt'), function(t){ t.classList.toggle('on', t.getAttribute('data-s') === (on ? 'bets' : 'scores')); });
   document.body.classList.toggle('betscr', on);
   box.hidden = !on;
@@ -3265,7 +3336,9 @@ function paintBetScreen(){
     if (BSLOG.length > 6) BSLOG.length = 6;
   }
   BSPREV = now;
-  if (!on){ box.innerHTML = ''; return; }
+  if (!on){ box.innerHTML = ''; box.removeAttribute('data-k'); return; }
+  if (!withBets.length){ paintBetJoin(box); return; }
+  box.removeAttribute('data-k');
 
   var rank = function(g){ return g.state === 'in' ? 0 : g.state === 'pre' ? 1 : 2; };
   withBets.sort(function(a, b){ return (rank(a) - rank(b)) || byKick(a, b); });
@@ -7414,8 +7487,11 @@ function syncOn(){ return !!(cfg.betSync && cfg.goveeUrl && (cfg.goveeKey || cfg
 function betToken(){ return cfg.goveeKey || cfg.guestCode; }
 function isGuest(){ return !cfg.goveeKey && !!cfg.guestCode; }
 function mineBet(b){ return !isGuest() || (b.by || '') === (cfg.myName || '').trim(); }
+var SYNCNOTE = '';
 function syncNote(t){
+  SYNCNOTE = t;
   var el = document.getElementById('betSyncNote'); if (el) el.textContent = t;
+  var jn = document.getElementById('bsJoinNote'); if (jn) jn.textContent = t;
   if (/could not|refused|says|said|switched off/i.test(t)) flog('relay', {bets:t});
 }
 function betKey(b){ return JSON.stringify({s:b.src, st:b.stake, o:b.odds, l:b.legs, by:b.by || ''}); }
@@ -11943,7 +12019,8 @@ function paintPhoneQR(){
 })(); bind('sBetAlerts','betAlerts','bool'); bind('sBetMoney','betMoney','bool');
 document.getElementById('sBetText').addEventListener('input', previewBets);
 document.getElementById('sBetAdd').addEventListener('click', addBets);
-document.getElementById('sShot').addEventListener('click', function(e){ e.preventDefault(); document.getElementById('sShotFile').click(); });
+// the on-device reader (shotRead and the ocr/ folder) is no longer reachable from
+// the page: the button above hands the screenshot to Claude instead
 document.getElementById('sShotFile').addEventListener('change', function(){
   var inp = this;
   readShots(inp.files).then(function(){ inp.value = ''; });       // so the same picture can be picked again
@@ -12104,7 +12181,7 @@ var TIPS = {
   sFanAlerts: 'Whether a fantasy scoring play raises a banner, a chime, both or neither.',
   sFanMin: 'How big a points swing has to be before it is worth a banner.',
   // bets
-  sShot: 'Pick one or more screenshots of DraftKings’ My Bets screen. The text is read on this device — the picture is not sent anywhere — and the bets it finds go in the box below for you to check before adding. Tap Show Legs on a parlay first.',
+  sShot: 'Opens claude.ai in a new tab with the board’s bet-writing rules typed in. Attach a screenshot of your slip (tap Show Legs on a parlay first), send it, and paste the lines Claude writes into the box below. Check the preview before adding.',
   sBetText: 'One bet per line, in plain English — "Giants ML $10 +220", "Rams -6.5", "Parlay: A + B". Open the guide below for every form it understands.',
   sCfgSync: 'Push your settings through the relay so your phone can drive the board, and so your own bets follow you between devices.',
   sBetSync: 'Keep the bet list on the relay rather than in this browser alone, so every device sees the same one.',
