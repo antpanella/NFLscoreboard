@@ -423,6 +423,8 @@ body.betmoding #bets{display:none}
 body.lpall .game .lp,.game.spot .lp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
   overflow:hidden;font-size:calc(.34 * var(--u2));line-height:1.2;color:#DCE7E0;
   font-weight:500;margin-top:calc(.06 * var(--u))}
+.game .lp.ldr i{font-style:normal;opacity:.6;font-size:.85em}
+.game .lp.ldr span{white-space:nowrap}
 body.tint .game .lp{text-shadow:0 1px 3px rgba(0,0,0,.6)}
 body.lpall .game .lp b,.game.spot .lp b{color:var(--flag);font-weight:700;letter-spacing:.01em;margin-right:.5em}
 .game.pinned::after{content:'PINNED';position:absolute;top:calc(.12 * var(--u));right:calc(.2 * var(--u));
@@ -1376,6 +1378,7 @@ body.ufc #bets{flex:none}
   <label>Timeouts left <input type="checkbox" id="sTimeouts"></label>
   <label>"+7" tag after a score <input type="checkbox" id="sJust"></label>
   <label>Last play on cards (4 games or fewer) <input type="checkbox" id="sCardPlay"></label>
+  <label class="sub">…game leaders instead at a break or final <input type="checkbox" id="sBreakLdr"></label>
   <label>Kickoff weather before games <input type="checkbox" id="sWeather"></label>
   <label class="nflonly">"Upset watch" tag <input type="checkbox" id="sUpsetTag"></label>
   <label>Field position bar <input type="checkbox" id="sField"></label>
@@ -1620,7 +1623,7 @@ body.ufc #bets{flex:none}
 
 /* Bump on every change. Shown on the start screen and in Settings so you can
    tell at a glance whether the browser is running the file you just uploaded. */
-var BUILD = 'build 2026-12-06i';
+var BUILD = 'build 2026-12-06j';
 
 /* One page, two leagues. ?league=cfb (college.html forwards there) makes this
    the Saturday Board: ESPN's college feed, its own settings, bets and
@@ -1655,7 +1658,7 @@ var DEFAULTS = {betMode:false, interval:5, sound:true, td:true, fg:true, to:true
   smooth:true,                  // must not flash someone else's light strip
   goveeUrl:'https://small-silence-9112.antpanella.workers.dev',
   goveeKey:'',                  // never in the file: this page is public
-  gvSeed:0, goveeDev:'', goveeSku:'', goveePulses:2, goveeGap:8, goveeMode:'colors', goveeSeg:0, goveeScenes:'{}', goveeHold:8, gvRest:'#ffb46b', gvRestBri:50, gvRestMode:'color', tint:true, dimLose:true, fanRow:true, fanFoes:false, fanBar:true, fanPlays:true, fanProj:true, fanWin:true, fanLeague:false, recap:true, lobby:true, lobSlate:true, lobWhen:true, lobSlip:true, lobCard:true, lobWho:true, cardUnit:'', lobH2H:true, lobLeague:true, lobInj:true, lobbyEvery:12, lobbyBets:true, autoUpdate:true, fanRoll:true, fanAlerts:'both', fanMin:2, betSync:false, qrLive:'both', record:true, ptab:'board', betMoney:false, betAlerts:true, stripBets:true, stripClear:true, slim:false, fanEvery:20, recs:false, stripUp:true, stripFin:true, liveOnly:false, close:true, timeouts:true, justScored:true, cardPlay:true, weather:true, upsetTag:true, upCell:true, finalHold:3, closeMin:4, closeMargin:8, seed2:0, odds:true, cover:true, tick:false,
+  gvSeed:0, goveeDev:'', goveeSku:'', goveePulses:2, goveeGap:8, goveeMode:'colors', goveeSeg:0, goveeScenes:'{}', goveeHold:8, gvRest:'#ffb46b', gvRestBri:50, gvRestMode:'color', tint:true, dimLose:true, fanRow:true, fanFoes:false, fanBar:true, fanPlays:true, fanProj:true, fanWin:true, fanLeague:false, recap:true, lobby:true, lobSlate:true, lobWhen:true, lobSlip:true, lobCard:true, lobWho:true, cardUnit:'', lobH2H:true, lobLeague:true, lobInj:true, lobbyEvery:12, lobbyBets:true, autoUpdate:true, fanRoll:true, fanAlerts:'both', fanMin:2, betSync:false, qrLive:'both', record:true, ptab:'board', betMoney:false, betAlerts:true, stripBets:true, stripClear:true, slim:false, fanEvery:20, recs:false, stripUp:true, stripFin:true, liveOnly:false, close:true, timeouts:true, justScored:true, cardPlay:true, breakLeaders:true, weather:true, upsetTag:true, upCell:true, finalHold:3, closeMin:4, closeMargin:8, seed2:0, odds:true, cover:true, tick:false,
   sleeperUser:'', sleeperId:'', league:'all', starterOnly:1,
   cfb:'', ufc:''};              // the college and UFC boards' settings, carried through the relay untouched
 if (CFB || UFC){ delete DEFAULTS.cfb; delete DEFAULTS.ufc; }
@@ -1756,7 +1759,7 @@ function bind(id, key, kind){
     if (/^(fanProj|fanRoll|fanPlays|fanBar)$/.test(key)) paintFanBar();
     if (key === 'fanEvery'){ fanSchedule(); fanPoints(); }
     if (key === 'order'){ HOLD.n = -1; }
-    if (/^(scale|recs|stripUp|stripFin|stripBets|betMoney|liveOnly|odds|tick|tint|dimLose|fanRow|fanFoes|order|timeouts|justScored|cardPlay|weather|upsetTag|upCell|finalHold|spot|field|prime|showNet|showWp|qrLive)$/.test(key)){ if (key === 'spot') SPOT.pin = null; redraw(); }
+    if (/^(scale|recs|stripUp|stripFin|stripBets|betMoney|liveOnly|odds|tick|tint|dimLose|fanRow|fanFoes|order|timeouts|justScored|cardPlay|breakLeaders|weather|upsetTag|upCell|finalHold|spot|field|prime|showNet|showWp|qrLive)$/.test(key)){ if (key === 'spot') SPOT.pin = null; redraw(); }
     if (key === 'deep'){
       /* Off means stop asking for the per-game detail, but what had already
          arrived stayed on the cards, so the setting looked like it did nothing.
@@ -2315,6 +2318,7 @@ function parse(data){
       live: cur,           // whatever the payload says right now, may be null
       wp: winProb(comp),   // home win share 0..1, or null if ESPN doesn't supply it
       wx: weatherOf(ev, comp),
+      leaders: leadersOf(comp),
       // ESPN does not always supply lastPlay.id; fall back to the text itself, or
       // turnover and big-play alerts can never fire (both keys stay '' and match)
       lastPlayId: (sit.lastPlay && (sit.lastPlay.id || sit.lastPlay.text)) || '',
@@ -2322,6 +2326,28 @@ function parse(data){
       lastType: (sit.lastPlay && sit.lastPlay.type && sit.lastPlay.type.text) || '',
       who: names(sit)
     });
+  }
+  return out;
+}
+
+/* Game leaders, from the scoreboard's competitions[0].leaders: one passer,
+   rusher and receiver for the whole game, e.g. displayValue "28/43, 315 YDS,
+   2 TD, 1 INT". Kept short for the TV: last name and yards, plus TD/INT for
+   the passer. Shown in the last-play slot at a break and on a fresh final,
+   when the last play is a kneel-down or a kickoff nobody needs to reread. */
+function leadersOf(comp){
+  var out = [], cats = (comp && comp.leaders) || [];
+  var want = {passingYards:'pass', rushingYards:'rush', receivingYards:'rec'};
+  for (var i = 0; i < cats.length; i++){
+    var c = cats[i], k = c && want[c.name], l = k && c.leaders && c.leaders[0];
+    if (!l || !l.athlete) continue;
+    var dv = String(l.displayValue || ''), y = /(-?\d+)\s*YDS/i.exec(dv);
+    if (!y) continue;
+    var nm = String(l.athlete.shortName || l.athlete.displayName || '').replace(/^[A-Z][a-z]?\.\s+/, '');
+    var td = /(\d+)\s*TD/i.exec(dv), it = /(\d+)\s*INT/i.exec(dv), ex = [];
+    if (k === 'pass' && td) ex.push(td[1] + ' TD');
+    if (k === 'pass' && it) ex.push(it[1] + ' INT');
+    out.push({k:k, who:nm, team:(l.team && l.team.id) || '', yds:+y[1], ex:ex.join(', ')});
   }
   return out;
 }
@@ -4595,7 +4621,20 @@ function pickSpot(live){
    well, two lines at most, the way the spotlight card does. More than four and
    the scores need the room. Off in Settings → Board → Cards. */
 var LPALL = false;
+function atBreak(g){
+  return g.state === 'in' && /halftime|end of|^end /i.test(g.detail || '');
+}
+function leadersRow(g){
+  var ab = {}, L = g.leaders || [];
+  ab[g.home.id] = g.home.abbr; ab[g.away.id] = g.away.abbr;
+  return '<div class="lp ldr"><b>' + (g.held ? 'Leaders' : /half/i.test(g.detail || '') ? 'First half' : 'Leaders') + '</b>' +
+    L.map(function(l){
+      return '<span>' + esc(l.who) + (ab[l.team] ? ' <i>' + esc(ab[l.team]) + '</i>' : '') + ' ' + l.yds + ' ' + l.k +
+        (l.ex ? ', ' + esc(l.ex) : '') + '</span>';
+    }).join(' \u00b7 ') + '</div>';
+}
 function lastPlayRow(g){
+  if (cfg.breakLeaders !== false && g.leaders && g.leaders.length && (g.held || atBreak(g))) return leadersRow(g);
   if (!g.lastPlay) return '<div class="lp"></div>';
   return '<div class="lp"><b>Last play</b>' + esc(g.lastPlay) + '</div>';
 }
@@ -4771,16 +4810,26 @@ function card(g){
     style = ' style="--ca:' + ca + ';--cb:' + cb + '"';
   }
 
+  /* At halftime the feed keeps the last snap's ball spot, down and possession,
+     none of which carry into the third quarter (the kickoff decides that), so
+     the card drops them until play resumes. A quarter break keeps them: play
+     picks up from that exact spot. */
+  var fb = g;
+  if (g.state === 'in' && /halftime/i.test(g.detail || '')){
+    fb = Object.assign({}, g, {possession:'', dd:'', spot:'', redzone:false});
+    cls += ' half';
+  }
+
   return '<article class="' + cls + '"' + style + ' data-g="' + esc(g.id) + '">' +
-    team(g.away, g.possession === g.away.id, lead === 'home',
+    team(g.away, fb.possession === g.away.id, lead === 'home',
          g.state === 'in' && g.tos ? g.tos.away : null, justScored(g, 'away')) +
-    team(g.home, g.possession === g.home.id, lead === 'away',
+    team(g.home, fb.possession === g.home.id, lead === 'away',
          g.state === 'in' && g.tos ? g.tos.home : null, justScored(g, 'home')) +
-    fieldBar(g) +
+    fieldBar(fb) +
     '<div class="meta" data-k="' + esc(g.id) + ':m"><span class="track">' +
       '<span class="clock" data-c="' + esc(g.id) + '" data-q="' + esc(qLabel(g)) + '">' +
         esc(quarter(g)) + '</span>' +
-      (g.dd ? '<span class="dd">' + esc(g.redzone ? 'RZ  ' + g.dd : g.dd) + '</span>' : '') +
+      (fb.dd ? '<span class="dd">' + esc(fb.redzone ? 'RZ  ' + fb.dd : fb.dd) + '</span>' : '') +
       betBadge(g) +
     '</span></div>' + infoLine(g) + (g === PRIME_G ? '' : fanLine(g)) + (spot || LPALL ? lastPlayRow(g) : '') + '</article>';
 }
@@ -11283,7 +11332,7 @@ bind('sFinal','final','bool'); bind('sYards','yards','num'); bind('sDur','dur','
 bind('sMinShow','minShow','num'); bind('sOrder','order','str');
 bind('sSpot','spot','str'); bind('sShowNet','showNet','bool'); bind('sShowWp','showWp','bool'); bind('sPrime','prime','bool'); bind('sBetMode','betMode','bool');
 bind('sCloseMin','closeMin','num'); bind('sCloseMargin','closeMargin','num');
-bind('sTimeouts','timeouts','bool'); bind('sJust','justScored','bool'); bind('sCardPlay','cardPlay','bool'); bind('sWeather','weather','bool'); bind('sUpsetTag','upsetTag','bool'); bind('sUpCell','upCell','bool'); bind('sFinalHold','finalHold','num'); bind('sField','field','bool');
+bind('sTimeouts','timeouts','bool'); bind('sJust','justScored','bool'); bind('sCardPlay','cardPlay','bool'); bind('sBreakLdr','breakLeaders','bool'); bind('sWeather','weather','bool'); bind('sUpsetTag','upsetTag','bool'); bind('sUpCell','upCell','bool'); bind('sFinalHold','finalHold','num'); bind('sField','field','bool');
 bind('sFav','fav','str'); bind('sToday','today','bool'); bind('sScale','scale','num');
 bind('sDelay','delay','num');
 bind('sStarters','starterOnly','num');
@@ -11514,6 +11563,7 @@ var TIPS = {
   sUpCell: 'When the live games leave a hole in the grid (seven games in a 4x2), the kicking-off-later list moves into it and the strip under the cards goes, so every card gets bigger. Not when the friends\u2019 bet code is using the spare cell.',
   sUpsetTag: 'A red UPSET WATCH tag on a card when a team that closed as a 6.5-point underdog or more leads in the second half. A tag only, no banner.',
   sWeather: 'The forecast ESPN carries for each outdoor game, on the pregame slate and under the countdown. Rain, snow and storms show in blue. Domes and closed roofs say indoors.',
+  sBreakLdr: 'At halftime, the end of a quarter and on a final that is still on its card, the last-play line shows the passing, rushing and receiving leaders instead.',
   sCardPlay: 'With four live games or fewer the cards have room for the last play, two lines at most. More games than that and the scores need the space.',
   sJust: 'For three minutes after a team scores, a gold tag beside its score says how many points went up, so whoever looks up late can see what happened.',
   sField: 'A bar across the card showing where the ball is, which way the offence is going, the first-down marker and the red zone.',
