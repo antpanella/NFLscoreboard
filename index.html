@@ -1008,7 +1008,9 @@ body.betscr #ufc,body.betscr #live,body.betscr #empty,body.betscr #alsolive,body
 #betscr .ch.pl .pt{display:flex;align-items:baseline;gap:.5em}
 #betscr .ch.pl .nm{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;font-weight:700}
 #betscr .ch.pl .mv{flex:none;font-size:1em;opacity:1}
-#betscr .ch.pl .gt{font-size:.75em;font-weight:600;opacity:.7;white-space:nowrap}
+#betscr .ch.pl .gm{display:flex;align-items:center;gap:.25em;margin:.1em 0 .15em;font-size:.82em;white-space:nowrap;text-decoration:none}
+#betscr .ch.pl .gm b{padding:0 .3em;border-radius:.15em;font-weight:800;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6);line-height:1.2}
+#betscr .ch.pl .gm span{font-weight:700;color:#E8EFE9;margin-left:.2em}
 #betscr .ch.pl .mt{display:block;width:auto;height:.7em;margin:.2em 0 .1em;border-radius:.35em;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
 #betscr .ch.pl .mt i{border-radius:.35em}
 #betscr .ch.pl.won{border-left-color:var(--live)} #betscr .ch.pl.won .nm,#betscr .ch.pl.won .mv{color:var(--live)} #betscr .ch.pl.won .mt i{background:var(--live)}
@@ -1783,7 +1785,7 @@ body.ufc #bets{flex:none}
 
 /* Bump on every change. Shown on the start screen and in Settings so you can
    tell at a glance whether the browser is running the file you just uploaded. */
-var BUILD = 'build 2026-12-06zp';
+var BUILD = 'build 2026-12-06zq';
 
 /* One page, two leagues. ?league=cfb (college.html forwards there) makes this
    the Saturday Board: ESPN's college feed, its own settings, bets and
@@ -3537,10 +3539,14 @@ function paintBetScreen(){
     var legs = b.legs.map(function(l, i){
       var ls = bs.legs[i], st = ls.state, lv = bsLeg(l, ls), g = ls.g && byId[String(ls.g.id)];
       var tgt = l.type === 'prop' || l.type === 'total' ? (l.side === 'over' ? Math.floor(l.line) + 1 : l.line) : null;
+      /* which game the leg is in, as a small copy of the tile header: each
+         team in its colour with its score, then the clock (Anthony, 6 Dec) */
       var gt = '';
       if (g){
-        var nm = g.away.abbr + '\u2013' + g.home.abbr;
-        gt = g.state === 'pre' ? 'kicks ' + bsStatus(g) : g.state === 'post' ? nm + ' final' : nm + ' ' + bsStatus(g);
+        var ca = tint(g.away.color, g.away.alt), cb = split(ca, tint(g.home.color, g.home.alt)), pre = g.state === 'pre' || g.ufc;
+        gt = '<span class="gm"><b style="background:' + ca + '">' + esc(g.away.abbr) + (pre ? '' : ' ' + esc(String(g.away.score))) + '</b>' +
+          '<b style="background:' + cb + '">' + esc(g.home.abbr) + (pre ? '' : ' ' + esc(String(g.home.score))) + '</b>' +
+          '<span>' + esc(g.state === 'post' && !g.ufc ? 'FINAL' : bsStatus(g)) + '</span></span>';
       }
       var cls = st === 'won' ? 'won' : st === 'lost' ? 'lost dead' : st === 'push' ? '' : lv.tone;
       var icon = st === 'won' ? '✓ ' : st === 'lost' ? '✗ ' : '';
@@ -3548,8 +3554,8 @@ function paintBetScreen(){
       var cnt = tgt != null && ls.cur != null && (st === 'won' || st === 'live' || st === 'lost') ?
         '<b class="mv">' + esc(String(ls.cur)) + '<small> / ' + esc(String(tgt)) + '</small></b>' :
         st === 'live' && lv.t && lv.pct == null ? '<b class="mv">' + esc(lv.t) + '</b>' : st === 'push' ? '<b class="mv">push</b>' : '';
-      return '<span class="ch pl ' + (cls || '') + '"><span class="pt"><span class="nm">' + icon + esc(bsLegName(l, ls)) +
-        (gt ? ' <small class="gt">' + esc(gt) + '</small>' : '') + '</span>' + cnt + '</span>' +
+      return '<span class="ch pl ' + (cls || '') + '">' + gt + '<span class="pt"><span class="nm">' + icon + esc(bsLegName(l, ls)) +
+        '</span>' + cnt + '</span>' +
         (pct != null ? '<span class="mt"><i style="width:' + Math.max(2, pct).toFixed(0) + '%"></i></span>' : '') + '</span>';
     }).join('');
     var tone = bs.state === 'won' ? ' good' : bs.state === 'lost' ? ' done bust' : '';
