@@ -938,10 +938,10 @@ body.betscr #ufc,body.betscr #live,body.betscr #empty,body.betscr #alsolive,body
 #betscr .bsban.won .lab{background:var(--live)}
 #betscr .bsmain{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,16.5em);gap:.6em}
 #betscr .bsgames{min-height:0;display:grid;gap:.5em;align-content:stretch;overflow:hidden}
-#betscr .bsg{min-height:0;display:flex;flex-direction:column;border-radius:.35em;overflow:hidden;background:var(--turf);border:1px solid var(--line)}
+#betscr .bsg{display:flex;flex-direction:column;border-radius:.35em;overflow:hidden;background:var(--turf);border:1px solid var(--line)}
 #betscr .bsg.hot{border-color:var(--flag);box-shadow:0 0 0 1px var(--flag) inset}
 #betscr .bsg.done{opacity:.78}
-#betscr .bsh{flex:none;display:flex;align-items:center;gap:.35em;padding:.15em .3em;white-space:nowrap;overflow:hidden;
+#betscr .bsh{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:.2em .35em;padding:.15em .3em;white-space:nowrap;overflow:hidden;
   background:rgba(255,255,255,.04);border-bottom:1px solid var(--line)}
 /* each side's colour sits behind its own name and score, so the clock never
    lands on a seam between two team colours */
@@ -950,10 +950,12 @@ body.betscr #ufc,body.betscr #live,body.betscr #empty,body.betscr #alsolive,body
 #betscr .bsh .q{margin-left:.25em}
 #betscr .bsh b{font-size:1.3em;font-weight:800;text-shadow:0 1px 3px rgba(0,0,0,.5)}
 #betscr .bsh .q{font-size:.95em;font-weight:700;color:#E8EFE9;text-shadow:0 1px 3px rgba(0,0,0,.6)}
-#betscr .bsh .vs{margin-left:auto;font-size:.8em;font-weight:800;color:#111;background:var(--flag);padding:.05em .4em;border-radius:.2em;align-self:center}
-#betscr .bsc{flex:1;min-height:0;display:flex;flex-wrap:wrap;gap:.3em;padding:.35em .4em;align-content:flex-start;overflow:hidden}
+#betscr .bsh .vs{margin-left:auto;font-size:.9em;font-weight:800;color:#111;background:var(--flag);padding:.05em .4em;border-radius:.2em;align-self:center}
+#betscr .bsc{flex:1 0 auto;display:flex;flex-wrap:wrap;gap:.3em;padding:.35em .4em;align-content:flex-start;overflow:hidden}
 #betscr .ch{font-size:.95em;font-weight:600;padding:.08em .45em;border-radius:.2em;background:rgba(255,255,255,.06);
-  border-left:.22em solid var(--sideline);white-space:nowrap;line-height:1.25}
+  border-left:.22em solid var(--sideline);line-height:1.25;max-width:100%;box-sizing:border-box}
+/* a long chip wraps inside itself rather than shrinking every tile's type */
+#betscr .ch em,#betscr .ch i{white-space:nowrap}
 #betscr .ch em{font-style:normal;font-weight:800;margin-right:.3em}
 #betscr .ch i{font-style:normal;font-weight:700}
 #betscr .ch.good{border-left-color:var(--live)} #betscr .ch.good i{color:var(--live)}
@@ -962,14 +964,14 @@ body.betscr #ufc,body.betscr #live,body.betscr #empty,body.betscr #alsolive,body
 #betscr .ch.dead{opacity:.5}
 #betscr .bsrail{min-height:0;display:flex;flex-direction:column;gap:.5em;overflow:hidden}
 #betscr .bx{flex:none;background:var(--turf);border:1px solid var(--line);border-radius:.35em;padding:.35em .55em;overflow:hidden}
-#betscr .bx h3{margin:0 0 .15em;font-size:.72em;letter-spacing:.09em;color:var(--sideline);font-weight:700}
+#betscr .bx h3{margin:0 0 .15em;font-size:.8em;letter-spacing:.09em;color:var(--sideline);font-weight:700}
 #betscr .bx.jp{border-color:var(--flag);background:linear-gradient(180deg,rgba(255,176,0,.16),rgba(255,176,0,.03))}
 #betscr .jp .w{font-size:1.05em;font-weight:800;white-space:nowrap;overflow:hidden}
 #betscr .jp .pay{font-size:1.9em;font-weight:800;color:var(--flag);line-height:1}
 #betscr .jp .l{font-size:.92em;line-height:1.25;white-space:nowrap;overflow:hidden}
 #betscr .jp .l.h{color:var(--live)} #betscr .jp .l.n{color:var(--flag)} #betscr .jp .l.x{color:#FF7A6E;text-decoration:line-through}
 #betscr .lb div{display:flex;justify-content:space-between;gap:.5em;font-size:1.1em;font-weight:700;line-height:1.3}
-#betscr .lb .up{color:var(--live)} #betscr .lb .dn{color:#FF7A6E} #betscr .lb small{font-size:.7em;color:var(--sideline);font-weight:600}
+#betscr .lb .up{color:var(--live)} #betscr .lb .dn{color:#FF7A6E} #betscr .lb small{font-size:.82em;color:var(--sideline);font-weight:600}
 #betscr .fd{flex:1 1 auto;min-height:0}
 #betscr .fd div{font-size:.92em;line-height:1.3;white-space:nowrap;overflow:hidden}
 #betscr .fd b{color:var(--live)} #betscr .fd s{color:#FF7A6E;text-decoration:none;font-weight:700}
@@ -1705,7 +1707,7 @@ body.ufc #bets{flex:none}
 
 /* Bump on every change. Shown on the start screen and in Settings so you can
    tell at a glance whether the browser is running the file you just uploaded. */
-var BUILD = 'build 2026-12-06y';
+var BUILD = 'build 2026-12-06z';
 
 /* One page, two leagues. ?league=cfb (college.html forwards there) makes this
    the Saturday Board: ESPN's college feed, its own settings, bets and
@@ -3377,17 +3379,23 @@ function paintBetScreen(){
   var spill = function(){
     // rows size to their busiest tile and share what's left, so a full game
     // gets the height a quiet one doesn't need; the grid as a whole must fit
-    return [].some.call(box.querySelectorAll('.bsgames, .bsc, .bsrail'), function(e){ return e.scrollHeight > e.clientHeight + 1; }) ||
+    return [].some.call(box.querySelectorAll('.bsgames, .bsg, .bsrail'), function(e){ return e.scrollHeight > e.clientHeight + 1; }) ||
            [].some.call(box.querySelectorAll('.bsh, .bsc'), function(e){ return e.scrollWidth > e.clientWidth + 1; });
   };
   for (var t = 0; t < 8 && spill() && fs > base * 0.62; t++){ fs *= 0.92; box.style.fontSize = fs.toFixed(1) + 'px'; }
   // a light afternoon leaves the tiles half empty: grow the type into the room,
   // which is what 13 feet away wants (up to a third bigger)
+  // ...but only while nothing new wraps: a fighter's name alone on a line, or a
+  // chip broken in two, reads worse than a size smaller
+  var wr = box.querySelectorAll('.bsh, .ch');
+  var lines = function(){ return [].map.call(wr, function(e){ return e.offsetHeight / (parseFloat(getComputedStyle(e).fontSize) || 1); }); };
+  var l0 = lines();
+  var wrapped = function(){ var l = lines(); return l.some(function(v, i){ return v > l0[i] * 1.25; }); };
   if (fs === base) for (var u = 0; u < 5; u++){
     var up = fs * 1.07;
     if (up > base * 1.35) break;
     box.style.fontSize = up.toFixed(1) + 'px';
-    if (spill()){ box.style.fontSize = fs.toFixed(1) + 'px'; break; }
+    if (spill() || wrapped()){ box.style.fontSize = fs.toFixed(1) + 'px'; break; }
     fs = up;
   }
 }
