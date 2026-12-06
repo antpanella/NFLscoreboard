@@ -1756,7 +1756,7 @@ body.ufc #bets{flex:none}
 
 /* Bump on every change. Shown on the start screen and in Settings so you can
    tell at a glance whether the browser is running the file you just uploaded. */
-var BUILD = 'build 2026-12-06zl';
+var BUILD = 'build 2026-12-06zm';
 
 /* One page, two leagues. ?league=cfb (college.html forwards there) makes this
    the Saturday Board: ESPN's college feed, its own settings, bets and
@@ -8903,28 +8903,27 @@ function layBets(box, chips){
   /* A loop that died (a timer the browser dropped, a frame callback that never
      came back) left BROW.run set, so nothing ever started it again and the row
      sat still for good. A loop that hasn't moved in eight seconds is restarted. */
-  if (BROW.run && BROW.tickAt && Date.now() - BROW.tickAt > 8000){
-    clearInterval(BROW.timer); BROW.run = false;
-  }
+  betStart();
+}
+/* The bets row now moves exactly the way the fantasy bar does, a smooth frame
+   loop, Reduce Motion or not: on a friend's iPad the bar never stalled while
+   this row (stepping on a five-second timer under Reduce Motion) kept stopping.
+   A loop that hasn't moved for four seconds is restarted, from here on every
+   repaint and from its own two-second check, which doesn't wait for a repaint. */
+function betStart(){
+  if (BROW.run && BROW.tickAt && Date.now() - BROW.tickAt > 4000){ clearInterval(BROW.timer); BROW.run = false; }
   if ((BROW.els[0] || BROW.els[1]) && !BROW.run){
     BROW.tickAt = Date.now();
     BROW.run = true; BROW.last = 0;
     BROW.gen = (BROW.gen || 0) + 1;
-    if (STILL) BROW.timer = setInterval(betStep, 5000);
-    else { var gen = BROW.gen; requestAnimationFrame(function(ts){ betRoll(ts, gen); }); }
+    var gen = BROW.gen; requestAnimationFrame(function(ts){ betRoll(ts, gen); });
   }
 }
-function betStep(){
-  if (!BROW.els[0] && !BROW.els[1]){ clearInterval(BROW.timer); BROW.run = false; return; }
-  BROW.tickAt = Date.now();
-  for (var k = 0; k < 2; k++){
-    var t = BROW.els[k];
-    if (!t || !t.isConnected || !BROW.half[k]) continue;
-    BROW.x[k] += Math.max(80, (BROW.page || 600) * 0.6);
-    if (BROW.x[k] >= BROW.half[k]) BROW.x[k] -= BROW.half[k];
-    t.style.transform = 'translateX(' + (-BROW.x[k]).toFixed(1) + 'px)';
-  }
-}
+setInterval(function(){
+  if (document.visibilityState !== 'visible') return;
+  var live = (BROW.els[0] && BROW.els[0].isConnected) || (BROW.els[1] && BROW.els[1].isConnected);
+  if (live) betStart();
+}, 2000);
 function betRoll(ts, gen){
   if (gen !== BROW.gen) return;                 // a restarted loop replaced this one
   if (!BROW.els[0] && !BROW.els[1]){ BROW.run = false; return; }
