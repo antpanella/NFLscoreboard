@@ -60,7 +60,9 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
 #leagues button{min-width:13em;padding:1.1em 1.6em;border:2px solid var(--line);border-radius:8px;background:var(--turf);
   font-size:clamp(1.1rem,2.2vw,1.6rem);font-weight:700;line-height:1.2}
 #leagues button small{display:block;font-weight:500;font-size:.62em;color:var(--sideline);margin-top:.35em}
-#leagues button:hover,#leagues button:focus,#leagues button.tvc,#leagues button.last{border-color:var(--flag)}
+#leagues button:hover,#leagues button:focus-visible,#leagues button.tvc{border-color:var(--flag)}
+/* the board used last is only marked, so the remote's cursor is the one ring on screen */
+#leagues button.last small::after{content:' \00B7  last used';color:var(--flag)}
 #gate.pick #start,#gate.pick #demo{display:none}
 
 /* ---------- header rail ---------- */
@@ -1533,7 +1535,7 @@ body.ufc #bets{flex:none}
 
 /* Bump on every change. Shown on the start screen and in Settings so you can
    tell at a glance whether the browser is running the file you just uploaded. */
-var BUILD = 'build 2026-12-05m';
+var BUILD = 'build 2026-12-06a';
 
 /* One page, two leagues. ?league=cfb (college.html forwards there) makes this
    the Saturday Board: ESPN's college feed, its own settings, bets and
