@@ -985,6 +985,9 @@ body.dragging,body.dragging #empty.lobby{user-select:none;-webkit-user-select:no
   border-radius:0 3px 3px 0}
 body.tint #empty.lobby .sg{background-image:linear-gradient(107deg,
   var(--ca,transparent) 0 46.2%, rgba(255,255,255,.12) 46.2% 47.4%, var(--cb,transparent) 47.4% 100%)}
+/* a lone tile is narrower, so its colour split moves right, clear of the type */
+body.tint #empty.lobby .solo .sg{background-image:linear-gradient(107deg,
+  var(--ca,transparent) 0 68%, rgba(255,255,255,.12) 68% 69.2%, var(--cb,transparent) 69.2% 100%)}
 body.tint #empty.lobby .sg div{color:#C7D6CC}
 #empty.lobby .sg.mine{border-left-color:var(--fantasy)}
 #empty.lobby .sg.bet{border-left-color:var(--flag)}
@@ -1623,7 +1626,7 @@ body.ufc #bets{flex:none}
 
 /* Bump on every change. Shown on the start screen and in Settings so you can
    tell at a glance whether the browser is running the file you just uploaded. */
-var BUILD = 'build 2026-12-06j';
+var BUILD = 'build 2026-12-06k';
 
 /* One page, two leagues. ?league=cfb (college.html forwards there) makes this
    the Saturday Board: ESPN's college feed, its own settings, bets and
@@ -1948,6 +1951,16 @@ function aheadWalk(n, fails){
       }, function(){ aheadDone(got); });
   }, function(){ return aheadWalk(n + 1, fails + 1); })
    .catch(function(){ AHEAD.busy = false; AHEAD.note = 'the schedule feed came back in a shape I could not read'; });
+}
+/* The next slate, found by the look-ahead. College runs it through the game
+   filter, but on an off week that filter can leave nothing (Army-Navy has no
+   ranked team, and nor do most bowls), and a blank screen is worse than
+   showing the next games anyway, so then it shows them all. */
+function aheadList(){
+  var all = AHEAD.games || [];
+  if (!CFB) return all.slice();
+  var f = cfbFilter(all);
+  return f.length ? f : all.slice();
 }
 function aheadDone(list){
   list.forEach(function(g){ tidy(g); });
@@ -3021,7 +3034,7 @@ function renderBoard(){
      the whole upcoming list rather than whatever the strips are filtered to. */
   var allSoon = games.filter(upcoming);
   // nothing upcoming in this week's feed: fall back on the look-ahead
-  if (!allSoon.length && AHEAD.games.length) allSoon = CFB ? cfbFilter(AHEAD.games) : AHEAD.games.slice();
+  if (!allSoon.length && AHEAD.games.length) allSoon = aheadList();
   if (cfg.today) games = games.filter(function(g){ return isToday(g.date); });
 
   var live = [], soon = [], done = [];
@@ -3087,7 +3100,7 @@ function renderBoard(){
   var up = document.getElementById('upcoming');
   // on a dead Tuesday the week's feed has nothing left in it, so the strip shows
   // the look-ahead rather than sitting empty under a lobby full of next week
-  var upList = soon.length ? soon : (CFB ? cfbFilter(AHEAD.games || []) : (AHEAD.games || []));
+  var upList = soon.length ? soon : aheadList();
   var upRow = function(list){ return dayRows(list, function(g){
     return '<span><b class="t">' + kickoff(g.date) + '</b>' +
       esc(g.away.abbr) + (g.neutral ? ' vs ' : ' at ') + esc(g.home.abbr) +
@@ -3154,9 +3167,11 @@ function renderBoard(){
     empty.textContent = soon.length
       ? 'Nothing kicked off yet. First game ' + dayWord(soon[0].date) +
         ' at ' + kickoff(soon[0].date) + '.'
-      : 'No games on the board right now. \u2014 the feed has ' + all.length + ' game' +
-        (all.length === 1 ? '' : 's') + ', none of them upcoming' +
-        (AHEAD.note ? '; ' + AHEAD.note : '') + '.';
+      : /nothing scheduled/.test(AHEAD.note)
+        ? 'No ' + (CFB ? 'college ' : '') + 'games in the next 10 days. The board will pick up the next slate by itself.'
+        : 'No games on the board right now. \u2014 the feed has ' + all.length + ' game' +
+          (all.length === 1 ? '' : 's') + ', none of them upcoming' +
+          (AHEAD.note ? '; ' + AHEAD.note : '') + '.';
     return;
   }
   empty.hidden = true; LOBSIG = null;
@@ -4083,6 +4098,10 @@ function fitPanes(el){
       for (var g = 0; g < grids.length; g++){
         var n = grids[g].children.length;
         grids[g].style.gridTemplateRows = 'repeat(' + Math.max(1, Math.min(n, rows)) + ',auto)';
+        // a lone game (Army-Navy, a Monday night) was one tile the width of the
+        // screen with its type in the left third and a blank colour block after it
+        grids[g].style.gridAutoColumns = n === 1 ? 'minmax(0,56%)' : '';
+        grids[g].classList.toggle('solo', n === 1);
       }
     };
     var try_ = [1, 2, 3, 4, 5, 6, 8, 99], bestF = 0, bestR = 5, bestH = 0;
