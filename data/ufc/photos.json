@@ -1,1 +1,289 @@
-{"fighters": {}, "updated": ""}
+{
+ "fighters": {
+  "2504169": {
+   "at": "2026-12-06T07:53:09+00:00",
+   "full": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2026-03/OLIVEIRA_CHARLES_L_BMFMOCK.png?itok=Up-QPLgQ",
+   "name": "Charles Oliveira",
+   "page": "https://www.ufc.com/athlete/charles-oliveira"
+  },
+  "3027545": {
+   "at": "2026-12-06T07:53:09+00:00",
+   "full": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2026-09/MORENO_BRANDON_L_09-12.png?itok=tIqGDEZU",
+   "name": "Brandon Moreno",
+   "page": "https://www.ufc.com/athlete/brandon-moreno"
+  },
+  "3163772": {
+   "at": "2026-12-06T07:53:09+00:00",
+   "full": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2026-08/PADILLA_CHRIS_L_08-22.png?itok=05VyJrky",
+   "name": "Chris Padilla",
+   "page": "https://www.ufc.com/athlete/chris-padilla"
+  },
+  "3895544": {
+   "at": "2026-12-06T07:53:09+00:00",
+   "full": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2026-12/SILVA_BRUNO_L_12-05.png?itok=P2ZBdCTk",
+   "name": "Bruno Silva",
+   "page": "https://www.ufc.com/athlete/bruno-silva"
+  },
+  "3896934": {
+   "at": "2026-12-06T07:53:09+00:00",
+   "full": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2026-04/FILHO_JAFEL_L_04-25.png?itok=4f5tktve",
+   "name": "Jafel Filho",
+   "page": "https://www.ufc.com/athlete/jafel-filho"
+  },
+  "3961293": {
+   "at": "2026-12-06T07:53:09+00:00",
+   "full": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2025-10/GUTIERREZ_CHRIS_L_10-04.png?itok=n5xQXYog",
+   "name": "Chris Gutierrez",
+   "page": "https://www.ufc.com/athlete/chris-gutierrez"
+  },
+  "3994033": {
+   "at": "2026-12-06T07:53:09+00:00",
+   "full": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2026-06/CUTELABA_ION_L_06-20.png?itok=UdDEIagu",
+   "name": "Ion Cutelaba",
+   "page": "https://www.ufc.com/athlete/ion-cutelaba"
+  },
+  "4217395": {
+   "at": "2026-12-06T07:53:09+00:00",
+   "full": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2026-05/PAVLOVICH_SERGEI_L_05-30.png?itok=4VRfER2s",
+   "name": "Sergei Pavlovich",
+   "page": "https://www.ufc.com/athlete/sergei-pavlovich"
+  },
+  "4237015": {
+   "at": "2026-12-06T07:53:09+00:00",
+   "full": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2026-04/PHILLIPS_KYLER_L_04-18.png?itok=HIpTQwmE",
+   "name": "Kyler Phillips",
+   "page": "https://www.ufc.com/athlete/kyler-phillips"
+  },
+  "4275020": {
+   "at": "2026-12-06T07:53:09+00:00",
+   "full": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2025-12/AMOSOV_YAROSLAV_R_12-13.png?itok=ykKn1cKu",
+   "name": "Yaroslav Amosov",
+   "page": "https://www.ufc.com/athlete/yaroslav-amosov"
+  },
+  "4275043": {
+   "at": "2026-12-06T07:53:09+00:00",
+   "full": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2023-12/PARK_JUNYONG_L_12-09.png?itok=LeEvSHc5",
+   "name": "JunYong Park",
+   "page": "https://www.ufc.com/athlete/junyong-park"
+  },
+  "4285679": {
+   "at": "2026-12-06T07:53:09+00:00",
+   "full": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2026-12/ADESANYA_ISRAEL_L_12-05.png?itok=8dUT83Mz",
+   "name": "Israel Adesanya",
+   "page": "https://www.ufc.com/athlete/israel-adesanya"
+  },
+  "4300149": {
+   "at": "2026-12-06T07:53:09+00:00",
+   "full": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2026-05/KOPYLOV_ROMAN_L_05-09.png?itok=Lc4htX8o",
+   "name": "Roman Kopylov",
+   "page": "https://www.ufc.com/athlete/roman-kopylov"
+  },
+  "4341572": {
+   "at": "2026-12-06T07:53:09+00:00",
+   "full": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2024-02/BRYZCEK_ROBERT_L_02-10.png?itok=xbrgBOJC",
+   "name": "Robert Bryczek",
+   "page": "https://www.ufc.com/athlete/robert-bryczek"
+  },
+  "4354421": {
+   "at": "2026-12-06T07:53:09+00:00",
+   "full": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2026-07/HOOPER_CHASE_L_07-18.png?itok=ZcYh3rCA",
+   "name": "Chase Hooper",
+   "page": "https://www.ufc.com/athlete/chase-hooper"
+  },
+  "4375156": {
+   "at": "2026-12-06T07:53:09+00:00",
+   "full": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2026-08/JOHNSON_CHARLES_L_08-15.png?itok=0d3E5uii",
+   "name": "Charles Johnson",
+   "page": "https://www.ufc.com/athlete/charles-johnson"
+  },
+  "4689965": {
+   "at": "2026-12-06T07:53:09+00:00",
+   "full": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2026-12/REBECKI_MATEUSZ_L_12-05.png?itok=T5Y4yp8C",
+   "name": "Mateusz R\u0119becki",
+   "page": "https://www.ufc.com/athlete/mateusz-rebecki"
+  },
+  "4705658": {
+   "at": "2026-12-06T07:53:09+00:00",
+   "full": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2025-03/PEREIRA_ALEX_L.png?itok=AMZ6OfEA",
+   "name": "Alex Pereira",
+   "page": "https://www.ufc.com/athlete/alex-pereira"
+  },
+  "4738092": {
+   "at": "2026-12-06T07:53:09+00:00",
+   "full": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2026-12/MACHADO_GARRY_IAN_L_12-05.png?itok=PGi4bMiY",
+   "name": "Ian Machado Garry",
+   "page": "https://www.ufc.com/athlete/ian-machado-garry"
+  },
+  "4867651": {
+   "at": "2026-12-06T07:53:09+00:00",
+   "full": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2026-12/CHOKHELI_LEVAN_L_12-05.png?itok=kH7-3s2h",
+   "name": "Levan Chokheli",
+   "page": "https://www.ufc.com/athlete/levan-chokheli"
+  },
+  "4881999": {
+   "at": "2026-12-06T07:53:09+00:00",
+   "full": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2026-06/LOPES_DIEGO_L_06-14.png?itok=UQIuHbZC",
+   "name": "Diego Lopes",
+   "page": "https://www.ufc.com/athlete/diego-lopes"
+  },
+  "4905308": {
+   "at": "2026-12-06T07:53:09+00:00",
+   "full": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2026-12/HUSSEIN_ABDUL_L_12-05.png?itok=apBdo69t",
+   "name": "Abdul Hussein",
+   "page": "https://www.ufc.com/athlete/abdul-hussein"
+  },
+  "4914573": {
+   "at": "2026-12-06T07:53:09+00:00",
+   "name": "Mairon Santos"
+  },
+  "4916251": {
+   "at": "2026-12-06T07:53:09+00:00",
+   "full": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2025-01/5/CAVALCANTI_JACQUELINE_L_08-24.png?itok=NQZ5w4CU",
+   "name": "Jacqueline Cavalcanti",
+   "page": "https://www.ufc.com/athlete/jacqueline-cavalcanti"
+  },
+  "4916259": {
+   "at": "2026-12-06T07:53:09+00:00",
+   "full": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2025-09/MONTAGUE_MICHELLE_L_09-27.png?itok=hREMtg7j",
+   "name": "Michelle Montague",
+   "page": "https://www.ufc.com/athlete/michelle-montague"
+  },
+  "4917037": {
+   "at": "2026-12-06T07:53:09+00:00",
+   "full": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2026-04/EWING_ETHYN_L_04-04.png?itok=AdTd6fQ0",
+   "name": "Ethyn Ewing",
+   "page": "https://www.ufc.com/athlete/ethyn-ewing"
+  },
+  "5001014": {
+   "at": "2026-12-06T07:53:09+00:00",
+   "full": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2024-11/HADDON_CODY_L_10-12.png?itok=C0RuaCHl",
+   "name": "Cody Haddon",
+   "page": "https://www.ufc.com/athlete/cody-haddon"
+  },
+  "5013686": {
+   "at": "2026-12-06T07:53:09+00:00",
+   "full": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2026-09/DUCLOS_MATTHIEU_L_09-05.png?itok=0IUm7Yqy",
+   "name": "Matthieu Letho Duclos",
+   "page": "https://www.ufc.com/athlete/matthieu-letho-duclos"
+  },
+  "5109762": {
+   "at": "2026-12-06T07:53:09+00:00",
+   "full": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2025-01/SANTOS_GABRIEL_L_09-07.png?itok=W6SRM8iV",
+   "name": "Gabriel Santos",
+   "page": "https://www.ufc.com/athlete/gabriel-santos"
+  },
+  "5110006": {
+   "at": "2026-12-06T07:53:09+00:00",
+   "full": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2026-09/BRENER_ELVES_L_09-26.png?itok=qa_DQFFG",
+   "name": "Elves Brener",
+   "page": "https://www.ufc.com/athlete/elves-brener"
+  },
+  "5122234": {
+   "at": "2026-12-06T07:53:09+00:00",
+   "full": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2026-04/TAFA_JUNIOR_L_05-02.png?itok=dLi9Oyuv",
+   "name": "Junior Tafa",
+   "page": "https://www.ufc.com/athlete/junior-tafa"
+  },
+  "5138111": {
+   "at": "2026-12-06T07:53:09+00:00",
+   "full": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2026-12/TULIO_MARCO_L_12-05.png?itok=6UUDIjho",
+   "name": "Marco Tulio",
+   "page": "https://www.ufc.com/athlete/marco-tulio"
+  },
+  "5146696": {
+   "at": "2026-12-06T07:53:09+00:00",
+   "full": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2026-12/RILEY_LUKE_L_12-05.png?itok=fAANyVG0",
+   "name": "Luke Riley",
+   "page": "https://www.ufc.com/athlete/luke-riley"
+  },
+  "5206516": {
+   "at": "2026-12-06T07:53:09+00:00",
+   "full": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2026-12/SATYBALDIEV_URAN_L_12-05.png?itok=VYg_8jnw",
+   "name": "Uran Satybaldiev",
+   "page": "https://www.ufc.com/athlete/uran-satybaldiev"
+  },
+  "5210077": {
+   "at": "2026-12-06T07:53:09+00:00",
+   "full": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2026-12/ABDULLAEV_AKBAR_R_12-05.png?itok=Z4KTqZRa",
+   "name": "Akbar Abdullaev",
+   "page": "https://www.ufc.com/athlete/akbar-abdullaev"
+  },
+  "5212599": {
+   "at": "2026-12-06T07:53:09+00:00",
+   "full": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2026-12/DANIYALBEKOV_ANVARBEK_L_12-05.png?itok=T3vBIJpv",
+   "name": "Anvarbek Daniyalbekov",
+   "page": "https://www.ufc.com/athlete/anvarbek-daniyalbekov"
+  },
+  "5212748": {
+   "at": "2026-12-06T07:53:09+00:00",
+   "full": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2026-07/DULATOV_ISLAM_L_07-25.png?itok=b4r4oxs_",
+   "name": "Islam Dulatov",
+   "page": "https://www.ufc.com/athlete/islam-dulatov"
+  },
+  "5236383": {
+   "at": "2026-12-06T07:53:09+00:00",
+   "full": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2026-12/SOSA_HECHER_R_12-05.png?itok=bxxzE6Xh",
+   "name": "Hecher Sosa",
+   "page": "https://www.ufc.com/athlete/hecher-sosa"
+  },
+  "5282842": {
+   "at": "2026-12-06T07:53:09+00:00",
+   "name": "Chris Ewert"
+  },
+  "5292007": {
+   "at": "2026-12-06T07:53:09+00:00",
+   "full": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2026-12/GNIZDITSKIY_IVAN_R_12-05.png?itok=63JYabxJ",
+   "name": "Ivan Gnizditskiy",
+   "page": "https://www.ufc.com/athlete/ivan-gnizditskiy"
+  },
+  "5292022": {
+   "at": "2026-12-06T07:53:09+00:00",
+   "full": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2026-10/PINAS_DAMIAN_L_10-03.png?itok=vUo_GaPI",
+   "name": "Damian Pinas",
+   "page": "https://www.ufc.com/athlete/damian-pinas"
+  },
+  "5307124": {
+   "at": "2026-12-06T07:53:09+00:00",
+   "full": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2026-09/PASLEY_QUENTEN_L_09-08.png?itok=IrJsCNSN",
+   "name": "Quentin Pasley",
+   "page": "https://www.ufc.com/athlete/quentin-pasley"
+  },
+  "5310567": {
+   "at": "2026-12-06T07:53:09+00:00",
+   "full": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2026-10/CONCEICAO_ROQUE_L.png?itok=uQ7JhFFY",
+   "name": "Roque Concei\u00e7\u00e3o",
+   "page": "https://www.ufc.com/athlete/roque-conceicao"
+  },
+  "5345640": {
+   "at": "2026-12-06T07:53:09+00:00",
+   "full": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2026-09/OSMANLI_MAHAMMADALI_L_09-26.png?itok=mnIypG99",
+   "name": "Mehemmedeli Osmanli",
+   "page": "https://www.ufc.com/athlete/mehemmedeli-osmanli"
+  },
+  "5360467": {
+   "at": "2026-12-06T07:53:09+00:00",
+   "full": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2026-12/TUCHALOV_MAGOMED_L_12-05.png?itok=tz7nofi3",
+   "name": "Magomed Tuchalov",
+   "page": "https://www.ufc.com/athlete/magomed-tuchalov"
+  },
+  "5364355": {
+   "at": "2026-12-06T07:53:09+00:00",
+   "full": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2026-12/RODRIGUES_MODESTINO_L_12-05.png?itok=Tos9_O7y",
+   "name": "Modestino Rodrigues",
+   "page": "https://www.ufc.com/athlete/modestino-rodrigues"
+  },
+  "5399264": {
+   "at": "2026-12-06T07:53:09+00:00",
+   "full": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2026-08/ROJAS_NILSON_R_08-29.png?itok=MeHt3N0f",
+   "name": "Nilson Rojas",
+   "page": "https://www.ufc.com/athlete/nilson-rojas"
+  },
+  "5445620": {
+   "at": "2026-12-06T07:53:09+00:00",
+   "full": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2026-12/ANDRUSCA_PAVEL_L_12-05.png?itok=nr9U3tvE",
+   "name": "Pavel Andrusca",
+   "page": "https://www.ufc.com/athlete/pavel-andrusca"
+  }
+ },
+ "updated": "2026-12-06T07:53:09+00:00"
+}
