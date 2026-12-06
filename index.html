@@ -932,8 +932,13 @@ body.betscr #ufc,body.betscr #live,body.betscr #empty,body.betscr #alsolive,body
 #betscr .bsg{min-height:0;display:flex;flex-direction:column;border-radius:.35em;overflow:hidden;background:var(--turf);border:1px solid var(--line)}
 #betscr .bsg.hot{border-color:var(--flag);box-shadow:0 0 0 1px var(--flag) inset}
 #betscr .bsg.done{opacity:.78}
-#betscr .bsh{flex:none;display:flex;align-items:baseline;gap:.5em;padding:.12em .5em;white-space:nowrap;overflow:hidden;
-  background:linear-gradient(100deg,var(--ca,#1d3328) 0 48%,var(--cb,#1d3328) 48% 100%)}
+#betscr .bsh{flex:none;display:flex;align-items:center;gap:.35em;padding:.15em .3em;white-space:nowrap;overflow:hidden;
+  background:rgba(255,255,255,.04);border-bottom:1px solid var(--line)}
+/* each side's colour sits behind its own name and score, so the clock never
+   lands on a seam between two team colours */
+#betscr .bsh b.ta,#betscr .bsh b.th{padding:0 .3em;border-radius:.18em;line-height:1.15}
+#betscr .bsh b.ta{background:var(--ca,#1d3328)} #betscr .bsh b.th{background:var(--cb,#1d3328)}
+#betscr .bsh .q{margin-left:.25em}
 #betscr .bsh b{font-size:1.3em;font-weight:800;text-shadow:0 1px 3px rgba(0,0,0,.5)}
 #betscr .bsh .q{font-size:.95em;font-weight:700;color:#E8EFE9;text-shadow:0 1px 3px rgba(0,0,0,.6)}
 #betscr .bsh .vs{margin-left:auto;font-size:.8em;font-weight:800;color:#111;background:var(--flag);padding:.05em .4em;border-radius:.2em;align-self:center}
@@ -1691,7 +1696,7 @@ body.ufc #bets{flex:none}
 
 /* Bump on every change. Shown on the start screen and in Settings so you can
    tell at a glance whether the browser is running the file you just uploaded. */
-var BUILD = 'build 2026-12-06v';
+var BUILD = 'build 2026-12-06w';
 
 /* One page, two leagues. ?league=cfb (college.html forwards there) makes this
    the Saturday Board: ESPN's college feed, its own settings, bets and
@@ -3155,7 +3160,8 @@ function bsFights(){
   return ((typeof UF !== 'undefined' && UF.fights) || []).map(function(f){
     var nm = function(x){ return (x.last || x.name || '').split(' ').slice(-1)[0]; };
     return {id:'uf' + f.id, state:f.state, date:new Date(f.start || 0).toISOString(), ufc:f,
-      away:{abbr:nm(f.f[0]), score:'', color:'', alt:''}, home:{abbr:nm(f.f[1]), score:'', color:'', alt:''}};
+      // red corner first, blue second, the same as the tale of the tape
+      away:{abbr:nm(f.f[0]), score:'', color:'D21F3C', alt:''}, home:{abbr:nm(f.f[1]), score:'', color:'2563EB', alt:''}};
   });
 }
 function bsStatus(g){
@@ -3277,7 +3283,7 @@ function paintBetScreen(){
     var sc = g.state === 'pre' || g.ufc ? '' : ' ' + g.away.score;
     var sh = g.state === 'pre' || g.ufc ? '' : ' ' + g.home.score;
     return '<div class="bsg' + (hot ? ' hot' : '') + (g.state === 'post' ? ' done' : '') + '" style="--ca:' + ca + ';--cb:' + cb + '">' +
-      '<div class="bsh"><b>' + esc(g.away.abbr) + sc + '</b>' + (g.ufc ? '<span class="q">vs</span>' : '') + '<b>' + esc(g.home.abbr) + sh + '</b><span class="q">' +
+      '<div class="bsh"><b class="ta">' + esc(g.away.abbr) + sc + '</b>' + (g.ufc ? '<span class="q">vs</span>' : '') + '<b class="th">' + esc(g.home.abbr) + sh + '</b><span class="q">' +
       esc(bsStatus(g)) + '</span>' + (vs ? '<span class="vs">' + esc(vs) + '</span>' : '') + '</div>' +
       '<div class="bsc">' + chips.join('') + '</div></div>';
   });
