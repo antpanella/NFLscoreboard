@@ -212,6 +212,7 @@ main{position:relative}
 /* pinned to the right of the strips; the strips give up that much width so
    nothing of theirs ends up underneath it either */
 /* an answer to a key press, along the foot of the screen, gone in six seconds */
+#awPill{position:fixed;right:.8rem;bottom:.8rem;z-index:30;background:rgba(10,20,16,.92);color:#f3c64b;border:1px solid #f3c64b;border-radius:999px;padding:.35em .9em;font:700 15px/1.2 system-ui,sans-serif;pointer-events:none;box-shadow:0 2px 10px rgba(0,0,0,.5)}
 #toast{position:absolute;left:50%;transform:translateX(-50%);bottom:.6rem;z-index:6;
   max-width:70%;text-align:center;background:rgba(10,20,16,.94);color:var(--chalk);
   border:1px solid var(--line);border-left:calc(.22 * var(--su)) solid var(--flag);
@@ -1724,8 +1725,9 @@ body.ufc #bets{flex:none}
   <h4>Unattended</h4>
   <label>Load the newest version now <button id="sRefresh2">Refresh</button></label>
   <label>Keep screen awake <input type="checkbox" id="sAwake"></label>
+  <p id="sAwakeStat" class="note" style="margin-top:-.2rem"></p>
   <label>Pick up new versions by itself <input type="checkbox" id="sAutoUpd"></label>
-  <p class="note">When no game is on, the board checks every half hour for a newer copy of itself and reloads. Never mid-game. It also restarts the score feed if it ever stalls, and asks the laptop to keep the screen on.</p>
+  <p class="note">The board checks every minute for a newer copy of itself and reloads at a quiet moment (a break in play, Settings closed). It also restarts the score feed if it ever stalls.</p>
   <h4>Tools</h4>
   <label><button id="sCfbBoard" style="border:1px solid var(--line);background:var(--turf);padding:.3em 1em;border-radius:2px;font-weight:600">Switch to the college football board</button></label>
   <label class="footonly"><button id="sUfcBoard" style="border:1px solid var(--line);background:var(--turf);padding:.3em 1em;border-radius:2px;font-weight:600">Switch to the UFC board</button></label>
@@ -1760,7 +1762,7 @@ body.ufc #bets{flex:none}
 
 /* Bump on every change. Shown on the start screen and in Settings so you can
    tell at a glance whether the browser is running the file you just uploaded. */
-var BUILD = 'build 2026-12-06zn';
+var BUILD = 'build 2026-12-06zo';
 
 /* One page, two leagues. ?league=cfb (college.html forwards there) makes this
    the Saturday Board: ESPN's college feed, its own settings, bets and
@@ -10316,23 +10318,63 @@ function awakeVideo(on){
     AWV.src = 'media/awake.mp4';
     document.body.appendChild(AWV);
   }
-  if (AWV.paused){ var pr = AWV.play(); if (pr && pr.catch) pr.catch(function(){}); }
+  if (AWV.paused){ var pr = AWV.play(); if (pr && pr.then) pr.then(function(){ AWS.verr = ''; awakePaint(); }, function(e){ AWS.verr = (e && e.name) || 'blocked'; awakePaint(); }); }
+}
+/* What keep-awake is actually doing, for Settings > System and the tap pill.
+   iOS 18.4+ honours the wake lock in Home Screen web apps too, but only after a
+   tap: a board that reloaded by itself (auto-update, Refresh) holds nothing
+   until someone touches it, so a pill asks for that tap. */
+var AWS = {lock:'not asked', err:'', at:0, ios:'', standalone:false};
+(function(){
+  var m = navigator.userAgent.match(/OS (\d+)[_.](\d+)/) || navigator.userAgent.match(/Version\/(\d+)\.(\d+)/);
+  AWS.ios = IOS && m ? m[1] + '.' + m[2] : '';
+  AWS.standalone = !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches));
+})();
+function awakePaint(){
+  var on = cfg.awake !== false, held = !!wake;
+  var pill = document.getElementById('awPill');
+  var want = on && !held && navigator.wakeLock && !document.getElementById('phone') && (IOS || document.body.classList.contains('touch')) &&
+    document.visibilityState === 'visible';
+  if (want && !pill){
+    pill = document.createElement('div'); pill.id = 'awPill';
+    pill.textContent = 'Tap anywhere to keep the screen on';
+    document.body.appendChild(pill);
+  } else if (!want && pill) pill.remove();
+  var el = document.getElementById('sAwakeStat');
+  if (!el) return;
+  var vid = AWV ? (AWV.paused ? 'paused' + (AWS.verr ? ' (' + AWS.verr + ')' : '') : 'playing') : 'off';
+  var lines = [];
+  if (!on) lines.push('Off.');
+  else if (!navigator.wakeLock) lines.push('This browser has no screen wake lock' + (IOS ? ' (needs iPadOS 16.4 or later; Home Screen apps need 18.4)' : '') + '. Silent video: ' + vid + '.');
+  else if (held) lines.push('\u2705 Holding the screen on' + (AWS.at ? ' since ' + new Date(AWS.at).toLocaleTimeString([], {hour:'numeric', minute:'2-digit'}) : '') + '.');
+  else lines.push('\u26a0\ufe0f Not holding the screen on' + (AWS.err ? ' (' + AWS.err + ')' : '') + '. Tap the board once.');
+  if (IOS){
+    lines.push('iPadOS/iOS ' + (AWS.ios || '?') + (AWS.standalone ? ', Home Screen app' : ', Safari tab') + '. Silent video: ' + vid + '.' +
+      (AWS.ios && parseFloat(AWS.ios) < 18.4 && AWS.standalone ? ' Wake lock does nothing in Home Screen apps before 18.4: update iPadOS or set Auto-Lock to Never.' : '') +
+      ' Low Power Mode overrides this; Settings > Display > Auto-Lock > Never always works.');
+  }
+  el.textContent = lines.join(' ');
 }
 function keepAwake(){
   if (cfg.awake === false){
     if (wake){ try { wake.release(); } catch(e){} wake = null; }
-    awakeVideo(false);
+    awakeVideo(false); AWS.lock = 'off'; awakePaint();
     return;
   }
   if (IOS || !navigator.wakeLock) awakeVideo(true);
-  if (!navigator.wakeLock) return;
+  if (!navigator.wakeLock){ awakePaint(); return; }
+  if (wake){ awakePaint(); return; }
   navigator.wakeLock.request('screen').then(function(w){
-    wake = w; flog('awake', {on:true});
-    w.addEventListener('release', function(){ wake = null; flog('awake', {on:false}); });
-  }).catch(function(){ awakeVideo(true); });
+    wake = w; AWS.lock = 'held'; AWS.err = ''; AWS.at = Date.now(); flog('awake', {on:true});
+    w.addEventListener('release', function(){ wake = null; AWS.lock = 'released'; flog('awake', {on:false}); awakePaint(); });
+    awakePaint();
+  }).catch(function(e){
+    AWS.lock = 'refused'; AWS.err = (e && e.name) || 'refused';
+    awakePaint();
+  });
 }
-// any tap is a chance to take the lock (and start the video) that iOS refused without one
-['pointerdown', 'touchend', 'keydown'].forEach(function(ev){
+// any tap is a chance to take the lock that iOS refused without one
+['pointerdown', 'touchend', 'keydown', 'click'].forEach(function(ev){
   document.addEventListener(ev, function(){
     if (cfg.awake === false) return;
     if (!wake || (AWV && AWV.paused)) keepAwake();
@@ -12836,7 +12878,7 @@ function remoteMode(){
   first.parentNode.insertBefore(sec, first);
   tb.addEventListener('click', function(){ showTab('remote'); });
   wrap.appendChild(panel);
-  panel.classList.add('open');
+  panel.classList.add('open'); awakePaint();
 
   sec.querySelectorAll('button[data-d]').forEach(function(bt){
     bt.addEventListener('click', function(){
