@@ -958,7 +958,7 @@ body.betscr #ufc,body.betscr #live,body.betscr #empty,body.betscr #alsolive,body
 #betscr .bsban i{font-style:normal;color:var(--flag)}
 #betscr .bsban.won{background:linear-gradient(90deg,rgba(74,222,128,.3),rgba(74,222,128,.05));border-color:rgba(74,222,128,.5)}
 #betscr .bsban.won .lab{background:var(--live)}
-#betscr .bsmain{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,16.5em);gap:.6em}
+#betscr .bsmain{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);gap:.6em}
 #betscr .bsgames{min-height:0;display:grid;gap:.5em;align-content:stretch;overflow:hidden}
 #betscr .bsg{display:flex;flex-direction:column;border-radius:.35em;overflow:hidden;background:var(--turf);border:1px solid var(--line)}
 #betscr .bsg.hot{border-color:var(--flag);box-shadow:0 0 0 1px var(--flag) inset}
@@ -1016,6 +1016,14 @@ body.betscr #ufc,body.betscr #live,body.betscr #empty,body.betscr #alsolive,body
 #betscr .ch.pl.won{border-left-color:var(--live)} #betscr .ch.pl.won .nm,#betscr .ch.pl.won .mv{color:var(--live)} #betscr .ch.pl.won .mt i{background:var(--live)}
 #betscr .ch.pl.lost .nm{color:#FF7A6E;text-decoration:line-through}
 #betscr .ch.pl.sweat .mv{color:var(--flag)} #betscr .ch.pl.good .mt i{background:var(--live)}
+#betscr .tdb{display:inline-flex;align-items:center;justify-content:center;width:1.05em;height:1.05em;margin-right:.35em;vertical-align:-.12em;
+  border:.13em solid currentColor;border-radius:.15em;font-size:1.05em;line-height:1;font-weight:900;box-sizing:border-box}
+#betscr .tdb.on{background:var(--live);border-color:var(--live);color:#111}
+#betscr .tdb.off{border-color:#FF7A6E;color:#FF7A6E}
+#betscr .bsset{flex:none;display:flex;gap:.35em .8em;align-items:center;flex-wrap:wrap;max-height:2.9em;overflow:hidden;font-size:.9em;font-weight:700;
+  padding:.25em .5em;border-radius:.3em;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+#betscr .bsset .lab{font-size:.75em;letter-spacing:.09em;color:var(--sideline)}
+#betscr .bsset .w{color:var(--live)} #betscr .bsset .l{color:#FF7A6E;opacity:.85}
 #betscr .ch.pm{font-size:.8em;opacity:.85;background:rgba(255,255,255,.03);border-left-style:dashed}
 #betscr .lgl{display:block;margin-top:.25em;font-weight:700}
 #betscr .lgl.ok{color:var(--live)} #betscr .lgl.ok .mt i{background:var(--live)}
@@ -1676,6 +1684,23 @@ body.ufc #bets{flex:none}
     </select></label>
   <label>Bet banners (cashed, busted, sweating) <input type="checkbox" id="sBetAlerts"></label>
   <label>Show stakes and payouts <input type="checkbox" id="sBetMoney"></label>
+  <h4>Bet sounds</h4>
+  <label>When a bet busts <select id="sBustSfx">
+      <option value="fahhh">Fahhh</option><option value="trombone">sad trombone</option><option value="womp">womp womp</option>
+      <option value="buzzer">wrong-answer buzzer</option><option value="chime">the board chime</option>
+      <option value="file">my own sound file</option><option value="url">a sound from a web link</option>
+    </select> <button class="sfxPlay" data-k="bust">Play</button></label>
+  <label class="sfxFile" data-k="bust" style="padding-left:1.2rem">· File on this device <input type="file" accept="audio/*,.mp3,.m4a,.wav,.aac,.ogg" id="sBustFile" style="max-width:12rem;font-size:.85rem"></label>
+  <label class="sfxUrl" data-k="bust" style="padding-left:1.2rem">· Link to an .mp3 <input type="text" id="sBustUrl" placeholder="https://…" style="width:12rem;background:var(--turf);color:var(--chalk);border:1px solid var(--line);padding:.25em .5em;font:inherit;font-size:.9rem;border-radius:2px"></label>
+  <label>When a bet cashes <select id="sCashSfx">
+      <option value="register">cash register</option><option value="fanfare">fanfare</option>
+      <option value="chime">the board chime</option>
+      <option value="file">my own sound file</option><option value="url">a sound from a web link</option>
+    </select> <button class="sfxPlay" data-k="cash">Play</button></label>
+  <label class="sfxFile" data-k="cash" style="padding-left:1.2rem">· File on this device <input type="file" accept="audio/*,.mp3,.m4a,.wav,.aac,.ogg" id="sCashFile" style="max-width:12rem;font-size:.85rem"></label>
+  <label class="sfxUrl" data-k="cash" style="padding-left:1.2rem">· Link to an .mp3 <input type="text" id="sCashUrl" placeholder="https://…" style="width:12rem;background:var(--turf);color:var(--chalk);border:1px solid var(--line);padding:.25em .5em;font:inherit;font-size:.9rem;border-radius:2px"></label>
+  <label>Bet sound volume <input type="range" id="sSfxVol" min="0" max="100" step="5" style="width:9rem"></label>
+  <p class="note" id="sfxNote" style="margin-top:.2rem">Plays with the bet banner. Board → Alert sound mutes these too. A file stays on the device it was picked on (the TV can use a web link instead). An iPad or iPhone plays sound only after the board has been tapped once.</p>
   </div>
 </section>
 <section class="ptab" data-tab="phone">
@@ -1785,7 +1810,7 @@ body.ufc #bets{flex:none}
 
 /* Bump on every change. Shown on the start screen and in Settings so you can
    tell at a glance whether the browser is running the file you just uploaded. */
-var BUILD = 'build 2026-12-06zq';
+var BUILD = 'build 2026-12-06zr';
 
 /* One page, two leagues. ?league=cfb (college.html forwards there) makes this
    the Saturday Board: ESPN's college feed, its own settings, bets and
@@ -1813,7 +1838,7 @@ var SUM = SPORT + 'summary';
 var TEAMS = (CFB || UFC) ? [] : ['ARI','ATL','BAL','BUF','CAR','CHI','CIN','CLE','DAL','DEN','DET','GB','HOU','IND',
   'JAX','KC','LAC','LAR','LV','MIA','MIN','NE','NO','NYG','NYJ','PHI','PIT','SEA','SF','TB','TEN','WSH'];
 
-var DEFAULTS = {awake:true, betMode:false, interval:5, sound:true, td:true, fg:true, to:true, final:true,
+var DEFAULTS = {awake:true, bustSfx:'fahhh', cashSfx:'register', sfxVol:80, bustUrl:'', cashUrl:'', betMode:false, interval:5, sound:true, td:true, fg:true, to:true, final:true,
   yards:35, dur:12, minShow:4, order:'kick', focusId:'', cfgSync:false, myName:'', guestCode:'', pinId:'', showNet:true, showWp:true, spot:'auto', field:true, prime:true, fav:'', today:false, scale:1, delay:0,
   deep:true,
   govee:false,                  // never on by default: another copy of this page
@@ -2011,6 +2036,166 @@ var SOUNDS = {
   HOT: [[880,0,.12],[880,.16,.12],[880,.32,.12],[1319,.48,.42]],
   FINAL: [[440,0,.16],[349,.18,.3]]
 };
+
+/* ---- bet sounds (Anthony, 6 Dec: a sound when a bet busts) ----
+   A bust or a cash can play something bigger than the chime: a few sounds made
+   here from oscillators (nothing copied), the person's own file (kept in this
+   browser's IndexedDB, never uploaded), or a web link (synced, so the Fire TV
+   can use it). All of it goes through the one AudioContext the chimes use, so
+   whatever unlocked that (the start click, any tap) unlocks these too. */
+// sounds that ship with the board (Anthony picked Fahhh as the bust sound, 6 Dec)
+var SFXFILES = {fahhh:'media/fahhh.mp3'};
+var SFXBUF = {}, SFXDB = null;
+function sfxDb(){
+  if (SFXDB) return SFXDB;
+  SFXDB = new Promise(function(res, rej){
+    if (!window.indexedDB) return rej(new Error('no indexedDB'));
+    var rq = indexedDB.open(SK('sundayBoardSfx'), 1);
+    rq.onupgradeneeded = function(){ rq.result.createObjectStore('files'); };
+    rq.onsuccess = function(){ res(rq.result); };
+    rq.onerror = function(){ rej(rq.error); };
+  });
+  return SFXDB;
+}
+function sfxGet(k){
+  return sfxDb().then(function(db){ return new Promise(function(res){
+    var rq = db.transaction('files').objectStore('files').get(k);
+    rq.onsuccess = function(){ res(rq.result || null); }; rq.onerror = function(){ res(null); };
+  }); }).catch(function(){ return null; });
+}
+function sfxPut(k, v){
+  return sfxDb().then(function(db){ return new Promise(function(res, rej){
+    var tx = db.transaction('files', 'readwrite'); tx.objectStore('files').put(v, k);
+    tx.oncomplete = function(){ res(); }; tx.onerror = function(){ rej(tx.error); };
+  }); });
+}
+function sfxDecode(ab){
+  return new Promise(function(res, rej){
+    try {
+      var p = audio.decodeAudioData(ab, res, rej);
+      if (p && p.then) p.then(res, rej);
+    } catch(e){ rej(e); }
+  });
+}
+// the custom sound for k, decoded once: a file from IndexedDB, or a link
+function sfxBuffer(k){
+  var choice = cfg[k + 'Sfx'], src = choice === 'url' ? String(cfg[k + 'Url'] || '').trim() : SFXFILES[choice] || 'file';
+  var key = k + ':' + src;
+  if (SFXBUF[key]) return SFXBUF[key];
+  var got = choice === 'url' || SFXFILES[choice]
+    ? (src ? fetch(src, {mode:'cors'}).then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); }) : Promise.reject(new Error('no link')))
+    : sfxGet(k).then(function(v){ if (!v || !v.blob) throw new Error('no file'); return v.blob.arrayBuffer ? v.blob.arrayBuffer() : new Response(v.blob).arrayBuffer(); });
+  SFXBUF[key] = got.then(sfxDecode);
+  SFXBUF[key].catch(function(){ delete SFXBUF[key]; });
+  return SFXBUF[key];
+}
+var SFXSYN = {
+  // wah, wah, wah, waaah: a muted brass line falling a semitone at a time
+  trombone: function(t, out){
+    [[233.1, 0, .42], [220, .48, .42], [207.7, .96, .42], [196, 1.44, 1.3]].forEach(function(n, i){
+      var o = audio.createOscillator(), f = audio.createBiquadFilter(), g = audio.createGain(), s0 = t + n[1], s1 = s0 + n[2];
+      o.type = 'sawtooth'; o.frequency.setValueAtTime(n[0], s0);
+      if (i === 3){
+        var lfo = audio.createOscillator(), lg = audio.createGain();
+        lfo.frequency.value = 5.5; lg.gain.setValueAtTime(0, s0); lg.gain.linearRampToValueAtTime(5, s0 + .4);
+        lfo.connect(lg); lg.connect(o.frequency); lfo.start(s0); lfo.stop(s1 + .05);
+        o.frequency.linearRampToValueAtTime(n[0] * .97, s1);
+      }
+      f.type = 'lowpass'; f.Q.value = 6;
+      f.frequency.setValueAtTime(350, s0); f.frequency.linearRampToValueAtTime(1500, s0 + .12); f.frequency.linearRampToValueAtTime(500, s1);
+      g.gain.setValueAtTime(0.0001, s0); g.gain.exponentialRampToValueAtTime(0.5, s0 + .04);
+      g.gain.setValueAtTime(0.5, s1 - .08); g.gain.exponentialRampToValueAtTime(0.0001, s1);
+      o.connect(f); f.connect(g); g.connect(out); o.start(s0); o.stop(s1 + .05);
+    });
+    return 2.8;
+  },
+  // two slumping notes
+  womp: function(t, out){
+    [[196, 160, 0, .38], [174.6, 120, .45, .85]].forEach(function(n){
+      var o = audio.createOscillator(), f = audio.createBiquadFilter(), g = audio.createGain(), s0 = t + n[2], s1 = s0 + n[3];
+      o.type = 'square'; o.frequency.setValueAtTime(n[0], s0); o.frequency.exponentialRampToValueAtTime(n[1], s1);
+      f.type = 'lowpass'; f.frequency.value = 700; f.Q.value = 3;
+      g.gain.setValueAtTime(0.0001, s0); g.gain.exponentialRampToValueAtTime(0.5, s0 + .03); g.gain.exponentialRampToValueAtTime(0.0001, s1);
+      o.connect(f); f.connect(g); g.connect(out); o.start(s0); o.stop(s1 + .05);
+    });
+    return 1.4;
+  },
+  // a game-show wrong answer
+  buzzer: function(t, out){
+    [110, 116.5].forEach(function(fq){
+      var o = audio.createOscillator(), f = audio.createBiquadFilter(), g = audio.createGain();
+      o.type = 'square'; o.frequency.value = fq; f.type = 'lowpass'; f.frequency.value = 1400;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.3, t + .02);
+      g.gain.setValueAtTime(0.3, t + .85); g.gain.exponentialRampToValueAtTime(0.0001, t + .95);
+      o.connect(f); f.connect(g); g.connect(out); o.start(t); o.stop(t + 1);
+    });
+    return 1.1;
+  },
+  // cha-ching: the drawer's rattle, then two bell strikes
+  register: function(t, out){
+    var len = Math.floor(audio.sampleRate * .09), nb = audio.createBuffer(1, len, audio.sampleRate), d = nb.getChannelData(0);
+    for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    var ns = audio.createBufferSource(), nf = audio.createBiquadFilter(), ng = audio.createGain();
+    ns.buffer = nb; nf.type = 'bandpass'; nf.frequency.value = 3500; nf.Q.value = 1.2; ng.gain.value = 0.6;
+    ns.connect(nf); nf.connect(ng); ng.connect(out); ns.start(t);
+    [[.11, 1], [.3, 1.25]].forEach(function(b){
+      [1, 2.76, 5.4].forEach(function(m, j){
+        var o = audio.createOscillator(), g = audio.createGain(), s0 = t + b[0];
+        o.type = 'sine'; o.frequency.value = 1318.5 * b[1] * m / (j ? 1.6 : 1);
+        g.gain.setValueAtTime(0.0001, s0); g.gain.exponentialRampToValueAtTime(j ? .08 : .3, s0 + .005);
+        g.gain.exponentialRampToValueAtTime(0.0001, s0 + (j ? .35 : 1.1));
+        o.connect(g); g.connect(out); o.start(s0); o.stop(s0 + 1.2);
+      });
+    });
+    return 1.5;
+  },
+  // a short brass call
+  fanfare: function(t, out){
+    [[523.3, 0, .12], [659.3, .13, .12], [784, .26, .12], [1046.5, .39, .7]].forEach(function(n){
+      var o = audio.createOscillator(), f = audio.createBiquadFilter(), g = audio.createGain(), s0 = t + n[1], s1 = s0 + n[2];
+      o.type = 'sawtooth'; o.frequency.value = n[0]; f.type = 'lowpass'; f.frequency.setValueAtTime(900, s0); f.frequency.linearRampToValueAtTime(2600, s0 + .06);
+      g.gain.setValueAtTime(0.0001, s0); g.gain.exponentialRampToValueAtTime(0.35, s0 + .03);
+      g.gain.setValueAtTime(0.35, s1 - .05); g.gain.exponentialRampToValueAtTime(0.0001, s1);
+      o.connect(f); f.connect(g); g.connect(out); o.start(s0); o.stop(s1 + .05);
+    });
+    return 1.2;
+  }
+};
+var SFXFALL = {bust:'trombone', cash:'register'}, SFXNOW = null;
+/* Plays the bust or cash sound; false means "use the chime". */
+function sfx(k, test){
+  var choice = cfg[k + 'Sfx'] || SFXFALL[k];
+  if (choice === 'chime') return false;
+  if (!cfg.sound && !test){ flog('chime', {sound:k + ':' + choice, heard:false, why:'sound off'}); return true; }
+  unlockAudio();
+  if (!audio) return false;
+  var go = function(){
+    var out = audio.createGain();
+    out.gain.value = Math.max(0, Math.min(1, (cfg.sfxVol == null ? 80 : +cfg.sfxVol) / 100));
+    out.connect(audio.destination);
+    if (SFXNOW){ try { SFXNOW.disconnect(); } catch(e){} }
+    SFXNOW = out;
+    var t = audio.currentTime + 0.03;
+    if (SFXSYN[choice]){ SFXSYN[choice](t, out); flog('chime', {sound:k + ':' + choice, heard:true}); return; }
+    sfxBuffer(k).then(function(buf){
+      var src = audio.createBufferSource(); src.buffer = buf; src.connect(out);
+      src.start(audio.currentTime + 0.02, 0, Math.min(buf.duration, 12));
+      flog('chime', {sound:k + ':' + choice, heard:true});
+    }).catch(function(e){
+      // no file here (picked on another device) or the link won't load: the built-in one
+      flog('chime', {sound:k + ':' + choice, heard:true, why:'fallback: ' + (e && e.message)});
+      if (choice === 'url' && cfg[k + 'Url']){
+        var a = new Audio(cfg[k + 'Url']); a.volume = out.gain.value;
+        var pr = a.play(); if (pr && pr.catch) pr.catch(function(){ SFXSYN[SFXFALL[k]](audio.currentTime + .02, out); });
+        return;
+      }
+      SFXSYN[SFXFALL[k]](audio.currentTime + .02, out);
+    });
+  };
+  if (audio.state !== 'running'){ try { audio.resume().then(go).catch(function(){}); } catch(e){} }
+  else go();
+  return true;
+}
 
 /* ---------------- fetching ---------------- */
 function schedule(){
@@ -3129,7 +3314,8 @@ function next(){
   box.className = 'show' + (split ? ' split' : '');
   flog('banner', {kind:a.kind, who:a.who || '', body:a.body, score:a.score,
     tag:document.getElementById('alertTag').textContent, waiting:queue.length});
-  tones(a.sound);
+  var sk = /^BUSTED|^PARLAY DEAD|ROUGH ONE/.test(a.kind) ? 'bust' : /^(PARLAY )?CASHED|^BETS SETTLED/.test(a.kind) ? 'cash' : '';
+  if (!(sk && sfx(sk))) tones(a.sound);
   if (a.flash) gvFlash(a.flash, a.flashAlt, a.flashTeam);
 
   alertTimer = setTimeout(next, cfg.dur * 1000);
@@ -3448,12 +3634,24 @@ function paintBetScreen(){
      small marker for each parlay with a leg in that game; a game with only
      parlay legs gets no tile, since the parlay's box shows its legs. */
   var single = function(b){ return b.legs.length === 1; };
-  var tileGames = withBets.filter(function(g){ return gameBets(g).some(function(b){ return betLeague(b) === LG && single(b); }); });
+  /* A bet that cashed or busted keeps its place for 5 minutes, then shrinks into
+     the settled strip at the bottom so the live ones get the room (Anthony asked
+     when busted bets go away: they never did). One already settled when the
+     board loaded counts as old. */
+  var tnow = Date.now();
+  bets.forEach(function(b){
+    var st = betState(b).state, done = st === 'won' || st === 'lost' || st === 'push';
+    if (!done){ delete BSSET[b.id]; return; }
+    if (!BSSET[b.id]) BSSET[b.id] = BSSEEN ? tnow : 1;
+  });
+  BSSEEN = true;
+  var old = function(b){ return BSSET[b.id] && tnow - BSSET[b.id] > 300000; };
+  var tileGames = withBets.filter(function(g){ return gameBets(g).some(function(b){ return betLeague(b) === LG && single(b) && !old(b); }); });
   var tiles = tileGames.map(function(g){
     BMG = g;
     var gball = gameBets(g).filter(function(b){ return betLeague(b) === LG; }), hot = false, sides = {};
-    var gb = gball.filter(single);
-    var marks = gball.filter(function(b){ return !single(b); }).map(function(b){
+    var gb = gball.filter(function(b){ return single(b) && !old(b); });
+    var marks = gball.filter(function(b){ return !single(b) && !old(b); }).map(function(b){
       var bs = betState(b), st = bs.state === 'lost' ? ' dead' : '';
       return '<span class="ch pm' + st + '"><em>' + esc(bsWho(b)) + '</em>in ' + esc(betName(b)) + ' <i>' + (bs.state === 'won' ? '✓' : bs.state === 'lost' ? '✗' : bs.hit + '/' + bs.n) + '</i></span>';
     });
@@ -3462,6 +3660,12 @@ function paintBetScreen(){
       var legs = b.legs.map(function(l, i){ return {l:l, s:bs.legs[i]}; }).filter(function(x){ return x.s.g && String(x.s.g.id) === String(g.id); });
       var mine = legs[0] || {l:b.legs[0], s:bs.legs[0]};
       var v = bsLeg(mine.l, mine.s), label, tone = v.tone, txt = v.pct != null ? '' : v.t, meter = bsMeter(v);
+      var tdBox = '';
+      if (b.legs.length === 1 && (mine.l.type === 'td' || mine.l.type === 'ftd')){
+        var tst = mine.s.state;
+        tdBox = '<b class="tdb' + (tst === 'won' ? ' on' : tst === 'lost' ? ' off' : '') + '">' + (tst === 'won' ? '✓' : tst === 'lost' ? '✗' : '') + '</b>';
+        txt = '';
+      }
       if (b.legs.length > 1){
         // a parlay: where the whole ticket stands, and the leg in this game that's still open
         var open = legs.filter(function(x){ return x.s.state === 'live' || x.s.state === 'pending'; })[0];
@@ -3493,7 +3697,7 @@ function paintBetScreen(){
       }
       if (tone === 'sweat') hot = true;
       var dead = bs.state === 'lost';
-      return '<span class="ch ' + (tone || '') + (dead ? ' dead' : '') + (meter ? ' hasm' : '') + '"><em>' + esc(who) + '</em>' + esc(label) + (txt ? ' <i>' + esc(txt) + '</i>' : '') + meter + '</span>';
+      return '<span class="ch ' + (tone || '') + (dead ? ' dead' : '') + (meter ? ' hasm' : '') + '"><em>' + esc(who) + '</em>' + tdBox + esc(label) + (txt ? ' <i>' + esc(txt) + '</i>' : '') + meter + '</span>';
     });
     // two people on opposite sides of the same game
     var vs = '';
@@ -3530,7 +3734,7 @@ function paintBetScreen(){
   var byId = {};
   games.forEach(function(g){ byId[String(g.id)] = g; });
   var plist = bets.filter(function(b){ return !single(b); }).map(function(b){ return {b:b, s:betState(b)}; })
-    .filter(function(x){ return x.s.legs.some(function(ls){ return ls.g && byId[String(ls.g.id)]; }); });
+    .filter(function(x){ return !old(x.b) && x.s.legs.some(function(ls){ return ls.g && byId[String(ls.g.id)]; }); });
   var prank = function(x){ return x.s.state === 'live' || x.s.state === 'pending' ? 0 : x.s.state === 'won' ? 1 : 2; };
   plist.sort(function(x, y){ return (prank(x) - prank(y)) || ((x.s.n - x.s.hit) - (y.s.n - y.s.hit)) || (betPays(y.b) - betPays(x.b)); });
   var ptiles = plist.map(function(x){
@@ -3549,11 +3753,14 @@ function paintBetScreen(){
           '<span>' + esc(g.state === 'post' && !g.ufc ? 'FINAL' : bsStatus(g)) + '</span></span>';
       }
       var cls = st === 'won' ? 'won' : st === 'lost' ? 'lost dead' : st === 'push' ? '' : lv.tone;
-      var icon = st === 'won' ? '✓ ' : st === 'lost' ? '✗ ' : '';
+      var tdq = l.type === 'td' || l.type === 'ftd';
+      // a touchdown bet is a box waiting to be ticked (Anthony, 6 Dec)
+      var icon = tdq ? '<b class="tdb' + (st === 'won' ? ' on' : st === 'lost' ? ' off' : '') + '">' + (st === 'won' ? '✓' : st === 'lost' ? '✗' : '') + '</b>'
+        : st === 'won' ? '✓ ' : st === 'lost' ? '✗ ' : '';
       var pct = st === 'won' ? 100 : st === 'live' ? lv.pct : null;
       var cnt = tgt != null && ls.cur != null && (st === 'won' || st === 'live' || st === 'lost') ?
         '<b class="mv">' + esc(String(ls.cur)) + '<small> / ' + esc(String(tgt)) + '</small></b>' :
-        st === 'live' && lv.t && lv.pct == null ? '<b class="mv">' + esc(lv.t) + '</b>' : st === 'push' ? '<b class="mv">push</b>' : '';
+        st === 'live' && lv.t && lv.pct == null && !tdq ? '<b class="mv">' + esc(lv.t) + '</b>' : st === 'push' ? '<b class="mv">push</b>' : '';
       return '<span class="ch pl ' + (cls || '') + '">' + gt + '<span class="pt"><span class="nm">' + icon + esc(bsLegName(l, ls)) +
         '</span>' + cnt + '</span>' +
         (pct != null ? '<span class="mt"><i style="width:' + Math.max(2, pct).toFixed(0) + '%"></i></span>' : '') + '</span>';
@@ -3566,6 +3773,12 @@ function paintBetScreen(){
       '</div><div class="bsc">' + legs + '</div></div>';
   });
   tiles = ptiles.concat(tiles);
+  var gone = bets.filter(function(b){ return old(b) && b.legs.some(function(l, i){ var g = betState(b).legs[i].g; return g && byId[String(g.id)]; }); })
+    .sort(function(a, b){ return BSSET[b.id] - BSSET[a.id]; });
+  var setl = gone.length ? '<div class="bsset"><span class="lab">SETTLED</span>' + gone.map(function(b){
+    var st = betState(b).state;
+    return '<span class="' + (st === 'won' ? 'w' : st === 'lost' ? 'l' : '') + '">' + (st === 'won' ? '✓ ' : st === 'lost' ? '✗ ' : '') + esc(bsWho(b) + ' ' + betName(b)) + '</span>';
+  }).join('') + '</div>' : '';
   var jp = '';
 
   // the room: settled money (or a won-lost record), best first
@@ -3597,10 +3810,13 @@ function paintBetScreen(){
     return '<div>' + (e.won ? '<b>' + esc(e.txt) + '</b>' : '<s>' + esc(e.txt) + '</s>') + '</div>';
   }).join('') + '</div>' : '';
 
-  var n = tiles.length, cols = n <= 2 ? 1 : n <= 6 ? 2 : 3;
+  /* The room and just-happened panels are gone (Anthony, 6 Dec: mostly empty,
+     a third of the screen); the banner across the top carries cash and bust
+     moments, and the tiles take the whole width. */
+  var n = tiles.length, cols = n <= 1 ? 1 : n <= 4 ? 2 : n <= 9 ? 3 : 4;
   box.style.fontSize = '';
   box.innerHTML = ban + '<div class="bsmain"><div class="bsgames" style="grid-template-columns:repeat(' + cols + ',minmax(0,1fr));grid-template-rows:repeat(' + Math.ceil(n / cols) + ',auto)">' +
-    (tiles.join('') || '<div class="none">No bets on today’s games yet.</div>') + '</div><div class="bsrail">' + jp + lb + fd + '</div></div>';
+    (tiles.join('') || '<div class="none">' + (gone.length ? 'Nothing live right now.' : 'No bets on today’s games yet.') + '</div>') + '</div></div>' + setl;
   // anything still spilling: shrink the type until the tiles hold their chips
   var fs = parseFloat(getComputedStyle(box).fontSize) || 16, base = fs;
   var spill = function(){
@@ -3684,6 +3900,7 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(trimStrips
    in big type; now the card stays, marked FINAL, for Settings → Board →
    "Keep a final on its card" minutes. Only for a final this board saw happen:
    a reload in the evening doesn't bring the afternoon's games back. */
+var BSSET = Object.create(null), BSSEEN = false;
 var SEENST = Object.create(null), FINAL_AT = Object.create(null);
 function renderBoard(){
   suUnit();                 // every screen has a header and strips, cards or not
@@ -6347,8 +6564,13 @@ function fanDef(abbr){
   return {name:a + ' defense', team:a, pos:'DEF'};
 }
 /* "Josh Allen" -> "J. Allen"; team defenses keep their abbreviation. */
+/* A DraftKings slip pasted as text keeps its list numbers and its "Pick" tag:
+   "3. Pick S. Barkley" (Anthony, 6 Dec). The name is the part after them. */
+function cleanPl(n){
+  return String(n || '').replace(/^\s*(?:\d+\s*[.):-]?\s*)?(?:pick\s*[:\-]?\s+)?/i, '').trim();
+}
 function shortName(n){
-  var s = String(n || '').trim();
+  var s = cleanPl(n);
   var d = /^([A-Z]{2,3}) defense$/.exec(s);
   if (d) return d[1] + ' D/ST';
   var parts = s.split(/\s+/);
@@ -8347,7 +8569,7 @@ function nameIndex(){
     // bare "Washington" can be settled by who is on the field. v4: initials among
     // ball carriers only, so "E. Wilson" is the Seattle back and not a Minnesota
     // linebacker. Older keys are ignored.
-    var c = JSON.parse(localStorage.getItem(SK('sundayBoardNames4')) || 'null');
+    var c = JSON.parse(localStorage.getItem(SK('sundayBoardNames5')) || 'null');
     if (c && c.at && Date.now() - c.at < 36 * 3600000 && c.map) return (NIDX = c.map);
   } catch(e){}
   return null;
@@ -8375,8 +8597,14 @@ function fetchNames(){
         map[norm(first + ' ' + pl.last_name)] = rec;           // with the suffix, as written
         // "K. Walker": there are several Walkers, but one K. Walker
         if (first) once('^' + first.charAt(0).toLowerCase() + ':' + norm(last), pl.team);
-        if (first && SKILLPOS[String(pl.position || '').toUpperCase()])
-          once('^^' + first.charAt(0).toLowerCase() + ':' + norm(last), pl.team);
+        if (first && SKILLPOS[String(pl.position || '').toUpperCase()]){
+          var sk = '^^' + first.charAt(0).toLowerCase() + ':' + norm(last);
+          once(sk, pl.team);
+          /* "J. Jefferson" is three skill players (Anthony's bet, 6 Dec): keep the
+             two best-known by Sleeper's rank, so a star can win the tie. */
+          var rk = +pl.search_rank || 1e7, bk = map[sk + '#'] || (map[sk + '#'] = {r1:1e7, t1:'', r2:1e7});
+          if (rk < bk.r1){ bk.r2 = bk.r1; bk.r1 = rk; bk.t1 = pl.team; } else if (rk < bk.r2) bk.r2 = rk;
+        }
         once('~' + norm(last), pl.team);
         // everyone of that surname, for a bet that names nothing else
         var lk = '~~' + norm(last);
@@ -8384,8 +8612,8 @@ function fetchNames(){
       }
       NIDX = map;
       sleeperInjuries(all);
-      try { localStorage.removeItem(SK('sundayBoardNames2')); localStorage.removeItem(SK('sundayBoardNames3')); } catch(e){}
-      try { localStorage.setItem(SK('sundayBoardNames4'), JSON.stringify({at: Date.now(), map: map})); } catch(e){}
+      try { localStorage.removeItem(SK('sundayBoardNames2')); localStorage.removeItem(SK('sundayBoardNames3')); localStorage.removeItem(SK('sundayBoardNames4')); } catch(e){}
+      try { localStorage.setItem(SK('sundayBoardNames5'), JSON.stringify({at: Date.now(), map: map})); } catch(e){}
       paintBets(); render();
     })
     .catch(function(){})
@@ -8394,7 +8622,7 @@ function fetchNames(){
 
 /* Which NFL team does this player play for — box score first, then the index. */
 function playerTeam(name){
-  name = String(name || '').replace(/\b(jr|sr|ii|iii|iv|v)\.?\s*$/i, '').trim();
+  name = cleanPl(name).replace(/\b(jr|sr|ii|iii|iv|v)\.?\s*$/i, '').trim();
   var f = findPlayer(name, '');
   if (f && f.rec && f.rec.team) return f.rec.team;
   var idx = nameIndex();
@@ -8407,6 +8635,9 @@ function playerTeam(name){
     var ini = String(name).trim().charAt(0).toLowerCase();
     var bySkill = idx['^^' + ini + ':' + norm(ln)];
     if (bySkill && bySkill.one && bySkill.t) return bySkill.t;
+    // several of them: a well-known one far ahead of the rest is the bet
+    var rkb = idx['^^' + ini + ':' + norm(ln) + '#'];
+    if (rkb && rkb.t1 && rkb.r1 < 600 && rkb.r2 > rkb.r1 * 4) return rkb.t1;
     var byIni = idx['^' + ini + ':' + norm(ln)];
     if (byIni && byIni.one && byIni.t) return byIni.t;
     var one = idx['~' + norm(ln)];
@@ -8471,6 +8702,7 @@ function soloTeam(key, list){
 
 /* Find the player a bet names, in whichever game he is playing. */
 function findPlayer(name, teamHint){
+  name = cleanPl(name);
   var want = norm(name), last = surnameOf(name);
   var hit = null, byLast = [];
   for (var gid in BOX){
@@ -10439,6 +10671,7 @@ function keepAwake(){
 // any tap is a chance to take the lock that iOS refused without one
 ['pointerdown', 'touchend', 'keydown', 'click'].forEach(function(ev){
   document.addEventListener(ev, function(){
+    if (ev !== 'keydown' && (!audio || audio.state !== 'running')) unlockAudio();
     if (cfg.awake === false) return;
     if (!wake || (AWV && AWV.paused)) keepAwake();
   }, {passive:true});
@@ -10928,7 +11161,7 @@ function cfbNamesNow(){
     var batch = want.slice(i, i + 4); i += 4;
     if (!batch.length){
       NIDX = map; CFBN.busy = false;
-      try { localStorage.setItem(SK('sundayBoardNames4'), JSON.stringify({at:Date.now(), map:map})); } catch(e){}
+      try { localStorage.setItem(SK('sundayBoardNames5'), JSON.stringify({at:Date.now(), map:map})); } catch(e){}
       paintBets(); render();
       return;
     }
@@ -12431,6 +12664,37 @@ function paintPhoneQR(){
   if (chk) chk.addEventListener('change', paintPhoneQR);
   paintPhoneQR();
 })(); bind('sBetAlerts','betAlerts','bool'); bind('sBetMoney','betMoney','bool');
+bind('sBustSfx','bustSfx','str'); bind('sCashSfx','cashSfx','str'); bind('sBustUrl','bustUrl','str'); bind('sCashUrl','cashUrl','str'); bind('sSfxVol','sfxVol','num');
+function sfxRows(){
+  ['bust', 'cash'].forEach(function(k){
+    var c = cfg[k + 'Sfx'];
+    [].forEach.call(document.querySelectorAll('.sfxFile[data-k="' + k + '"]'), function(e){ e.style.display = c === 'file' ? '' : 'none'; });
+    [].forEach.call(document.querySelectorAll('.sfxUrl[data-k="' + k + '"]'), function(e){ e.style.display = c === 'url' ? '' : 'none'; });
+  });
+}
+sfxRows();
+['sBustSfx', 'sCashSfx', 'sBustUrl', 'sCashUrl'].forEach(function(id){
+  document.getElementById(id).addEventListener('change', function(){ SFXBUF = {}; sfxRows(); });
+});
+['bust', 'cash'].forEach(function(k){
+  var inp = document.getElementById(k === 'bust' ? 'sBustFile' : 'sCashFile');
+  inp.addEventListener('change', function(){
+    var f = inp.files && inp.files[0], note = document.getElementById('sfxNote');
+    if (!f) return;
+    if (f.size > 4e6){ note.textContent = 'That file is over 4 MB. Pick a shorter clip.'; return; }
+    unlockAudio();
+    sfxPut(k, {name:f.name, type:f.type, blob:f}).then(function(){
+      SFXBUF = {}; note.textContent = 'Saved “' + f.name + '” on this device for when a bet ' + (k === 'bust' ? 'busts' : 'cashes') + '.';
+      sfx(k, true);
+    }).catch(function(){ note.textContent = 'This browser would not store the file.'; });
+  });
+});
+document.addEventListener('click', function(e){
+  var b = e.target && e.target.closest && e.target.closest('.sfxPlay');
+  if (!b) return;
+  e.preventDefault();
+  if (!sfx(b.getAttribute('data-k'), true)){ unlockAudio(); blow(b.getAttribute('data-k') === 'bust' ? SOUNDS.BUST : SOUNDS.CASH); }
+});
 document.getElementById('sBetText').addEventListener('input', previewBets);
 document.getElementById('sBetAdd').addEventListener('click', addBets);
 // the on-device reader (shotRead and the ocr/ folder) is no longer reachable from
@@ -12601,6 +12865,8 @@ var TIPS = {
   sStripClear: 'A bet leaves the strip five minutes after it is won, lost or pushed, so the rows keep to what is still in play. Its money stays in the day’s total at the top of the strip, and in the recap.',
   sQrLive: 'Keep the friends\u2019 bet code up while the games are on. When the card grid happens to leave a cell spare it goes there, large and free. Otherwise it pins to the right of the strips along the bottom, which give up that much width \u2014 it never covers a game. With no strip showing there is nowhere free, so it waits.',
   sBetAlerts: 'Raise banners when a bet cashes, busts, or comes down to the wire.',
+  sBustSfx: 'The sound with a BUSTED or PARLAY DEAD banner. Your own file stays on this device; a web link (an .mp3 address) works on every board, the TV too.',
+  sCashSfx: 'The sound with a CASHED banner.',
   sBetMoney: 'Show stakes and payouts. Off, the bets show only what they are, not what they are worth.',
   // lights
   sGovee: 'Flash your Govee lights in the scoring team’s colours when something happens.',
