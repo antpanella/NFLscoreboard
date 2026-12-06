@@ -1756,7 +1756,7 @@ body.ufc #bets{flex:none}
 
 /* Bump on every change. Shown on the start screen and in Settings so you can
    tell at a glance whether the browser is running the file you just uploaded. */
-var BUILD = 'build 2026-12-06zk';
+var BUILD = 'build 2026-12-06zl';
 
 /* One page, two leagues. ?league=cfb (college.html forwards there) makes this
    the Saturday Board: ESPN's college feed, its own settings, bets and
@@ -2194,6 +2194,13 @@ function syncToTV(){
    this is an answer to something the room just did, and it should neither chime
    nor push a play out of the way. */
 var TOASTT = null;
+// after an automatic update, say so once
+setTimeout(function(){
+  var from = ''; try { from = sessionStorage.getItem('sbUpdatedFrom') || ''; sessionStorage.removeItem('sbUpdatedFrom'); } catch(e){}
+  var to = ''; try { to = sessionStorage.getItem('sbUpdateTo') || ''; sessionStorage.removeItem('sbUpdateTo'); } catch(e){}
+  if (from && from !== BUILD) toast('Updated to ' + BUILD);
+  else if (to && to !== BUILD) try { sessionStorage.setItem('sbUpdateSkip', to); } catch(e){}
+}, 1500);
 function toast(msg){
   var el = document.getElementById('toast');
   if (!el) return;
@@ -10336,17 +10343,24 @@ function watchdog(){
      quarter), and Settings closed. A reload holds
      scores back for the delay like any start, so it never runs ahead of the
      stream. */
+  /* Anthony, 6 Dec: take a new build within a minute or two, games on or not,
+     just never over a banner, a cash celebration, Settings or someone typing.
+     The screen, tab and spotlight are all saved settings, so it comes back as it was. */
   var live = (window.__games || []).filter(function(g){ return g.state === 'in'; });
-  var quiet = live.every(function(g){ return /halftime|end of/i.test(g.detail || ''); }) &&
-    !document.getElementById('panel').classList.contains('open');
-  if (WD.newBuild && quiet && now - WD.born > 10 * 60000){
+  var ae = document.activeElement, cash = document.getElementById('bmCash');
+  var quiet = !showing && !queue.length &&
+    !document.getElementById('panel').classList.contains('open') &&
+    !(ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) &&
+    !(cash && cash.style.display === 'flex');
+  if (WD.newBuild && quiet && now - WD.born > 60000){
+    try { sessionStorage.setItem('sbUpdatedFrom', BUILD); sessionStorage.setItem('sbUpdateTo', WD.newBuild); } catch(e){}
     flog('update', {from:BUILD, to:WD.newBuild, live:live.length});
     // come straight back up on the new build: nobody is there to press Start
     try { sessionStorage.setItem('sundayBoardAuto', '1'); } catch(e){}
     freshReload();
     return;
   }
-  if (cfg.autoUpdate !== false && !WD.newBuild && /^https?:/.test(location.protocol) && now - WD.checked > 10 * 60000){
+  if (cfg.autoUpdate !== false && !WD.newBuild && /^https?:/.test(location.protocol) && now - WD.checked > 60000){
     WD.checked = now;
     newBuild().then(function(b){ if (b) WD.newBuild = b; });
   }
@@ -10360,10 +10374,23 @@ function freshReload(){
 }
 /* The build number in the published page, if it differs from this one. */
 function newBuild(){
-  return fetch(location.href.split('#')[0].split('?')[0] + '?b=' + Date.now(), {cache:'no-store'})
-    .then(function(r){ return r.ok ? r.text() : ''; })
-    .then(function(t){ var m = /var BUILD = '([^']+)'/.exec(t || ''); return m && m[1] !== BUILD ? m[1] : ''; })
-    .catch(function(){ return ''; });
+  /* build.txt is a few bytes, so looking every minute costs nothing; the whole
+     page (half a megabyte) is only fetched if that file is missing. */
+  var base = location.href.split('#')[0].split('?')[0].replace(/[^/]*$/, '');
+  return fetch(base + 'build.txt?b=' + Date.now(), {cache:'no-store'})
+    .then(function(r){ return r.ok ? r.text() : Promise.reject(); })
+    .then(function(t){
+      t = String(t || '').trim(); if (!/^build /.test(t)) return Promise.reject();
+      // a reload that came back on the same page (build.txt ahead of the page, or a stale cache): not again for that one
+      var skip = ''; try { skip = sessionStorage.getItem('sbUpdateSkip') || ''; } catch(e){}
+      return t !== BUILD && t !== skip ? t : '';
+    })
+    .catch(function(){
+      return fetch(location.href.split('#')[0].split('?')[0] + '?b=' + Date.now(), {cache:'no-store'})
+        .then(function(r){ return r.ok ? r.text() : ''; })
+        .then(function(t){ var m = /var BUILD = '([^']+)'/.exec(t || ''); return m && m[1] !== BUILD ? m[1] : ''; })
+        .catch(function(){ return ''; });
+    });
 }
 /* The phone pages (bets, remote, set-up) have no watchdog: they look on the same
    10-minute rhythm and whenever the phone comes back to them, and reload only
