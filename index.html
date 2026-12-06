@@ -669,6 +669,9 @@ body.tint .fantasy .fp b{text-shadow:0 1px 3px rgba(0,0,0,.6)}
 #betPreview .ok{color:var(--live)} #betPreview .bad{color:var(--redzone)}
 #shotNote b{color:var(--chalk)} #shotNote .warn{color:var(--flag);display:block;margin-top:.15rem}
 #betHelp{font-size:.88rem;line-height:1.5;color:var(--sideline);margin-bottom:.5rem}
+#betHelpBox{margin:.2rem 0 .6rem}
+#betHelpBox summary{cursor:pointer;color:var(--sideline);font-size:1rem;font-weight:600;padding:.3rem 0}
+#betHelpBox[open] summary{color:var(--chalk)}
 #phoneQR,.qrbox{display:flex;justify-content:center;margin:.6rem 0 .2rem}
 .qrbox svg{border-radius:6px;box-shadow:0 0 0 3px var(--line)}
 #remoteQR svg,#pairQR svg{box-shadow:0 0 0 3px #FFB020}
@@ -781,6 +784,24 @@ body.phone>*:not(#phone){display:none !important}
 #ptabs button:hover{color:var(--chalk)}
 #ptabs button.on{color:var(--chalk);border-bottom-color:var(--flag)}
 .ptab{display:none} .ptab.on{display:block}
+/* Wide settings (2026-12-06): a bigger panel with the sections listed down the
+   left, so a television shows more than six rows at a time and the remote
+   moves up and down a list rather than along a crowded tab strip. The panel is
+   still the one thing that scrolls; the title and the list stay put. */
+@media (min-width:44rem){
+  body:not(.phone) #panel{width:min(50rem,100vw);display:grid;grid-template-columns:minmax(8rem,10.5rem) minmax(0,1fr);
+    grid-template-rows:auto 1fr;column-gap:1.6rem;align-content:start;padding-top:1rem}
+  body:not(.phone) #panel .phead{grid-column:1 / -1;margin-bottom:.4rem}
+  body:not(.phone) #ptabs{grid-column:1;grid-row:2;flex-direction:column;flex-wrap:nowrap;overflow:visible;
+    position:sticky;top:4.1rem;align-self:start;margin:0;border-bottom:none;gap:.15rem}
+  body:not(.phone) #ptabs button{text-align:left;font-size:1.15rem;padding:.5em .8em;border-bottom:none;
+    border-left:4px solid transparent;border-radius:0 6px 6px 0;margin:0}
+  body:not(.phone) #ptabs button.on{border-left-color:var(--flag);background:rgba(255,255,255,.06)}
+  body:not(.phone) #ptabBody{grid-column:2;grid-row:2;min-width:0}
+  body:not(.phone) #panel .ptab>h4:first-child{margin-top:.2rem}
+  body:not(.phone) #panel select{width:auto;min-width:8rem;max-width:16rem}
+}
+#sSyncTV{border:1px solid var(--line);background:var(--turf);padding:.3em 1em;border-radius:6px;font-weight:600}
 #panel h4{font-size:1.05rem;letter-spacing:.01em;color:var(--chalk);
   font-weight:700;margin:1.5rem 0 .3rem}
 .ptab>h4:first-child{margin-top:.4rem}
@@ -1245,7 +1266,7 @@ body.ufc #bets{flex:none}
 <div id="scrim"></div>
 <aside id="panel">
   <div class="phead"><h2>Settings</h2><span id="buildS" class="note" style="margin:0 0 0 .8rem;flex:1;white-space:nowrap;font-size:.8rem;opacity:.7"></span><button id="sClose">Done</button></div>
-<nav id="ptabs"><button data-tab="fight" class="ufconly">Fights</button><button data-tab="games" class="cfbonly">Games</button><button data-tab="teams" class="cfbonly">My teams</button><button data-tab="board">Board</button><button data-tab="alerts">Alerts</button><button data-tab="fantasy" class="nflonly">Fantasy</button><button data-tab="bets">Bets</button><button data-tab="lights">Lights</button><button data-tab="system">System</button></nav>
+<nav id="ptabs"><button data-tab="fight" class="ufconly">Fights</button><button data-tab="games" class="cfbonly">Games</button><button data-tab="teams" class="cfbonly">My teams</button><button data-tab="board">Board</button><button data-tab="cards" class="footonly">Cards</button><button data-tab="pregame" class="footonly">Pregame</button><button data-tab="alerts">Alerts</button><button data-tab="fantasy" class="nflonly">Fantasy</button><button data-tab="bets">Bets</button><button data-tab="phone">Phone</button><button data-tab="lights">Lights</button><button data-tab="system">System</button></nav>
 <div id="ptabBody">
 <section class="ptab ufconly" data-tab="fight">
   <h4>Banners</h4>
@@ -1289,6 +1310,13 @@ body.ufc #bets{flex:none}
   <label><button id="sClearTeams" style="border:1px solid var(--redzone);color:var(--redzone);background:none;padding:.3em 1em;border-radius:2px;font-weight:600">Clear my teams</button></label>
 </section>
 <section class="ptab" data-tab="board">
+  <h4>TV delay</h4>
+  <label>Delay behind TV <input type="number" id="sDelay" min="0" max="180" step="5"> sec</label>
+  <label>Match it to your TV <button id="sSyncTV">Sync now</button></label>
+  <p id="tvSyncNote" class="note" style="margin-top:.3rem">Press <b>T</b> (Play on the Fire TV remote) — or this
+    button — the moment a play ends on your television. The board knows when that play reached it, so the gap
+    between the two is the delay. With several games on, spotlight the one you're watching first.
+    <b>[</b> and <b>]</b> still nudge it five seconds either way.</p>
   <h4>Layout</h4>
   <label>Text size <select id="sScale">
       <option value="0.8">smaller</option><option value="0.9">small</option>
@@ -1308,25 +1336,26 @@ body.ufc #bets{flex:none}
   <label>Prime-time layout for a single game <input type="checkbox" id="sPrime"></label>
   <label>Bet highlight mode <input type="checkbox" id="sBetMode"></label>
   <label>Recap when the games are over <input type="checkbox" id="sRecap"></label>
-  <label>Pregame screen before the first kick <input type="checkbox" id="sLobby"></label>
-  <p class="note" style="margin:.1rem 0 .4rem">Before the first kick the board shows a countdown and the friends’ bet code, with these panels taking turns underneath. A bet landing while it is up takes the screen for a few seconds.</p>
-  <label style="padding-left:1.2rem">· Today’s slate <input type="checkbox" id="sLobSlate"></label>
-  <label style="padding-left:1.2rem">· Who’s on when <input type="checkbox" id="sLobWhen"></label>
-  <label style="padding-left:1.2rem">· The bet slip <input type="checkbox" id="sLobSlip"></label>
-  <label class="nflonly" style="padding-left:1.2rem">· Today’s card (the picks) <input type="checkbox" id="sLobCard"></label>
-  <label style="padding-left:1.2rem">· Who’s up (friends’ standings) <input type="checkbox" id="sLobWho"></label>
-  <label class="nflonly" style="padding-left:1.2rem">· My fantasy matchup <input type="checkbox" id="sLobH2H"></label>
-  <label class="nflonly" style="padding-left:1.2rem">· Rest of the league <input type="checkbox" id="sLobLeague"></label>
-  <label class="nflonly" style="padding-left:1.2rem">· Injury flags on my matchup <input type="checkbox" id="sLobInj"></label>
-  <label style="padding-left:1.2rem">· Flash new bets as they arrive <input type="checkbox" id="sLobBets"></label>
-  <label style="padding-left:1.2rem">· Seconds per panel <input type="number" id="sLobEvery" min="4" max="120" step="1" style="width:5rem"></label>
+  <h4>Strips</h4>
   <label>Today's games only <input type="checkbox" id="sToday"></label>
   <label>Only show live games <input type="checkbox" id="sLiveOnly"></label>
   <label>Kicking-off-later strip <input type="checkbox" id="sStripUp"></label>
   <label class="sub">…in a spare grid cell when there is one <input type="checkbox" id="sUpCell"></label>
   <label>Final scores strip <input type="checkbox" id="sStripFin"></label>
   <label>Hide title, week and status <input type="checkbox" id="sSlim"></label>
-  <h4>Cards</h4>
+  <h4>Feed</h4>
+  <label>Refresh every
+    <select id="sInterval">
+      <option value="2">2 sec</option><option value="3">3 sec</option>
+      <option value="5">5 sec</option><option value="8">8 sec</option>
+      <option value="10">10 sec</option><option value="15">15 sec</option>
+      <option value="20">20 sec</option><option value="30">30 sec</option>
+    </select></label>
+  <label>Smooth clock between polls <input type="checkbox" id="sTickClock"></label>
+  <label>Down &amp; distance, live line, win % <input type="checkbox" id="sDeep"></label>
+</section>
+<section class="ptab footonly" data-tab="cards">
+  <h4>On every card</h4>
   <label>Team colours in the cards <input type="checkbox" id="sTint"></label>
   <label>Dim the team that is behind <input type="checkbox" id="sDim"></label>
   <label>Show team records <input type="checkbox" id="sRecs"></label>
@@ -1342,22 +1371,21 @@ body.ufc #bets{flex:none}
   <label class="cfbonly">Rankings <input type="checkbox" id="sRanks"></label>
   <label class="nflonly">Highlight team
     <select id="sFav"><option value="">none</option></select></label>
-  <h4>Feed</h4>
-  <label>Refresh every
-    <select id="sInterval">
-      <option value="2">2 sec</option><option value="3">3 sec</option>
-      <option value="5">5 sec</option><option value="8">8 sec</option>
-      <option value="10">10 sec</option><option value="15">15 sec</option>
-      <option value="20">20 sec</option><option value="30">30 sec</option>
-    </select></label>
-  <label>Smooth clock between polls <input type="checkbox" id="sTickClock"></label>
-  <label>Down &amp; distance, live line, win % <input type="checkbox" id="sDeep"></label>
-  <label>Delay behind TV <input type="number" id="sDelay" min="0" max="180" step="5"> sec</label>
-  <label>Match it to your TV <button id="sSyncTV">Sync now</button></label>
-  <p id="tvSyncNote" class="note" style="margin-top:.3rem">Press <b>T</b> (Play on the Fire TV remote) — or this
-    button — the moment a play ends on your television. The board knows when that play reached it, so the gap
-    between the two is the delay. With several games on, spotlight the one you're watching first.
-    <b>[</b> and <b>]</b> still nudge it five seconds either way.</p>
+</section>
+<section class="ptab footonly" data-tab="pregame">
+  <h4>Before the first kick</h4>
+  <label>Pregame screen before the first kick <input type="checkbox" id="sLobby"></label>
+  <p class="note" style="margin:.1rem 0 .4rem">Before the first kick the board shows a countdown and the friends’ bet code, with these panels taking turns underneath. A bet landing while it is up takes the screen for a few seconds.</p>
+  <label class="sub">· Today’s slate <input type="checkbox" id="sLobSlate"></label>
+  <label class="sub">· Who’s on when <input type="checkbox" id="sLobWhen"></label>
+  <label class="sub">· The bet slip <input type="checkbox" id="sLobSlip"></label>
+  <label class="nflonly sub">· Today’s card (the picks) <input type="checkbox" id="sLobCard"></label>
+  <label class="sub">· Who’s up (friends’ standings) <input type="checkbox" id="sLobWho"></label>
+  <label class="nflonly sub">· My fantasy matchup <input type="checkbox" id="sLobH2H"></label>
+  <label class="nflonly sub">· Rest of the league <input type="checkbox" id="sLobLeague"></label>
+  <label class="nflonly sub">· Injury flags on my matchup <input type="checkbox" id="sLobInj"></label>
+  <label class="sub">· Flash new bets as they arrive <input type="checkbox" id="sLobBets"></label>
+  <label class="sub">· Seconds per panel <input type="number" id="sLobEvery" min="4" max="120" step="1" style="width:5rem"></label>
 </section>
 <section class="ptab" data-tab="alerts">
   <h4>What gets a banner</h4>
@@ -1437,6 +1465,7 @@ body.ufc #bets{flex:none}
   </div>
   <h4>Add bets</h4>
   <p class="note" style="margin:.2rem 0 .4rem">One bet per line, pasted from DraftKings or typed. A <b>$20</b> stake and <b>-110</b> odds can sit anywhere on the line. Team names and abbreviations both work.</p>
+  <details id="betHelpBox"><summary>Examples of what it reads</summary>
   <div id="betHelp">
     <div><b>Spread</b><code>BUF -3.5</code><code>NYJ +2.5 $20 -110</code><code>DAL pk</code></div>
     <div><b>Moneyline</b><code>KC ML</code><code>Chiefs moneyline $50 -150</code></div>
@@ -1447,6 +1476,7 @@ body.ufc #bets{flex:none}
     <div><b>Touchdown</b><code>James Cook anytime TD +140</code><code>Anytime TD Scorer: Khalil Shakir</code><code>D. Watson first TD +900</code><code>First TD Scorer: James Cook</code></div>
     <div><b>Parlay</b><code>Parlay: BUF ML + Allen o1.5 pass TDs $10 +260</code><code>SGP (3 legs) BUF -3.5 + Allen o249.5 pass yds + Cook anytime TD $5 +800</code></div>
   </div>
+  </details>
   <label><button id="sShot" type="button" style="border:1px solid var(--line);background:var(--turf);padding:.3em 1em;border-radius:2px;font-weight:600;white-space:nowrap">Add from screenshot</button>
     <input type="file" id="sShotFile" accept="image/*" multiple hidden></label>
   <p class="note" style="margin:.2rem 0 .4rem">Screenshots of DraftKings’ My Bets, with a parlay’s legs showing. Read on this device; the picture goes nowhere.</p>
@@ -1459,17 +1489,6 @@ body.ufc #bets{flex:none}
   <div id="betList"></div>
   <div class="tvonly">
   <div class="tvqr">
-  <h4>Set up from your phone</h4>
-  <label><button id="sPairMake" style="border:1px solid var(--line);background:var(--turf);padding:.3em 1em;border-radius:2px;font-weight:600">Copy my setup from my phone</button>
-    <button id="sPairOff" hidden style="color:var(--sideline);font-size:1rem">Cancel</button></label>
-  <div id="pairQR" class="qrbox"></div>
-  <p class="note" id="pairNote" style="margin-top:.3rem">For a new TV or laptop. Scan the code with the phone you add bets on: it sends this board your relay and token, encrypted, and the board restarts with your settings, bets and Sleeper account.</p>
-  <h4>Your phone</h4>
-  <label>Let my phone run the board and add my bets <input type="checkbox" id="sCfgSync"></label>
-  <div id="remoteQR" class="qrbox"></div>
-  <p class="note cfgSyncNote" style="margin-top:.3rem">One code for you: every setting, delay, mute, spotlight, the lights' stop button, and your bets &mdash; with a name field so your bets carry your name. It carries your token, so it only shows while this is ticked and Settings is open.</p>
-  <p class="note" id="betSyncNote" style="margin-top:.3rem"></p>
-  <label style="display:none">Share bets through the relay <input type="checkbox" id="sBetSync"></label>
   <h4>Friends' bets</h4>
   <label><button id="sGuestMake" style="border:1px solid var(--line);background:var(--turf);padding:.3em 1em;border-radius:2px;font-weight:600">Let friends add bets</button>
     <button id="sGuestOff" hidden style="color:var(--sideline);font-size:1rem">Turn off</button></label>
@@ -1488,11 +1507,31 @@ body.ufc #bets{flex:none}
   <label>Show stakes and payouts <input type="checkbox" id="sBetMoney"></label>
   </div>
 </section>
-<section class="ptab" data-tab="lights">
+<section class="ptab" data-tab="phone">
+  <div class="tvonly">
+  <div class="tvqr">
+  <h4>Set up from your phone</h4>
+  <label><button id="sPairMake" style="border:1px solid var(--line);background:var(--turf);padding:.3em 1em;border-radius:2px;font-weight:600">Copy my setup from my phone</button>
+    <button id="sPairOff" hidden style="color:var(--sideline);font-size:1rem">Cancel</button></label>
+  <div id="pairQR" class="qrbox"></div>
+  <p class="note" id="pairNote" style="margin-top:.3rem">For a new TV or laptop. Scan the code with the phone you add bets on: it sends this board your relay and token, encrypted, and the board restarts with your settings, bets and Sleeper account.</p>
+  <h4>Your phone</h4>
+  <label>Let my phone run the board and add my bets <input type="checkbox" id="sCfgSync"></label>
+  <div id="remoteQR" class="qrbox"></div>
+  <p class="note cfgSyncNote" style="margin-top:.3rem">One code for you: every setting, delay, mute, spotlight, the lights' stop button, and your bets &mdash; with a name field so your bets carry your name. It carries your token, so it only shows while this is ticked and Settings is open.</p>
+  <p class="note" id="betSyncNote" style="margin-top:.3rem"></p>
+  <label style="display:none">Share bets through the relay <input type="checkbox" id="sBetSync"></label>
+  </div>
+  </div>
   <h4>Relay</h4>
-  <label>Flash on scores <input type="checkbox" id="sGovee"></label>
   <label>Relay URL <input type="text" id="sGvUrl" style="width:9rem;background:var(--turf);color:var(--chalk);border:1px solid var(--line);padding:.25em .5em;font:inherit;font-size:.9rem;border-radius:2px"></label>
   <label>Relay access token <input type="password" id="sGvKey" style="width:9rem;background:var(--turf);color:var(--chalk);border:1px solid var(--line);padding:.25em .5em;font:inherit;font-size:.9rem;border-radius:2px"></label>
+  <p class="note" style="margin-top:.3rem">Your Cloudflare Worker. The phone, the bets you share, friends’ bets and the lights all go through it.</p>
+</section>
+<section class="ptab" data-tab="lights">
+  <h4>Lights</h4>
+  <p class="note" style="margin:.1rem 0 .3rem">The relay address and token are under Phone → Relay.</p>
+  <label>Flash on scores <input type="checkbox" id="sGovee"></label>
   <label><button id="sGvLoad" style="border:1px solid var(--line);background:var(--turf);padding:.3em 1em;border-radius:2px;font-weight:600">Find lights</button>
     <button id="sGvTest" style="color:var(--sideline);font-size:1rem">Test flash</button>
     <button id="sGvStop" style="color:var(--redzone);font-size:1rem;font-weight:600">Stop</button></label>
@@ -1567,7 +1606,7 @@ body.ufc #bets{flex:none}
 
 /* Bump on every change. Shown on the start screen and in Settings so you can
    tell at a glance whether the browser is running the file you just uploaded. */
-var BUILD = 'build 2026-12-06f';
+var BUILD = 'build 2026-12-06g';
 
 /* One page, two leagues. ?league=cfb (college.html forwards there) makes this
    the Saturday Board: ESPN's college feed, its own settings, bets and
@@ -11186,11 +11225,11 @@ function ufcBoot(){
       '<div><b>Total rounds</b><code>Adesanya/Kopylov o2.5 rounds</code><code>Adesanya vs Kopylov under 1.5 rds</code></div>' +
       '<div><b>Distance</b><code>Adesanya/Kopylov goes the distance</code><code>Adesanya/Kopylov doesn’t go the distance</code></div>' +
       '<div><b>Parlay</b><code>Parlay: Adesanya ML + Garry ML $10 +150</code></div>';
-    var note = help.previousElementSibling;
+    var note = (document.getElementById('betHelpBox') || help).previousElementSibling;
     if (note && note.tagName === 'P') note.innerHTML = 'One bet per line, pasted from DraftKings or typed. A <b>$20</b> stake and <b>-110</b> odds can sit anywhere on the line. A surname is enough when nobody else on the card shares it. Fighters come from tonight’s card.';
   }
   var t = cfg.ptab;
-  if (!t || /^(board|alerts|fantasy|games|teams)$/.test(t)) showTab('fight');
+  if (!t || /^(board|cards|pregame|alerts|fantasy|games|teams)$/.test(t)) showTab('fight');
   document.getElementById('ufc').addEventListener('click', function(e){
     var row = e.target.closest && e.target.closest('.ufrow');
     if (!row) return;
@@ -11751,6 +11790,7 @@ function phoneMode(){
     det.innerHTML = '<summary>How to write each kind of bet</summary>';
     det.appendChild(help);
     bets.appendChild(det);
+    var hb = document.getElementById('betHelpBox'); if (hb) hb.remove();
   }
   // the sync status line lives in the TV-only block, so give the phone its own
   var st = document.createElement('p');
@@ -11872,6 +11912,7 @@ function remoteMode(){
     det.appendChild(help);
     var list = document.getElementById('betList');
     list.parentNode.insertBefore(det, list.nextSibling);
+    var hb = document.getElementById('betHelpBox'); if (hb) hb.remove();
   }
   var bst = document.createElement('p');
   bst.className = 'note'; bst.id = 'betSyncNote';
