@@ -194,6 +194,9 @@ main{position:relative}
 .upcell .upg{display:flex;align-items:baseline;gap:.4em;white-space:nowrap;font-size:calc(.72 * var(--u) * var(--upk,1));
   line-height:1.3;font-weight:600}
 .upcell .upg b{color:var(--flag);font-weight:700;min-width:2.6em}
+.upcell.two .upg{flex-wrap:wrap;row-gap:0;line-height:1.2;margin-bottom:.15em}
+.upcell.two .upg span{flex:1 0 calc(100% - 3.1em)}
+.upcell.two .upg i:first-of-type{margin-left:3em}
 .upcell .upg{overflow:hidden}
 .upcell .upg i{font-style:normal;color:var(--sideline);font-size:.86em;font-weight:500;flex:none}
 .upcell .upg i.od{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;opacity:.85}
@@ -261,7 +264,7 @@ body.noyb .yb{display:none}
 /* the college board (?league=cfb): its own tabs, and the NFL-only ones put away */
 body:not(.cfb) .cfbonly{display:none !important}
 body.cfb .nflonly{display:none !important}
-.row .rk{font-weight:700;font-size:calc(.42 * var(--tw,1) * var(--u));color:var(--flag);white-space:nowrap;
+.row .rk{font-weight:700;font-size:calc(.52 * var(--tw,1) * var(--u));color:var(--flag);white-space:nowrap;
   margin-right:calc(-.08 * var(--u));align-self:flex-start;margin-top:calc(.06 * var(--u))}
 body.tint .row .rk{text-shadow:0 1px 3px rgba(0,0,0,.7)}
 .row.lose .rk{opacity:.6}
@@ -1328,7 +1331,7 @@ body.ufc:not(.uflist) #ufc .ufcard{display:none}
 .ufheat.hit{animation:ufhit .7s ease-out}
 .ufzones{position:absolute;inset:0;pointer-events:none}
 .ufzones .zt{position:absolute;transform:translateY(-50%);display:flex;align-items:center;gap:.35em;
-  font-size:calc(.36 * var(--fu));font-weight:800;letter-spacing:.08em;color:#fff;line-height:1.05;padding:.3em .7em .3em .55em;border-radius:99px;
+  font-size:calc(.46 * var(--fu));font-weight:800;letter-spacing:.08em;color:#fff;line-height:1.05;padding:.3em .7em .3em .55em;border-radius:99px;
   background:rgba(8,12,16,.72);border:2px solid rgba(255,255,255,.18)}
 .ufzones .zt b{font-size:2.2em;font-weight:800;letter-spacing:0}
 .ufzones .zt i{font-style:normal;opacity:.85}
@@ -1356,14 +1359,14 @@ body.ufc:not(.uflist) #ufc .ufcard{display:none}
 .ufmeta .wb{font-style:normal;background:var(--flag);color:#0A1410;padding:.05em .45em;border-radius:3px;letter-spacing:.08em;font-weight:800}
 .ufmid{position:relative;z-index:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:center;
   padding:.4em .9em;font-size:var(--fu);background:linear-gradient(to bottom,rgba(10,20,16,.35),rgba(10,20,16,.7))}
-.ufh{text-align:center;font-size:.56em;font-weight:700;letter-spacing:.16em;color:var(--sideline);margin:.1em 0 .35em}
+.ufh{text-align:center;font-size:.62em;font-weight:700;letter-spacing:.16em;color:var(--sideline);margin:.1em 0 .35em}
 .ufh.sm{margin-top:.6em;font-size:.48em}
 .ufr{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:baseline;column-gap:.6em;
   padding:.16em 0;border-bottom:1px solid rgba(255,255,255,.07)}
 .ufr b{font-weight:700;color:#C9D4CD;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ufr b.up{color:#fff}
 .ufr .a{text-align:left}.ufr .b{text-align:right}
-.ufr .l{font-size:.6em;font-weight:600;color:var(--sideline);text-transform:uppercase;letter-spacing:.08em;text-align:center;white-space:nowrap}
+.ufr .l{font-size:.7em;font-weight:600;color:var(--sideline);text-transform:uppercase;letter-spacing:.08em;text-align:center;white-space:nowrap}
 .ufr .sb{grid-column:1/-1;display:flex;height:.2em;margin-top:.18em;border-radius:2px;overflow:hidden;background:var(--line)}
 .ufr .sb i{display:block;height:100%}
 .ufr .sb .ra{background:#D21F3C}.ufr .sb .rb{background:#2563EB}
@@ -1816,7 +1819,7 @@ body.ufc #bets{flex:none}
 
 /* Bump on every change. Shown on the start screen and in Settings so you can
    tell at a glance whether the browser is running the file you just uploaded. */
-var BUILD = 'build 2026-12-06zs';
+var BUILD = 'build 2026-12-06zt';
 
 /* One page, two leagues. ?league=cfb (college.html forwards there) makes this
    the Saturday Board: ESPN's college feed, its own settings, bets and
@@ -4196,7 +4199,20 @@ function trimUpTile(box){
       return g.scrollWidth > g.clientWidth + 1 || g.getBoundingClientRect().right > right;
     });
   };
+  /* A single narrow cell: rather than shrink every line to 10px (college,
+     6 Dec), the network and line drop under the matchup, if the games still fit down. */
+  cell.classList.remove('two');
+  if (across() && !cell.classList.contains('wide')){
+    cell.classList.add('two');
+    if (across()) cell.classList.remove('two');
+  }
   for (var s = 0; s < 6 && across(); s++){ k *= 0.93; cell.style.setProperty('--upk', k.toFixed(3)); }
+  // room to spare: the lines grow into it, up to half again
+  if (k === 1) for (s = 0; s < 7; s++){
+    var nk = k * 1.07; cell.style.setProperty('--upk', nk.toFixed(3));
+    if (across()){ cell.style.setProperty('--upk', k.toFixed(3)); break; }
+    k = nk;
+  }
   var r = t.getBoundingClientRect(), wide = t.parentNode.classList.contains('wide');
   var groups = t.querySelectorAll('.upd'), cut = false;
   for (var i = 0; i < groups.length; i++){
@@ -12212,8 +12228,21 @@ function ufFitMid(mid){
     for (var k = 0; k < bs.length; k++) if (bs[k].scrollWidth > bs[k].clientWidth + 1) return true;
     return false;
   };
-  for (var i = 0; i < 12 && over(); i++){
-    mid.style.fontSize = (parseFloat(getComputedStyle(mid).fontSize) * 0.92).toFixed(1) + 'px';
+  /* At the TV's size the live stats had shrunk to 12px numbers and 7px labels,
+     unreadable from the couch. Before the type goes under 17px, rows go, least
+     needed first: the tape, total strikes, then head/body/legs (the photos
+     carry those as tags) and submission attempts. */
+  var drop = [['THE TAPE', 'Record', 'Odds'], ['Total strikes'], ['Head', 'Body', 'Legs'], ['Sub. attempts'], ['Control']];
+  var lbl = function(e){ var l = e.querySelector('.l'); return (l ? l.textContent : e.textContent).trim(); };
+  var fs = function(){ return parseFloat(getComputedStyle(mid).fontSize); };
+  var floor = 17, d = 0;
+  for (var i = 0; i < 24 && over(); i++){
+    if (fs() * 0.92 < floor && d < drop.length && mid.querySelector('.ufh') && /FIGHT STATS/.test(mid.querySelector('.ufh').textContent)){
+      var gone = drop[d++];
+      [].forEach.call(mid.querySelectorAll('.ufr, .ufh.sm'), function(e){ if (gone.indexOf(lbl(e)) >= 0) e.remove(); });
+      continue;
+    }
+    mid.style.fontSize = (fs() * 0.92).toFixed(1) + 'px';
   }
 }
 function ufPinOptions(){
