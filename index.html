@@ -265,6 +265,15 @@ body.tint .row .rk{text-shadow:0 1px 3px rgba(0,0,0,.7)}
 #mineList{color:var(--chalk);font-size:1.05rem;line-height:1.4;margin:.3rem 0 .2rem}
 #mineList i{font-style:normal;color:var(--sideline)}
 .game .lp{display:none}
+.game .wpc{display:none}
+#live.prime:not(.betmode) .game .wpc{display:block;position:relative;flex:none;height:calc(1.05 * var(--u));margin-top:calc(.25 * var(--u));
+  background:rgba(0,0,0,.28);border-radius:calc(.08 * var(--u));overflow:hidden}
+.game .wpc svg{position:absolute;inset:0;width:100%;height:100%}
+.game .wpc .tk line{stroke:rgba(255,255,255,.16);stroke-width:1;vector-effect:non-scaling-stroke}
+.game .wpc .tk .mid{stroke:rgba(255,255,255,.35);stroke-dasharray:4 4}
+.game .wpc .ln{fill:none;stroke:#fff;stroke-width:2.5;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.game .wpc span{position:absolute;right:.4em;font-size:calc(.26 * var(--u));font-weight:800;color:rgba(255,255,255,.85);text-shadow:0 1px 2px rgba(0,0,0,.8);line-height:1}
+.game .wpc .a{top:.25em} .game .wpc .h{bottom:.25em}
 /* Prime time: one game on, so the board gives it the room. The card takes the
    left, and the right carries what a single game has time for. */
 #live.prime{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-auto-rows:1fr}
@@ -1696,7 +1705,7 @@ body.ufc #bets{flex:none}
 
 /* Bump on every change. Shown on the start screen and in Settings so you can
    tell at a glance whether the browser is running the file you just uploaded. */
-var BUILD = 'build 2026-12-06w';
+var BUILD = 'build 2026-12-06x';
 
 /* One page, two leagues. ?league=cfb (college.html forwards there) makes this
    the Saturday Board: ESPN's college feed, its own settings, bets and
@@ -2249,6 +2258,20 @@ function readSummary(j){
       out.lastPlay = lp.text || '';
       out.lastPlayId = lp.id || out.lastPlay;
     }
+  }
+  /* Win probability through the game, for the single-game card's chart: ESPN
+     lists it play by play, and the drives give each play's quarter and clock. */
+  var wpl = (j && j.winprobability) || [];
+  if (wpl.length > 2 && j.drives){
+    var at = {};
+    (j.drives.previous || []).concat(j.drives.current ? [j.drives.current] : []).forEach(function(dv){
+      (dv.plays || []).forEach(function(p){
+        var per = (p.period && p.period.number) || 0, cs = clockSecs(p.clock && p.clock.displayValue);
+        if (per && cs !== null) at[String(p.id)] = per <= 4 ? (per - 1) * 900 + (900 - cs) : 3600 + (per - 5) * 600 + (600 - cs);
+      });
+    });
+    out.wps = wpl.map(function(w){ var t = at[String(w.playId)]; return t === undefined ? null : [t, +w.homeWinPercentage]; })
+                 .filter(function(x){ return x && isFinite(x[1]); });
   }
   // team totals for the prime-time panel: yards, turnovers, third downs, clock
   var bt = j && j.boxscore && j.boxscore.teams;
@@ -5046,6 +5069,30 @@ function leadersRow(g){
         (l.ex ? ', ' + esc(l.ex) : '') + '</span>';
     }).join(' \u00b7 ') + '</div>';
 }
+/* The single-game card has room under its rows for the game's story: home win
+   probability from kickoff to now, a team's colour on its side of 50%, quarter
+   marks, and the line ending where the game is. */
+function wpChart(g){
+  var d = DEEP[g.id], P = d && d.wps;
+  if (cfg.showWp === false || !P || P.length < 3 || g.state === 'pre') return '';
+  // the half being played sets the width, so the line isn't a stub in the first quarter
+  var lt = P[P.length - 1][0], end = lt <= 1800 ? 1800 : Math.max(3600, lt);
+  var X = function(t){ return (t / end * 1000).toFixed(1); }, Y = function(v){ return (v * 100).toFixed(1); };   // away on top, as on the card
+  var pts = P.map(function(p){ return X(p[0]) + ',' + Y(p[1]); });
+  var last = P[P.length - 1];
+  var area = 'M' + X(P[0][0]) + ',50 L' + pts.join(' L') + ' L' + X(last[0]) + ',50 Z';
+  var col = function(t){ var c = String(t.color || '').replace('#', ''); return /^[0-9a-f]{6}$/i.test(c) ? '#' + c : '#7a8a80'; };
+  var hc = col(g.home), ac = col(g.away);
+  var ticks = [900, 1800, 2700, 3600].filter(function(t){ return t < end; }).map(function(t){ return '<line x1="' + X(t) + '" x2="' + X(t) + '" y1="0" y2="100"/>'; }).join('');
+  return '<div class="wpc"><svg viewBox="0 0 1000 100" preserveAspectRatio="none">' +
+    '<defs><clipPath id="wpTop"><rect x="0" y="0" width="1000" height="50"/></clipPath><clipPath id="wpBot"><rect x="0" y="50" width="1000" height="50"/></clipPath></defs>' +
+    '<g class="tk">' + ticks + '<line x1="0" x2="1000" y1="50" y2="50" class="mid"/></g>' +
+    '<path d="' + area + '" fill="' + ac + '" clip-path="url(#wpTop)" opacity=".8"/>' +
+    '<path d="' + area + '" fill="' + hc + '" clip-path="url(#wpBot)" opacity=".8"/>' +
+    '<polyline points="' + pts.join(' ') + '" class="ln"/></svg>' +
+    '<span class="a">' + esc(g.away.abbr) + '</span><span class="h">' + esc(g.home.abbr) + '</span>' +
+    '</div>';
+}
 function lastPlayRow(g){
   if (cfg.breakLeaders !== false && g.leaders && g.leaders.length && (g.held || atBreak(g))) return leadersRow(g);
   var t = g.cardPlay !== undefined ? g.cardPlay : g.lastPlay;
@@ -5248,7 +5295,7 @@ function card(g){
         esc(quarter(g)) + '</span>' +
       (fb.dd ? '<span class="dd">' + esc(fb.redzone ? 'RZ  ' + fb.dd : fb.dd) + '</span>' : '') +
       betBadge(g) + (spot || g === PRIME_G ? watchBtn(g) : '') +
-    '</span></div>' + infoLine(g) + (g === PRIME_G ? '' : fanLine(g)) + (spot || LPALL ? lastPlayRow(g) : '') + '</article>';
+    '</span></div>' + infoLine(g) + (g === PRIME_G ? '' : fanLine(g)) + (spot || LPALL ? lastPlayRow(g) : '') + (g === PRIME_G ? wpChart(g) : '') + '</article>';
 }
 
 /* Where the ball is. The spot comes off the end of the down-and-distance text
@@ -6742,7 +6789,8 @@ function fit(cols, rows){
      viewport, which on a 55-inch set from thirteen feet is a squint for the one
      thing (quarter and clock) you look at most. */
   var DK = +cfg.detail || 1;
-  var fixedH = 0.55 + DK * ((need.meta ? 0.55 : 0) + (need.info ? 0.5 : 0) + (LPALL ? 0.85 : 0)) + (need.fan ? 0.95 : 0) + (need.fp ? 0.5 : 0);
+  var wpc = box.classList.contains('prime') && !box.classList.contains('betmode') && !!box.querySelector('.wpc');
+  var fixedH = 0.55 + DK * ((need.meta ? 0.55 : 0) + (need.info ? 0.5 : 0) + (LPALL ? 0.85 : 0)) + (need.fan ? 0.95 : 0) + (need.fp ? 0.5 : 0) + (wpc ? 1.3 : 0);
   var scaleH = 2.45, scale = cfg.scale || 1;
 
   /* Laying out four candidates costs four reflows per card, which is wasteful
@@ -6750,7 +6798,7 @@ function fit(cols, rows){
      The chosen multiplier is cached against that shape; the fitting below still
      runs every time, so a longer play description still gets its own pass. */
   var sig = [cols, rows, box.children.length, SPOT.id || '', LPALL, box.classList.contains('prime'), w, h, need.rec, need.meta, need.info,
-             need.fan, need.fp, cfg.scale, cfg.detail].join(':');
+             need.fan, need.fp, cfg.scale, cfg.detail, wpc].join(':');
   var tw = 1, u = 11, best = -1, un = 0;
   var hot = FITC.sig === sig;
   var CAND = hot ? [FITC.tw] : [1, 1.15, 1.3, 1.45];
