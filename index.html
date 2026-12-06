@@ -906,6 +906,7 @@ body.lobbying .strip .items{font-size:calc(.8 * var(--su))}
    no longer lists are the later windows, every one of which is on the slate
    panel above. */
 body.lobbying .strip .items{max-height:calc(3.25 * var(--su))}
+body.primeon #upcoming .items{max-height:calc(1.2 * var(--su))}
 body.lobbying #bets .items{max-height:calc(3.1 * var(--su))}
 /* The countdown keeps the small header, and gives the room to the clock and the
    panels instead. 0.52 is what the rail measured before the unit was fixed, so
@@ -1626,7 +1627,7 @@ body.ufc #bets{flex:none}
 
 /* Bump on every change. Shown on the start screen and in Settings so you can
    tell at a glance whether the browser is running the file you just uploaded. */
-var BUILD = 'build 2026-12-06m';
+var BUILD = 'build 2026-12-06n';
 
 /* One page, two leagues. ?league=cfb (college.html forwards there) makes this
    the Saturday Board: ESPN's college feed, its own settings, bets and
@@ -3206,6 +3207,10 @@ function renderBoard(){
   document.body.classList.toggle('lpall', LPALL);
   var prime = n === 1 && cfg.prime !== false;
   box.classList.toggle('prime', prime);
+  /* One game on is the playoff and late-window case, with that game on the TV
+     beside the board: the later-games strip shrinks to one line so the game
+     gets the screen. */
+  document.body.classList.toggle('primeon', prime);
   if (prime){ cols = 1; rows = 1; }
   document.documentElement.style.setProperty('--cols', cols);
   live.forEach(noteClock);
@@ -3213,7 +3218,7 @@ function renderBoard(){
   var bm = prime && cfg.betMode && gameBets(live[0]).length > 0;
   box.classList.toggle('betmode', bm);
   document.body.classList.toggle('betmoding', bm);
-  if (bm){ W = box.clientWidth; H = box.clientHeight; }     // the bet strip has just gone: measure again
+  if (bm || prime){ W = box.clientWidth; H = box.clientHeight; }     // the bet strip has just gone, or the later strip shrank: measure again
   /* Only ever a cell the grid had already left empty: never one of its own.
      It waits half a minute before taking one, though. Through the four o'clock
      changeover the live count moves every few seconds as the early games end and
@@ -4460,7 +4465,7 @@ function betModeHTML(g, W, H){
   BMG = g;
   var bets = gameBets(g);
   bets.forEach(function(b){ BMKNOWN[b.id] = 1; });
-  var fs = Math.max(11, Math.min(W / 1864, H / 960) * 27);
+  var fs = Math.max(11, Math.min(W / 1864, H / 960) * 27 * (+cfg.detail > 1 ? 1.2 : 1));
   // the marquee: the parlay paying the most that is still alive
   var parlays = bets.filter(function(b){ return b.legs.length > 1; });
   var alive = parlays.filter(function(b){ return betState(b).state !== 'lost'; });
