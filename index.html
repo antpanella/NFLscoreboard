@@ -175,19 +175,19 @@ main{position:relative}
 .upcell{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;
   padding:calc(.28 * var(--u)) calc(.34 * var(--u));border-radius:10px;
   border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03)}
-.upcell .upt{color:var(--sideline);font-weight:700;font-size:calc(.4 * var(--u));letter-spacing:.02em;
+.upcell .upt{color:var(--sideline);font-weight:700;font-size:calc(.48 * var(--u));letter-spacing:.02em;
   margin-bottom:calc(.12 * var(--u));white-space:nowrap}
 .upcell .upl{flex:1 1 auto;min-height:0;overflow:hidden}
 .upcell.wide .upl{display:flex;gap:calc(.9 * var(--u));align-items:flex-start}
-.upcell.wide .upg{font-size:calc(.62 * var(--u))}
+.upcell.wide .upg{font-size:calc(.72 * var(--u))}
 .upcell.wide .upd .uph{margin-top:0}
-.upcell .upg{display:flex;align-items:baseline;gap:.4em;white-space:nowrap;font-size:calc(.56 * var(--u));
+.upcell .upg{display:flex;align-items:baseline;gap:.4em;white-space:nowrap;font-size:calc(.72 * var(--u));
   line-height:1.3;font-weight:600}
 .upcell .upg b{color:var(--flag);font-weight:700;min-width:2.6em}
 .upcell .upg{overflow:hidden}
-.upcell .upg i{font-style:normal;color:var(--sideline);font-size:.78em;font-weight:500;flex:none}
+.upcell .upg i{font-style:normal;color:var(--sideline);font-size:.86em;font-weight:500;flex:none}
 .upcell .upg i.od{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:clip;opacity:.85}
-.upcell .uph{color:var(--sideline);font-weight:700;font-size:calc(.34 * var(--u));letter-spacing:.08em;
+.upcell .uph{color:var(--sideline);font-weight:700;font-size:calc(.44 * var(--u));letter-spacing:.08em;
   text-transform:uppercase;margin-top:calc(.12 * var(--u))}
 .qrcell{display:flex;flex-direction:column;align-items:center;justify-content:center;
   gap:.4em;min-width:0;min-height:0;padding:calc(.3 * var(--u));border-radius:10px;
@@ -421,10 +421,9 @@ body.betmoding #bets{display:none}
 .pside .who .bench{opacity:.6}
 .pside .who em{font-style:normal;color:var(--sideline);font-size:.8em;margin-left:.3em}
 body.lpall .game .lp,.game.spot .lp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
-  overflow:hidden;font-size:calc(.34 * var(--u2));line-height:1.2;color:#DCE7E0;
+  overflow:hidden;font-size:calc(.38 * var(--u2));line-height:1.2;color:#DCE7E0;
   font-weight:500;margin-top:calc(.06 * var(--u))}
-.game .lp.ldr i{font-style:normal;opacity:.6;font-size:.85em}
-.game .lp.ldr span{white-space:nowrap}
+.game .lp.ldr i{font-style:normal;opacity:.65}
 body.tint .game .lp{text-shadow:0 1px 3px rgba(0,0,0,.6)}
 body.lpall .game .lp b,.game.spot .lp b{color:var(--flag);font-weight:700;letter-spacing:.01em;margin-right:.5em}
 .game.pinned::after{content:'PINNED';position:absolute;top:calc(.12 * var(--u));right:calc(.2 * var(--u));
@@ -912,7 +911,7 @@ body.lobbying #bets .items{max-height:calc(3.1 * var(--su))}
    panels instead. 0.52 is what the rail measured before the unit was fixed, so
    the top of the screen looks exactly as it did — it is the bets along the
    bottom that were meant to grow. */
-body.lobbying{--suh:calc(.52 * var(--su))}
+body.lobbying{--suh:calc(.72 * var(--su))}
 
 #empty.lobby .cdbox{align-self:center;min-width:0}
 #empty.lobby .cdlbl{font-size:.8em;letter-spacing:.01em;color:var(--sideline);font-weight:700}
@@ -992,7 +991,7 @@ body.tint #empty.lobby .sg div{color:#C7D6CC}
 #empty.lobby .sg.mine{border-left-color:var(--fantasy)}
 #empty.lobby .sg.bet{border-left-color:var(--flag)}
 #empty.lobby .sg b{font-size:.88em;white-space:nowrap}
-#empty.lobby .sg div{white-space:nowrap;color:var(--sideline);font-size:.66em}
+#empty.lobby .sg div{white-space:nowrap;color:var(--sideline);font-size:.76em}
 #empty.lobby .sg .mk{color:var(--fantasy);font-weight:700}
 #empty.lobby .sg .mk.b{color:var(--flag)}
 .wx{white-space:nowrap}
@@ -1380,6 +1379,7 @@ body.ufc #bets{flex:none}
   <label>Show team records <input type="checkbox" id="sRecs"></label>
   <label>Timeouts left <input type="checkbox" id="sTimeouts"></label>
   <label>"+7" tag after a score <input type="checkbox" id="sJust"></label>
+  <label>Clock and detail text <select id="sDetail"><option value="1">Normal</option><option value="1.35">Large (for across the room)</option><option value="1.6">Extra large</option></select></label>
   <label>Last play on cards (4 games or fewer) <input type="checkbox" id="sCardPlay"></label>
   <label class="sub">…game leaders instead at a break or final <input type="checkbox" id="sBreakLdr"></label>
   <label>Kickoff weather before games <input type="checkbox" id="sWeather"></label>
@@ -1626,7 +1626,7 @@ body.ufc #bets{flex:none}
 
 /* Bump on every change. Shown on the start screen and in Settings so you can
    tell at a glance whether the browser is running the file you just uploaded. */
-var BUILD = 'build 2026-12-06l';
+var BUILD = 'build 2026-12-06m';
 
 /* One page, two leagues. ?league=cfb (college.html forwards there) makes this
    the Saturday Board: ESPN's college feed, its own settings, bets and
@@ -1661,7 +1661,7 @@ var DEFAULTS = {betMode:false, interval:5, sound:true, td:true, fg:true, to:true
   smooth:true,                  // must not flash someone else's light strip
   goveeUrl:'https://small-silence-9112.antpanella.workers.dev',
   goveeKey:'',                  // never in the file: this page is public
-  gvSeed:0, goveeDev:'', goveeSku:'', goveePulses:2, goveeGap:8, goveeMode:'colors', goveeSeg:0, goveeScenes:'{}', goveeHold:8, gvRest:'#ffb46b', gvRestBri:50, gvRestMode:'color', tint:true, dimLose:true, fanRow:true, fanFoes:false, fanBar:true, fanPlays:true, fanProj:true, fanWin:true, fanLeague:false, recap:true, lobby:true, lobSlate:true, lobWhen:true, lobSlip:true, lobCard:true, lobWho:true, cardUnit:'', lobH2H:true, lobLeague:true, lobInj:true, lobbyEvery:12, lobbyBets:true, autoUpdate:true, fanRoll:true, fanAlerts:'both', fanMin:2, betSync:false, qrLive:'both', record:true, ptab:'board', betMoney:false, betAlerts:true, stripBets:true, stripClear:true, slim:false, fanEvery:20, recs:false, stripUp:true, stripFin:true, liveOnly:false, close:true, timeouts:true, justScored:true, cardPlay:true, breakLeaders:true, weather:true, upsetTag:true, upCell:true, finalHold:3, closeMin:4, closeMargin:8, seed2:0, odds:true, cover:true, tick:false,
+  gvSeed:0, goveeDev:'', goveeSku:'', goveePulses:2, goveeGap:8, goveeMode:'colors', goveeSeg:0, goveeScenes:'{}', goveeHold:8, gvRest:'#ffb46b', gvRestBri:50, gvRestMode:'color', tint:true, dimLose:true, fanRow:true, fanFoes:false, fanBar:true, fanPlays:true, fanProj:true, fanWin:true, fanLeague:false, recap:true, lobby:true, lobSlate:true, lobWhen:true, lobSlip:true, lobCard:true, lobWho:true, cardUnit:'', lobH2H:true, lobLeague:true, lobInj:true, lobbyEvery:12, lobbyBets:true, autoUpdate:true, fanRoll:true, fanAlerts:'both', fanMin:2, betSync:false, qrLive:'both', record:true, ptab:'board', betMoney:false, betAlerts:true, stripBets:true, stripClear:true, slim:false, fanEvery:20, recs:false, stripUp:true, stripFin:true, liveOnly:false, close:true, timeouts:true, justScored:true, cardPlay:true, breakLeaders:true, detail:1.35, weather:true, upsetTag:true, upCell:true, finalHold:3, closeMin:4, closeMargin:8, seed2:0, odds:true, cover:true, tick:false,
   sleeperUser:'', sleeperId:'', league:'all', starterOnly:1,
   cfb:'', ufc:''};              // the college and UFC boards' settings, carried through the relay untouched
 if (CFB || UFC){ delete DEFAULTS.cfb; delete DEFAULTS.ufc; }
@@ -1762,7 +1762,7 @@ function bind(id, key, kind){
     if (/^(fanProj|fanRoll|fanPlays|fanBar)$/.test(key)) paintFanBar();
     if (key === 'fanEvery'){ fanSchedule(); fanPoints(); }
     if (key === 'order'){ HOLD.n = -1; }
-    if (/^(scale|recs|stripUp|stripFin|stripBets|betMoney|liveOnly|odds|tick|tint|dimLose|fanRow|fanFoes|order|timeouts|justScored|cardPlay|breakLeaders|weather|upsetTag|upCell|finalHold|spot|field|prime|showNet|showWp|qrLive)$/.test(key)){ if (key === 'spot') SPOT.pin = null; redraw(); }
+    if (/^(scale|recs|stripUp|stripFin|stripBets|betMoney|liveOnly|odds|tick|tint|dimLose|fanRow|fanFoes|order|timeouts|justScored|cardPlay|breakLeaders|detail|weather|upsetTag|upCell|finalHold|spot|field|prime|showNet|showWp|qrLive)$/.test(key)){ if (key === 'spot') SPOT.pin = null; redraw(); }
     if (key === 'deep'){
       /* Off means stop asking for the per-game detail, but what had already
          arrived stayed on the cards, so the setting looked like it did nothing.
@@ -3524,10 +3524,12 @@ function lobbyHTML(wins){
     try { svg = QR.svg(guestLink(), 300); } catch(e){ svg = ''; }
     qr += svg + '<div class="code">' + esc(GUEST.code) + '</div>' +
       '<div class="cap">Scan to add a bet. Put your name in once and it goes up with your name on it.</div>';
-  } else {
-    qr += '<h3>Friends’ bets</h3><div class="cap">Settings → Bets → “Let friends add bets” puts a code here for people to scan.</div>';
   }
   qr += '</div>';
+  /* Without a code there is nothing to scan. The how-to that sat here came out
+     at nine pixels on the 55-inch set, unreadable from the couch thirteen feet
+     away, and it lives in Settings → Bets anyway. */
+  if (!GUEST.code) qr = '';
 
   var panes = lobbyPanes(wins);
   if (!panes.length) return head + qr;
@@ -6338,7 +6340,13 @@ function fit(cols, rows){
   if (box.classList.contains('prime')){ var c0 = box.querySelector('.game'); if (c0) cw = c0.clientWidth; }
   // the possession dot and timeout pips grow with the team row, so they are counted with it
   var fixedW = 0.77 + (need.tos ? 0.12 : 0), scaleW = 5.1 + (CFB ? 0.9 : 0) + (need.rec ? 0.62 : 0) + (need.tos ? 0.45 : 0);
-  var fixedH = 0.55 + (need.meta ? 0.55 : 0) + (need.info ? 0.5 : 0) + (need.fan ? 0.95 : 0) + (need.fp ? 0.5 : 0) + (LPALL ? 0.85 : 0);
+  /* Detail size: how much of a card's height the clock, down and distance, line
+     and last-play rows are planned for before the scores take the rest. At 1 the
+     scores won and those rows came out around twelve pixels on a 960-wide Fire TV
+     viewport, which on a 55-inch set from thirteen feet is a squint for the one
+     thing (quarter and clock) you look at most. */
+  var DK = +cfg.detail || 1;
+  var fixedH = 0.55 + DK * ((need.meta ? 0.55 : 0) + (need.info ? 0.5 : 0) + (LPALL ? 0.85 : 0)) + (need.fan ? 0.95 : 0) + (need.fp ? 0.5 : 0);
   var scaleH = 2.45, scale = cfg.scale || 1;
 
   /* Laying out four candidates costs four reflows per card, which is wasteful
@@ -6346,7 +6354,7 @@ function fit(cols, rows){
      The chosen multiplier is cached against that shape; the fitting below still
      runs every time, so a longer play description still gets its own pass. */
   var sig = [cols, rows, box.children.length, SPOT.id || '', LPALL, box.classList.contains('prime'), w, h, need.rec, need.meta, need.info,
-             need.fan, need.fp, cfg.scale].join(':');
+             need.fan, need.fp, cfg.scale, cfg.detail].join(':');
   var tw = 1, u = 11, best = -1, un = 0;
   var hot = FITC.sig === sig;
   var CAND = hot ? [FITC.tw] : [1, 1.15, 1.3, 1.45];
@@ -11351,7 +11359,7 @@ bind('sFinal','final','bool'); bind('sYards','yards','num'); bind('sDur','dur','
 bind('sMinShow','minShow','num'); bind('sOrder','order','str');
 bind('sSpot','spot','str'); bind('sShowNet','showNet','bool'); bind('sShowWp','showWp','bool'); bind('sPrime','prime','bool'); bind('sBetMode','betMode','bool');
 bind('sCloseMin','closeMin','num'); bind('sCloseMargin','closeMargin','num');
-bind('sTimeouts','timeouts','bool'); bind('sJust','justScored','bool'); bind('sCardPlay','cardPlay','bool'); bind('sBreakLdr','breakLeaders','bool'); bind('sWeather','weather','bool'); bind('sUpsetTag','upsetTag','bool'); bind('sUpCell','upCell','bool'); bind('sFinalHold','finalHold','num'); bind('sField','field','bool');
+bind('sTimeouts','timeouts','bool'); bind('sJust','justScored','bool'); bind('sCardPlay','cardPlay','bool'); bind('sDetail','detail','num'); bind('sBreakLdr','breakLeaders','bool'); bind('sWeather','weather','bool'); bind('sUpsetTag','upsetTag','bool'); bind('sUpCell','upCell','bool'); bind('sFinalHold','finalHold','num'); bind('sField','field','bool');
 bind('sFav','fav','str'); bind('sToday','today','bool'); bind('sScale','scale','num');
 bind('sDelay','delay','num');
 bind('sStarters','starterOnly','num');
@@ -11583,6 +11591,7 @@ var TIPS = {
   sUpsetTag: 'A red UPSET WATCH tag on a card when a team that closed as a 6.5-point underdog or more leads in the second half. A tag only, no banner.',
   sWeather: 'The forecast ESPN carries for each outdoor game, on the pregame slate and under the countdown. Rain, snow and storms show in blue. Domes and closed roofs say indoors.',
   sBreakLdr: 'At halftime, the end of a quarter and on a final that is still on its card, the last-play line shows the passing, rushing and receiving leaders instead.',
+  sDetail: 'How big the quarter and clock, down and distance, line and last-play rows are next to the scores. Large suits a 55-inch set from across the room; the scores give up a little height for it.',
   sCardPlay: 'With four live games or fewer the cards have room for the last play, two lines at most. More games than that and the scores need the space.',
   sJust: 'For three minutes after a team scores, a gold tag beside its score says how many points went up, so whoever looks up late can see what happened.',
   sField: 'A bar across the card showing where the ball is, which way the offence is going, the first-down marker and the red zone.',
