@@ -1819,7 +1819,7 @@ body.ufc #bets{flex:none}
 
 /* Bump on every change. Shown on the start screen and in Settings so you can
    tell at a glance whether the browser is running the file you just uploaded. */
-var BUILD = 'build 2026-12-06zu';
+var BUILD = 'build 2026-12-06zv';
 
 /* One page, two leagues. ?league=cfb (college.html forwards there) makes this
    the Saturday Board: ESPN's college feed, its own settings, bets and
@@ -3483,6 +3483,17 @@ function bsStatus(g){
   return f.start ? kickoff(f.start) : 'SOON';
 }
 function bsWho(b){ return (b.by || cfg.myName || 'Me').trim() || 'Me'; }
+/* Names only when the board holds more than one person's bets (Anthony, 6 Dec:
+   "Me's 3-leg parlay" read badly, and with only his bets no name is needed). */
+var BSSOLO = true;
+function bsSolo(bets){ var w = {}; bets.forEach(function(b){ w[bsWho(b)] = 1; }); return Object.keys(w).length <= 1; }
+// "My" / "Mike's", or nothing at all when they're all one person's
+function bsPoss(b, cap){
+  if (BSSOLO) return '';
+  var w = bsWho(b);
+  return (w === 'Me' ? (cap ? 'My' : 'my') : w + '\u2019s') + ' ';
+}
+function bsCap(t){ return t.charAt(0).toUpperCase() + t.slice(1); }
 /* One leg, as the few words a chip has room for, and its tone. */
 function bsLeg(leg, ls){
   var st = ls.state, m = ls.margin, out = {t:'', tone:''};
@@ -3619,14 +3630,15 @@ function paintBetScreen(){
 
   // what changed since last time, for the feed: noted on either screen
   var now = {};
+  BSSOLO = bsSolo(bets);
   bets.forEach(function(b){ now[b.id] = betState(b).state; });
   if (BSPREV){
     bets.forEach(function(b){
       var was = BSPREV[b.id], is = now[b.id];
       if (!was || was === is || (is !== 'won' && is !== 'lost')) return;
       var pays = betPays(b);
-      BSLOG.unshift({at: Date.now(), won: is === 'won', txt: bsWho(b) + (is === 'won' ? ' cashed ' : '’s ') + betName(b) +
-        (is === 'won' ? (cfg.betMoney && pays ? ' +' + money(pays - (b.stake || 0)) : '') : ' busted')});
+      BSLOG.unshift({at: Date.now(), won: is === 'won', txt: bsCap(bsPoss(b, true) + betName(b) +
+        (is === 'won' ? ' cashed' + (cfg.betMoney && pays ? ' +' + money(pays - (b.stake || 0)) : '') : ' busted'))});
     });
     if (BSLOG.length > 6) BSLOG.length = 6;
   }
@@ -3662,7 +3674,7 @@ function paintBetScreen(){
     var gb = gball.filter(function(b){ return single(b) && !old(b); });
     var marks = gball.filter(function(b){ return !single(b) && !old(b); }).map(function(b){
       var bs = betState(b), st = bs.state === 'lost' ? ' dead' : '';
-      return '<span class="ch pm' + st + '"><em>' + esc(bsWho(b)) + '</em>in ' + esc(betName(b)) + ' <i>' + (bs.state === 'won' ? '✓' : bs.state === 'lost' ? '✗' : bs.hit + '/' + bs.n) + '</i></span>';
+      return '<span class="ch pm' + st + '>' + (BSSOLO ? '' : '<em>' + esc(bsWho(b)) + '</em>') + 'in ' + esc(bsPoss(b) + betName(b)) + ' <i>' + (bs.state === 'won' ? '✓' : bs.state === 'lost' ? '✗' : bs.hit + '/' + bs.n) + '</i></span>';
     });
     var chips = gb.map(function(b){
       var bs = betState(b), who = bsWho(b);
@@ -3706,7 +3718,7 @@ function paintBetScreen(){
       }
       if (tone === 'sweat') hot = true;
       var dead = bs.state === 'lost';
-      return '<span class="ch ' + (tone || '') + (dead ? ' dead' : '') + (meter ? ' hasm' : '') + '"><em>' + esc(who) + '</em>' + tdBox + esc(label) + (txt ? ' <i>' + esc(txt) + '</i>' : '') + meter + '</span>';
+      return '<span class="ch ' + (tone || '') + (dead ? ' dead' : '') + (meter ? ' hasm' : '') + '">' + (BSSOLO ? '' : '<em>' + esc(who) + '</em>') + tdBox + esc(label) + (txt ? ' <i>' + esc(txt) + '</i>' : '') + meter + '</span>';
     });
     // two people on opposite sides of the same game
     var vs = '';
@@ -3731,9 +3743,11 @@ function paintBetScreen(){
   var top = alive[0], ban = '', jp = '';
   if (top && top.s.n - top.s.hit === 1 && top.s.state === 'live'){
     var li = top.s.legs.map(function(s, i){ return {s:s, l:top.b.legs[i]}; }).filter(function(x){ return x.s.state !== 'won'; })[0];
-    var need = li ? bsLegName(li.l, li.s) + (bsLeg(li.l, li.s).t ? ' (' + bsLeg(li.l, li.s).t + ')' : '') : '';
+    // "(no TD yet)" says nothing the banner doesn't
+    var lt = li && li.l.type !== 'td' && li.l.type !== 'ftd' ? bsLeg(li.l, li.s).t : '';
+    var need = li ? bsLegName(li.l, li.s) + (lt ? ' (' + lt + ')' : '') : '';
     var pays = betPays(top.b);
-    ban = '<div class="bsban"><span class="lab">ONE AWAY</span><span>' + esc(bsWho(top.b)) + '’s ' + esc(betName(top.b)) + ' needs <i>' + esc(need) + '</i>' +
+    ban = '<div class="bsban"><span class="lab">ONE AWAY</span><span>' + esc(bsCap(bsPoss(top.b, true) + betName(top.b))) + ' needs <i>' + esc(need) + '</i>' +
       (pays && cfg.betMoney ? ' → pays ' + esc(money(pays)) : '') + '</span></div>';
   } else {
     // nothing one leg away: the latest cash of the last five minutes has the banner
@@ -3766,7 +3780,8 @@ function paintBetScreen(){
       // a touchdown bet is a box waiting to be ticked (Anthony, 6 Dec)
       var icon = tdq ? '<b class="tdb' + (st === 'won' ? ' on' : st === 'lost' ? ' off' : '') + '">' + (st === 'won' ? '✓' : st === 'lost' ? '✗' : '') + '</b>'
         : st === 'won' ? '✓ ' : st === 'lost' ? '✗ ' : '';
-      var pct = st === 'won' ? 100 : st === 'live' ? lv.pct : null;
+      // a bar only where there's a number to fill toward: a ✓ says the rest
+      var pct = tgt == null ? null : st === 'won' ? 100 : st === 'live' ? lv.pct : null;
       var cnt = tgt != null && ls.cur != null && (st === 'won' || st === 'live' || st === 'lost') ?
         '<b class="mv">' + esc(String(ls.cur)) + '<small> / ' + esc(String(tgt)) + '</small></b>' :
         st === 'live' && lv.t && lv.pct == null && !tdq ? '<b class="mv">' + esc(lv.t) + '</b>' : st === 'push' ? '<b class="mv">push</b>' : '';
@@ -3777,7 +3792,7 @@ function paintBetScreen(){
     var tone = bs.state === 'won' ? ' good' : bs.state === 'lost' ? ' done bust' : '';
     return '<div class="bsg bsp' + (isTop ? ' hot' : '') + tone + '">' +
       '<div class="bsh">' + (isTop ? '<span class="tg">BIGGEST SWEAT</span>' : '') +
-      '<b class="pw">' + esc(bsWho(b)) + '</b><span class="pn">' + esc(betName(b)) + '</span><b class="pg">' + esc(prog) + '</b>' +
+      (BSSOLO ? '' : '<b class="pw">' + esc(bsWho(b)) + '</b>') + '<span class="pn">' + esc(betName(b)) + '</span><b class="pg">' + esc(prog) + '</b>' +
       (pays && cfg.betMoney ? '<span class="pay">' + esc(money(b.stake || 0)) + ' \u2192 ' + esc(money(pays)) + '</span>' : '') +
       '</div><div class="bsc">' + legs + '</div></div>';
   });
@@ -3786,7 +3801,7 @@ function paintBetScreen(){
     .sort(function(a, b){ return BSSET[b.id] - BSSET[a.id]; });
   var setl = gone.length ? '<div class="bsset"><span class="lab">SETTLED</span>' + gone.map(function(b){
     var st = betState(b).state;
-    return '<span class="' + (st === 'won' ? 'w' : st === 'lost' ? 'l' : '') + '">' + (st === 'won' ? '✓ ' : st === 'lost' ? '✗ ' : '') + esc(bsWho(b) + ' ' + betName(b)) + '</span>';
+    return '<span class="' + (st === 'won' ? 'w' : st === 'lost' ? 'l' : '') + '">' + (st === 'won' ? '✓ ' : st === 'lost' ? '✗ ' : '') + esc((BSSOLO ? '' : bsWho(b) + ' ') + betName(b)) + '</span>';
   }).join('') + '</div>' : '';
   var jp = '';
 
