@@ -352,6 +352,8 @@
   function pickTiles(){ return Array.prototype.slice.call(document.querySelectorAll('#leagues button')); }
   function pickNav(dir){
     var list = pickTiles(); if (!list.length) return;
+    // a tile the page focused itself would keep its own ring beside the cursor
+    var ae = document.activeElement; if (ae && list.indexOf(ae) >= 0 && ae !== cur) ae.blur();
     if (!cur || list.indexOf(cur) < 0){ setCur(document.querySelector('#leagues .last') || list[0], true); return; }
     var next = best(list, cur, dir, false);
     if (next) setCur(next, true);
