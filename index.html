@@ -1719,6 +1719,7 @@ body.ufc #bets{flex:none}
   <p id="recNote" class="note" style="margin-top:.3rem">The last four days are kept in this browser. Export a day to send it over when something on the board needs checking.</p>
   <h4>Unattended</h4>
   <label>Load the newest version now <button id="sRefresh2">Refresh</button></label>
+  <label>Keep screen awake <input type="checkbox" id="sAwake"></label>
   <label>Pick up new versions by itself <input type="checkbox" id="sAutoUpd"></label>
   <p class="note">When no game is on, the board checks every half hour for a newer copy of itself and reloads. Never mid-game. It also restarts the score feed if it ever stalls, and asks the laptop to keep the screen on.</p>
   <h4>Tools</h4>
@@ -1755,7 +1756,7 @@ body.ufc #bets{flex:none}
 
 /* Bump on every change. Shown on the start screen and in Settings so you can
    tell at a glance whether the browser is running the file you just uploaded. */
-var BUILD = 'build 2026-12-06zi';
+var BUILD = 'build 2026-12-06zj';
 
 /* One page, two leagues. ?league=cfb (college.html forwards there) makes this
    the Saturday Board: ESPN's college feed, its own settings, bets and
@@ -1783,7 +1784,7 @@ var SUM = SPORT + 'summary';
 var TEAMS = (CFB || UFC) ? [] : ['ARI','ATL','BAL','BUF','CAR','CHI','CIN','CLE','DAL','DEN','DET','GB','HOU','IND',
   'JAX','KC','LAC','LAR','LV','MIA','MIN','NE','NO','NYG','NYJ','PHI','PIT','SEA','SF','TB','TEN','WSH'];
 
-var DEFAULTS = {betMode:false, interval:5, sound:true, td:true, fg:true, to:true, final:true,
+var DEFAULTS = {awake:true, betMode:false, interval:5, sound:true, td:true, fg:true, to:true, final:true,
   yards:35, dur:12, minShow:4, order:'kick', focusId:'', cfgSync:false, myName:'', guestCode:'', pinId:'', showNet:true, showWp:true, spot:'auto', field:true, prime:true, fav:'', today:false, scale:1, delay:0,
   deep:true,
   govee:false,                  // never on by default: another copy of this page
@@ -10264,13 +10265,45 @@ function fullscreen(){
     if (pr && pr.catch) pr.catch(function(){});
   }
 }
+/* An iPad dimmed with the board running (6 Dec): the wake lock needs a tap
+   behind it on iOS, a board that came back up by itself had none, and a Home
+   Screen web app on older iOS takes the lock without keeping the screen on. So
+   every tap retries it, and on iPhone and iPad a silent one-pixel video loops
+   as well, which iOS treats as something being watched. */
+var IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+var AWV = null;
+function awakeVideo(on){
+  if (!on){ if (AWV){ AWV.pause(); } return; }
+  if (!AWV){
+    AWV = document.createElement('video');
+    AWV.setAttribute('playsinline', ''); AWV.setAttribute('muted', ''); AWV.muted = true; AWV.loop = true;
+    AWV.setAttribute('aria-hidden', 'true');
+    AWV.style.cssText = 'position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:.01;pointer-events:none;z-index:-1';
+    AWV.src = 'media/awake.mp4';
+    document.body.appendChild(AWV);
+  }
+  if (AWV.paused){ var pr = AWV.play(); if (pr && pr.catch) pr.catch(function(){}); }
+}
 function keepAwake(){
+  if (cfg.awake === false){
+    if (wake){ try { wake.release(); } catch(e){} wake = null; }
+    awakeVideo(false);
+    return;
+  }
+  if (IOS || !navigator.wakeLock) awakeVideo(true);
   if (!navigator.wakeLock) return;
   navigator.wakeLock.request('screen').then(function(w){
     wake = w; flog('awake', {on:true});
     w.addEventListener('release', function(){ wake = null; flog('awake', {on:false}); });
-  }).catch(function(){});
+  }).catch(function(){ awakeVideo(true); });
 }
+// any tap is a chance to take the lock (and start the video) that iOS refused without one
+['pointerdown', 'touchend', 'keydown'].forEach(function(ev){
+  document.addEventListener(ev, function(){
+    if (cfg.awake === false) return;
+    if (!wake || (AWV && AWV.paused)) keepAwake();
+  }, {passive:true});
+});
 
 /* ---- keeping itself running ----
    A board nobody touches for six hours meets things a tested page doesn't: the
@@ -10281,7 +10314,7 @@ function keepAwake(){
 function watchdog(){
   var now = Date.now(), slept = now - WD.beat > 60000;
   WD.beat = now;
-  if (document.visibilityState === 'visible' && !wake) keepAwake();
+  if (document.visibilityState === 'visible' && (!wake || (AWV && AWV.paused))) keepAwake();
   if (DEMO || REPLAY) return;
   var limit = cfg.interval * 1000 * 8 + 30000;
   if (slept || (WD.tried && now - WD.tried > limit)){
@@ -12137,7 +12170,8 @@ bind('sFanFoes','fanFoes','bool');
 bind('sFanEvery','fanEvery','num'); bind('sFanPlays','fanPlays','bool');
 bind('sSlim','slim','bool'); bind('sFanProj','fanProj','bool');
 bind('sFanWin','fanWin','bool'); bind('sFanLeague','fanLeague','bool');
-document.getElementById('sFanLeague').addEventListener('change', paintFanBar); bind('sRecap','recap','bool'); bind('sAutoUpd','autoUpdate','bool');
+document.getElementById('sFanLeague').addEventListener('change', paintFanBar); bind('sRecap','recap','bool'); bind('sAutoUpd','autoUpdate','bool'); bind('sAwake','awake','bool');
+document.getElementById('sAwake').addEventListener('change', keepAwake);
 document.getElementById('sFanWin').addEventListener('change', paintFanBar);
 document.getElementById('sRecap').addEventListener('change', render);
 bind('sLobby','lobby','bool');
@@ -12426,6 +12460,7 @@ var TIPS = {
   sRecord: 'Keep a recording of the afternoon in this browser — every feed snapshot, your bets and the flight log — so it can be replayed and picked over afterwards.',
   sRecSpeed: 'How fast a recording plays back. Sixteen times covers a Sunday in about twenty minutes.',
   sRecFile: 'Load a recording exported from another device and replay it here.',
+  sAwake: 'Stop the screen dimming or locking while the board is open. On an iPad or iPhone it also plays a silent, invisible one-pixel video, which is what keeps iOS awake; if the screen still dims, tap the board once after it loads.',
   sAutoUpd: 'Check now and then for a newer version of this page and reload into it by itself, so an unattended board does not sit on an old build.',
   sTick: 'Force the tickers to scroll even when they would fit, for checking how they look.',
   sCfgBets: 'Include your bets in the exported settings file.',
