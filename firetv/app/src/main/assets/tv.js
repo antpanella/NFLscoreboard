@@ -6,7 +6,9 @@
      Board      arrows show a yellow cursor on the game cards; OK spotlights the
                 card, OK twice quickly shows just that game; Back lets go.
                 On the pregame screen left/right turn the panels.
-     Settings   arrows move the cursor (left/right on the tab row switches tab);
+     Settings   arrows move the cursor. On a wide screen the sections are a list
+                down the left: up/down switches section, right goes in, left
+                comes back. On a narrow one left/right on the tab row switches tab;
                 OK ticks a box, presses a button, opens a list picker for a
                 dropdown, an adjuster for a number, or the keyboard for text.
                 Moving onto an "i" shows its explanation.
@@ -106,12 +108,25 @@
   }
   function clearCur(){ if (cur){ cur.classList.remove('tvc'); if (cur.classList.contains('tipb')) cur.classList.remove('open'); } cur = null; }
 
+  /* Wide settings put the sections in a column down the left (the board's CSS
+     decides, by screen width): up/down walk that list, right goes in, left
+     comes back out. The narrow drawer keeps its tab row across the top. */
+  function sideTabs(){
+    var t = $('ptabs');
+    try { return !!t && getComputedStyle(t).flexDirection === 'column'; } catch(e){ return false; }
+  }
+  // the line content scrolls under: the tab row's foot, or the sticky title's in the wide layout
+  function contentTop(){
+    var tabs = $('ptabs'), head = document.querySelector('#panel .phead');
+    if (sideTabs()) return head ? head.getBoundingClientRect().bottom : 0;
+    return tabs ? tabs.getBoundingClientRect().bottom : 0;
+  }
   // The panel scrolls under a sticky title and tab row: keep the cursor clear of both.
   function keepInPanel(el){
     var p = $('panel'), tabs = $('ptabs');
     if (!p || (tabs && tabs.contains(el)) || el.id === 'sClose') return;
     var r = el.getBoundingClientRect(), pr = p.getBoundingClientRect();
-    var top = tabs ? tabs.getBoundingClientRect().bottom + 10 : pr.top + 10;
+    var top = (tabs ? contentTop() : pr.top) + 10;
     if (r.top < top) p.scrollTop -= (top - r.top);
     else if (r.bottom > pr.bottom - 14) p.scrollTop += (r.bottom - pr.bottom + 14 + Math.min(120, pr.height * 0.15));
   }
@@ -155,7 +170,7 @@
     return [].filter.call(document.querySelectorAll('#ptabs button'), visible);
   }
   function firstInTab(){
-    var tabs = $('ptabs'), line = tabs ? tabs.getBoundingClientRect().bottom : 0;
+    var tabs = $('ptabs'), line = tabs ? contentTop() : 0;
     var list = panelControls().filter(function(el){ return !(tabs && tabs.contains(el)) && el.id !== 'sClose'; });
     var pick = null, top = Infinity;
     list.forEach(function(el){
@@ -169,7 +184,40 @@
     var list = panelControls();
     if (!list.length) return;
     if (!cur || list.indexOf(cur) < 0){ setCur(activeTab() || list[0]); return; }
-    var tabs = $('ptabs');
+    var tabs = $('ptabs'), side = sideTabs();
+    // the section list down the left: up/down switches section straight away,
+    // right goes into it, up from the top reaches Done
+    if (side && tabs && tabs.contains(cur)){
+      var sb = tabButtons(), si = sb.indexOf(cur);
+      if (dir === 'up' || dir === 'down'){
+        var sn = sb[si + (dir === 'down' ? 1 : -1)];
+        if (sn){ sn.click(); setCur(sn); $('panel').scrollTop = 0; }
+        else if (dir === 'up') setCur($('sClose'));
+        return;
+      }
+      if (dir === 'right'){ var sf = firstInTab(); if (sf) setCur(sf); }
+      return;
+    }
+    if (side && cur.id === 'sClose' && (dir === 'down' || dir === 'left')){ setCur(activeTab()); return; }
+    if (side && tabs){
+      // in a section: the list is never a step up or down, and left falls back to it
+      var inner = list.filter(function(el){ return !tabs.contains(el); });
+      var pool2 = (dir === 'up' || dir === 'down')
+        ? inner.filter(function(el){ return !el.classList.contains('tipb'); }) : inner;
+      var nx = best(pool2, cur, dir, true);
+      if (nx && dir === 'up' && nx.id === 'sClose' && cur.getBoundingClientRect().top > contentTop() + 4){
+        // the title's Done is not "up" from a row half-way down the page: read back instead
+        var p0 = $('panel');
+        if (p0.scrollTop > 0){ p0.scrollTop -= p0.clientHeight * 0.35; return; }
+      }
+      if (nx){ setCur(nx); return; }
+      if (dir === 'left'){ setCur(activeTab()); return; }
+      if (dir === 'up' || dir === 'down'){
+        var p1 = $('panel');
+        p1.scrollTop += (dir === 'down' ? 1 : -1) * p1.clientHeight * 0.35;
+      }
+      return;
+    }
     // the tab row: left/right switches tab straight away, down goes into it
     if (tabs && tabs.contains(cur)){
       var tb = tabButtons(), i = tb.indexOf(cur);
@@ -473,7 +521,10 @@
   if (BOARD && !saved.goveeKey && $('sPairMake')){
     setTimeout(function(){
       if (!panelOpen()){ var g = $('gear'); if (g) g.click(); }
-      var bt = document.querySelector('#ptabs button[data-tab="bets"]'); if (bt) bt.click();
+      // the pairing code lives on the Phone section (on Bets before build 2026-12-06g)
+      var bt = document.querySelector('#ptabs button[data-tab="phone"]') ||
+               document.querySelector('#ptabs button[data-tab="bets"]');
+      if (bt) bt.click();
       setTimeout(function(){
         $('sPairMake').click();
         setCur($('sPairMake'));
