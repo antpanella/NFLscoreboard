@@ -167,6 +167,23 @@ main{flex:1;display:flex;flex-direction:column;min-height:0;padding:.8rem 1.2rem
 /* the bet code in a cell the grid had spare, and the corner reminder for when
    the games happen to fill the grid exactly */
 main{position:relative}
+.upcell{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;
+  padding:calc(.28 * var(--u)) calc(.34 * var(--u));border-radius:10px;
+  border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03)}
+.upcell .upt{color:var(--sideline);font-weight:700;font-size:calc(.4 * var(--u));letter-spacing:.02em;
+  margin-bottom:calc(.12 * var(--u));white-space:nowrap}
+.upcell .upl{flex:1 1 auto;min-height:0;overflow:hidden}
+.upcell.wide .upl{display:flex;gap:calc(.9 * var(--u));align-items:flex-start}
+.upcell.wide .upg{font-size:calc(.62 * var(--u))}
+.upcell.wide .upd .uph{margin-top:0}
+.upcell .upg{display:flex;align-items:baseline;gap:.4em;white-space:nowrap;font-size:calc(.56 * var(--u));
+  line-height:1.3;font-weight:600}
+.upcell .upg b{color:var(--flag);font-weight:700;min-width:2.6em}
+.upcell .upg{overflow:hidden}
+.upcell .upg i{font-style:normal;color:var(--sideline);font-size:.78em;font-weight:500;flex:none}
+.upcell .upg i.od{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:clip;opacity:.85}
+.upcell .uph{color:var(--sideline);font-weight:700;font-size:calc(.34 * var(--u));letter-spacing:.08em;
+  text-transform:uppercase;margin-top:calc(.12 * var(--u))}
 .qrcell{display:flex;flex-direction:column;align-items:center;justify-content:center;
   gap:.4em;min-width:0;min-height:0;padding:calc(.3 * var(--u));border-radius:10px;
   border:1px dashed rgba(255,255,255,.2);background:rgba(255,255,255,.03);overflow:hidden}
@@ -1306,6 +1323,7 @@ body.ufc #bets{flex:none}
   <label>Today's games only <input type="checkbox" id="sToday"></label>
   <label>Only show live games <input type="checkbox" id="sLiveOnly"></label>
   <label>Kicking-off-later strip <input type="checkbox" id="sStripUp"></label>
+  <label class="sub">…in a spare grid cell when there is one <input type="checkbox" id="sUpCell"></label>
   <label>Final scores strip <input type="checkbox" id="sStripFin"></label>
   <label>Hide title, week and status <input type="checkbox" id="sSlim"></label>
   <h4>Cards</h4>
@@ -1549,7 +1567,7 @@ body.ufc #bets{flex:none}
 
 /* Bump on every change. Shown on the start screen and in Settings so you can
    tell at a glance whether the browser is running the file you just uploaded. */
-var BUILD = 'build 2026-12-06e';
+var BUILD = 'build 2026-12-06f';
 
 /* One page, two leagues. ?league=cfb (college.html forwards there) makes this
    the Saturday Board: ESPN's college feed, its own settings, bets and
@@ -1584,7 +1602,7 @@ var DEFAULTS = {betMode:false, interval:5, sound:true, td:true, fg:true, to:true
   smooth:true,                  // must not flash someone else's light strip
   goveeUrl:'https://small-silence-9112.antpanella.workers.dev',
   goveeKey:'',                  // never in the file: this page is public
-  gvSeed:0, goveeDev:'', goveeSku:'', goveePulses:2, goveeGap:8, goveeMode:'colors', goveeSeg:0, goveeScenes:'{}', goveeHold:8, gvRest:'#ffb46b', gvRestBri:50, gvRestMode:'color', tint:true, dimLose:true, fanRow:true, fanFoes:false, fanBar:true, fanPlays:true, fanProj:true, fanWin:true, fanLeague:false, recap:true, lobby:true, lobSlate:true, lobWhen:true, lobSlip:true, lobCard:true, lobWho:true, cardUnit:'', lobH2H:true, lobLeague:true, lobInj:true, lobbyEvery:12, lobbyBets:true, autoUpdate:true, fanRoll:true, fanAlerts:'both', fanMin:2, betSync:false, qrLive:'both', record:true, ptab:'board', betMoney:false, betAlerts:true, stripBets:true, stripClear:true, slim:false, fanEvery:20, recs:false, stripUp:true, stripFin:true, liveOnly:false, close:true, timeouts:true, justScored:true, cardPlay:true, weather:true, upsetTag:true, closeMin:4, closeMargin:8, seed2:0, odds:true, cover:true, tick:false,
+  gvSeed:0, goveeDev:'', goveeSku:'', goveePulses:2, goveeGap:8, goveeMode:'colors', goveeSeg:0, goveeScenes:'{}', goveeHold:8, gvRest:'#ffb46b', gvRestBri:50, gvRestMode:'color', tint:true, dimLose:true, fanRow:true, fanFoes:false, fanBar:true, fanPlays:true, fanProj:true, fanWin:true, fanLeague:false, recap:true, lobby:true, lobSlate:true, lobWhen:true, lobSlip:true, lobCard:true, lobWho:true, cardUnit:'', lobH2H:true, lobLeague:true, lobInj:true, lobbyEvery:12, lobbyBets:true, autoUpdate:true, fanRoll:true, fanAlerts:'both', fanMin:2, betSync:false, qrLive:'both', record:true, ptab:'board', betMoney:false, betAlerts:true, stripBets:true, stripClear:true, slim:false, fanEvery:20, recs:false, stripUp:true, stripFin:true, liveOnly:false, close:true, timeouts:true, justScored:true, cardPlay:true, weather:true, upsetTag:true, upCell:true, closeMin:4, closeMargin:8, seed2:0, odds:true, cover:true, tick:false,
   sleeperUser:'', sleeperId:'', league:'all', starterOnly:1,
   cfb:'', ufc:''};              // the college and UFC boards' settings, carried through the relay untouched
 if (CFB || UFC){ delete DEFAULTS.cfb; delete DEFAULTS.ufc; }
@@ -1685,7 +1703,7 @@ function bind(id, key, kind){
     if (/^(fanProj|fanRoll|fanPlays|fanBar)$/.test(key)) paintFanBar();
     if (key === 'fanEvery'){ fanSchedule(); fanPoints(); }
     if (key === 'order'){ HOLD.n = -1; }
-    if (/^(scale|recs|stripUp|stripFin|stripBets|betMoney|liveOnly|odds|tick|tint|dimLose|fanRow|fanFoes|order|timeouts|justScored|cardPlay|weather|upsetTag|spot|field|prime|showNet|showWp|qrLive)$/.test(key)){ if (key === 'spot') SPOT.pin = null; redraw(); }
+    if (/^(scale|recs|stripUp|stripFin|stripBets|betMoney|liveOnly|odds|tick|tint|dimLose|fanRow|fanFoes|order|timeouts|justScored|cardPlay|weather|upsetTag|upCell|spot|field|prime|showNet|showWp|qrLive)$/.test(key)){ if (key === 'spot') SPOT.pin = null; redraw(); }
     if (key === 'deep'){
       /* Off means stop asking for the per-game detail, but what had already
          arrived stayed on the cards, so the setting looked like it did nothing.
@@ -3058,13 +3076,18 @@ function renderBoard(){
   SPOT.id = pickSpot(live);
   // a spotlit card is a 2x2 block, so the grid is chosen for three more cells
   var cells = n + (SPOT.id ? 3 : 0), cmin = SPOT.id ? 2 : 1;
-  var cols = 1, rows = 1, best = -1;
-  for (var c = cmin; c <= Math.max(cmin, Math.min(cells, 6)); c++){
-    var r = Math.max(cmin, Math.ceil(cells / c));
-    var g = Math.max(4, Math.round(Math.min(W, H) * 0.012));
-    var nd = unitNeeds();
-    var u = Math.min((W - g * (c - 1)) / c / nd.w, (H - g * (r - 1)) / r / nd.h);
-    if (u > best){ best = u; cols = c; rows = r; }
+  var grid = gridFor(W, H, cells, cmin), cols = grid.cols, rows = grid.rows;
+  /* Seven games at one o'clock is a 4x2 grid with a hole in it, and the
+     kicking-off-later strip under it eats a fifth of the screen. When the grid
+     would still leave a cell spare with the strip gone, the list moves into
+     that cell and every card grows. Not when the cell is the friends' bet code's. */
+  var upCell = false;
+  if (cfg.upCell !== false && !up.hidden && n > 1 && !focus && !(cfg.qrLive !== 'off' && GUEST.code)){
+    up.hidden = true;
+    var g2 = gridFor(box.clientWidth, box.clientHeight, cells, cmin);
+    if (g2.cols * g2.rows > cells){
+      upCell = true; cols = g2.cols; rows = g2.rows; W = box.clientWidth; H = box.clientHeight;
+    } else up.hidden = false;
   }
   live.forEach(logPlay);
   /* ...which then takes its share of whatever cards that shape gives. Left out
@@ -3093,7 +3116,8 @@ function renderBoard(){
   else if (!QRP.roomAt) QRP.roomAt = Date.now();
   var spare = (room && (QRP.inCell || Date.now() - QRP.roomAt > 30000)) ? qrTile() : '';
   QRP.inCell = !!spare;
-  var html = bm ? betModeHTML(live[0], W, H) : live.map(card).join('') + spare + (prime ? primeSide(live[0], W, H) : '');
+  var html = bm ? betModeHTML(live[0], W, H) : live.map(card).join('') + spare +
+    (upCell && !bm && !prime ? upTile(upList, Math.max(1, Math.min(cols, cols * rows - cells))) : '') + (prime ? primeSide(live[0], W, H) : '');
   /* Most polls change a clock and nothing else, but during a TV break or at
      halftime nothing changes at all. Then the board is left exactly as it is:
      no rebuild, no re-measuring, no tickers restarting. */
@@ -3114,6 +3138,7 @@ function renderBoard(){
     if (tr > rows) rows = tr;
   }
   fit(cols, rows);
+  trimUpTile(box);
   /* In the same breath as the grid, never a second later. The code changes home
      every time the number of live games changes — a cell falls spare, or the
      last one is taken — and while the corner copy waited for its own once-a-
@@ -3121,6 +3146,56 @@ function renderBoard(){
   qrTick();
   collectTickers();
   diagnose(live);
+}
+
+function gridFor(W, H, cells, cmin){
+  var cols = 1, rows = 1, best = -1;
+  var g = Math.max(4, Math.round(Math.min(W, H) * 0.012)), nd = unitNeeds();
+  for (var c = cmin; c <= Math.max(cmin, Math.min(cells, 6)); c++){
+    var r = Math.max(cmin, Math.ceil(cells / c));
+    var u = Math.min((W - g * (c - 1)) / c / nd.w, (H - g * (r - 1)) / r / nd.h);
+    if (u > best){ best = u; cols = c; rows = r; }
+  }
+  return {cols:cols, rows:rows};
+}
+/* The kicking-off-later list as a grid cell: one line a game, the day said once
+   when it changes. Lines that don't fit are dropped from the end, whole. */
+function upTile(list, span){
+  var order = (list || []).slice().sort(byKick), lastDay = null, rows = '';
+  // one group a day, so a wide cell can set the days side by side
+  order.forEach(function(g){
+    var d = isToday(g.date) ? '' : dayWord(g.date);
+    if (d !== lastDay){
+      rows += (lastDay !== null ? '</div>' : '') + '<div class="upd">' + (d ? '<div class="uph">' + esc(capDay(d)) + '</div>' : '');
+      lastDay = d;
+    }
+    rows += '<div class="upg"><b>' + esc(kickoff(g.date).replace(/\s?[AP]M$/i, '')) + '</b>' +
+      '<span>' + esc(g.away.abbr) + (g.neutral ? ' vs ' : ' at ') + esc(g.home.abbr) + '</span>' +
+      (g.net ? '<i>' + esc(g.net) + '</i>' : '') +
+      (cfg.odds && g.odds && g.odds.text ? '<i class="od">' + esc(g.odds.text) +
+        (g.odds.ou !== null && g.odds.ou !== undefined ? ' · ' + esc(String(g.odds.ou)) : '') + '</i>' : '') + '</div>';
+  });
+  if (lastDay !== null) rows += '</div>';
+  // the spare cells are the end of the last row, so a span of them is one block
+  return '<div class="upcell' + (span > 1 ? ' wide' : '') + '"' + (span > 1 ? ' style="grid-column:span ' + span + '"' : '') +
+    '><div class="upt">Kicking off later</div><div class="upl">' + rows + '</div></div>';
+}
+function trimUpTile(box){
+  var t = box.querySelector('.upcell .upl');
+  if (!t) return;
+  var r = t.getBoundingClientRect(), wide = t.parentNode.classList.contains('wide');
+  var groups = t.querySelectorAll('.upd'), cut = false;
+  for (var i = 0; i < groups.length; i++){
+    var lines = groups[i].querySelectorAll('.upg'), shown = 0;
+    if (wide) cut = false;          // side by side: each day is cut on its own
+    for (var k = 0; k < lines.length; k++){
+      var b = lines[k].getBoundingClientRect();
+      if (cut || b.bottom > r.bottom + 1 || (wide && b.left > r.right - 2)){ cut = true; lines[k].style.display = 'none'; }
+      else shown++;
+    }
+    // a day with none of its games showing goes, heading and all
+    if (!shown) groups[i].style.display = 'none';
+  }
 }
 
 /* ---- end-of-day recap ----
@@ -11138,7 +11213,7 @@ bind('sFinal','final','bool'); bind('sYards','yards','num'); bind('sDur','dur','
 bind('sMinShow','minShow','num'); bind('sOrder','order','str');
 bind('sSpot','spot','str'); bind('sShowNet','showNet','bool'); bind('sShowWp','showWp','bool'); bind('sPrime','prime','bool'); bind('sBetMode','betMode','bool');
 bind('sCloseMin','closeMin','num'); bind('sCloseMargin','closeMargin','num');
-bind('sTimeouts','timeouts','bool'); bind('sJust','justScored','bool'); bind('sCardPlay','cardPlay','bool'); bind('sWeather','weather','bool'); bind('sUpsetTag','upsetTag','bool'); bind('sField','field','bool');
+bind('sTimeouts','timeouts','bool'); bind('sJust','justScored','bool'); bind('sCardPlay','cardPlay','bool'); bind('sWeather','weather','bool'); bind('sUpsetTag','upsetTag','bool'); bind('sUpCell','upCell','bool'); bind('sField','field','bool');
 bind('sFav','fav','str'); bind('sToday','today','bool'); bind('sScale','scale','num');
 bind('sDelay','delay','num');
 bind('sStarters','starterOnly','num');
@@ -11365,6 +11440,7 @@ var TIPS = {
   sDim: 'Fade the team that is behind, so the leader reads first from across the room.',
   sRecs: 'Show each team’s win-loss record beside the abbreviation. It costs a little type size when space is tight.',
   sTimeouts: 'Three pips per team, filled for each timeout still in hand.',
+  sUpCell: 'When the live games leave a hole in the grid (seven games in a 4x2), the kicking-off-later list moves into it and the strip under the cards goes, so every card gets bigger. Not when the friends\u2019 bet code is using the spare cell.',
   sUpsetTag: 'A red UPSET WATCH tag on a card when a team that closed as a 6.5-point underdog or more leads in the second half. A tag only, no banner.',
   sWeather: 'The forecast ESPN carries for each outdoor game, on the pregame slate and under the countdown. Rain, snow and storms show in blue. Domes and closed roofs say indoors.',
   sCardPlay: 'With four live games or fewer the cards have room for the last play, two lines at most. More games than that and the scores need the space.',
