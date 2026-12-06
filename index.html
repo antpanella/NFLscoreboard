@@ -844,6 +844,8 @@ body.phone>*:not(#phone){display:none !important}
 #sClose{background:var(--flag);color:#0A1410;font-weight:700;font-size:1.15rem;
   padding:.45em 1.4em;border-radius:6px;letter-spacing:.01em}
 #sClose:hover{background:#ffc63d}
+#sRefresh{background:transparent;color:var(--chalk);border:1px solid var(--line);font-weight:700;font-size:1.05rem;
+  padding:.4em .9em;border-radius:6px;margin-right:.5rem;white-space:nowrap}
 #scrim{position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.45);display:none}
 #scrim.on{display:block}
 #panel label{display:flex;align-items:center;justify-content:space-between;gap:1rem;
@@ -1378,7 +1380,7 @@ body.ufc #bets{flex:none}
 
 <div id="scrim"></div>
 <aside id="panel">
-  <div class="phead"><h2>Settings</h2><span id="buildS" class="note" style="margin:0 0 0 .8rem;flex:1;white-space:nowrap;font-size:.8rem;opacity:.7"></span><button id="sClose">Done</button></div>
+  <div class="phead"><h2>Settings</h2><span id="buildS" class="note" style="margin:0 0 0 .8rem;flex:1;white-space:nowrap;font-size:.8rem;opacity:.7"></span><button id="sRefresh" class="refresh" title="Reload the board with the newest version">&#x21bb; Refresh</button><button id="sClose">Done</button></div>
 <nav id="ptabs"><button data-tab="fight" class="ufconly">Fights</button><button data-tab="games" class="cfbonly">Games</button><button data-tab="teams" class="cfbonly">My teams</button><button data-tab="board">Board</button><button data-tab="cards" class="footonly">Cards</button><button data-tab="pregame" class="footonly">Pregame</button><button data-tab="alerts">Alerts</button><button data-tab="fantasy" class="nflonly">Fantasy</button><button data-tab="bets">Bets</button><button data-tab="phone">Phone</button><button data-tab="lights">Lights</button><button data-tab="system">System</button></nav>
 <div id="ptabBody">
 <section class="ptab ufconly" data-tab="fight">
@@ -1449,7 +1451,6 @@ body.ufc #bets{flex:none}
   <label>Prime-time layout for a single game <input type="checkbox" id="sPrime"></label>
   <label>Screen <select id="sScreen"><option value="scores">Scores</option><option value="bets">Bets (everyone's bets, game by game)</option></select></label>
   <label class="sub">…switch between them every <select id="sScrRot"><option value="0">never</option><option value="45">45 s</option><option value="90">90 s</option><option value="180">3 min</option></select></label>
-  <label>Bet highlight mode <input type="checkbox" id="sBetMode"></label>
   <label>Recap when the games are over <input type="checkbox" id="sRecap"></label>
   <h4>Strips</h4>
   <label>Today's games only <input type="checkbox" id="sToday"></label>
@@ -1695,6 +1696,7 @@ body.ufc #bets{flex:none}
   <label>Load a recording file <input type="file" id="sRecFile" accept=".gz,.json,application/json,application/gzip" style="max-width:12rem;font-size:.85rem"></label>
   <p id="recNote" class="note" style="margin-top:.3rem">The last four days are kept in this browser. Export a day to send it over when something on the board needs checking.</p>
   <h4>Unattended</h4>
+  <label>Load the newest version now <button id="sRefresh2">Refresh</button></label>
   <label>Pick up new versions by itself <input type="checkbox" id="sAutoUpd"></label>
   <p class="note">When no game is on, the board checks every half hour for a newer copy of itself and reloads. Never mid-game. It also restarts the score feed if it ever stalls, and asks the laptop to keep the screen on.</p>
   <h4>Tools</h4>
@@ -1731,7 +1733,7 @@ body.ufc #bets{flex:none}
 
 /* Bump on every change. Shown on the start screen and in Settings so you can
    tell at a glance whether the browser is running the file you just uploaded. */
-var BUILD = 'build 2026-12-06zc';
+var BUILD = 'build 2026-12-06zf';
 
 /* One page, two leagues. ?league=cfb (college.html forwards there) makes this
    the Saturday Board: ESPN's college feed, its own settings, bets and
@@ -3191,7 +3193,7 @@ function paintWatchSet(){
 }
 
 /* ---- the bets screen ---- */
-var BSPREV = null, BSLOG = [], SCRAT = Date.now(), SCRFLIP = false;
+var BSRETRY = false, BSPREV = null, BSLOG = [], SCRAT = Date.now(), SCRFLIP = false;
 function setScreen(v){
   cfg.screen = v === 'bets' ? 'bets' : 'scores'; SCRAT = Date.now(); SCRFLIP = false;
   var el = document.getElementById('sScreen'); if (el) el.value = cfg.screen;
@@ -3318,6 +3320,13 @@ document.addEventListener('click', function(e){
   if (!e.target || e.target.id !== 'bsLeave') return;
   cfg.guestCode = ''; save(); SYNC.base = null; redraw();
 });
+/* Whether the Bets tab is showing, as paintBetScreen will decide it. */
+function betsOn(){
+  var games = UFC ? bsFights() : (window.__games || []);
+  if (!games.length) return false;
+  var any = games.some(function(g){ return gameBets(g).some(function(b){ return betLeague(b) === LG; }); });
+  return (cfg.screen === 'bets') !== (any ? SCRFLIP : false);
+}
 function paintBetScreen(){
   var box = document.getElementById('betscr'), tabs = document.getElementById('scrTabs');
   var games = UFC ? bsFights() : (window.__games || []).slice(), bets = bsBets();
@@ -3334,7 +3343,12 @@ function paintBetScreen(){
   if (!(+cfg.scrRot > 0)) SCRFLIP = false;
   var on = slate && ((cfg.screen === 'bets') !== (withBets.length ? SCRFLIP : false));
   [].forEach.call(tabs.querySelectorAll('.scrt'), function(t){ t.classList.toggle('on', t.getAttribute('data-s') === (on ? 'bets' : 'scores')); });
-  document.body.classList.toggle('betscr', on);
+  // one game on: the game's own bet view stands in for the Bets screen
+  var deep = on && !UFC && document.getElementById('live').classList.contains('betmode');
+  // flipped by the timer since the grid was drawn: draw it once more
+  if (on && !UFC && !deep && PRIME_G && gameBets(PRIME_G).length && !BSRETRY){ BSRETRY = true; setTimeout(render, 0); }
+  else BSRETRY = false;
+  document.body.classList.toggle('betscr', on && !deep);
   box.hidden = !on;
 
   // what changed since last time, for the feed: noted on either screen
@@ -3351,7 +3365,7 @@ function paintBetScreen(){
     if (BSLOG.length > 6) BSLOG.length = 6;
   }
   BSPREV = now;
-  if (!on){ box.innerHTML = ''; box.removeAttribute('data-k'); return; }
+  if (!on || deep){ box.innerHTML = ''; box.removeAttribute('data-k'); box.hidden = true; return; }
   if (!withBets.length){ paintBetJoin(box); return; }
   box.removeAttribute('data-k');
 
@@ -3710,7 +3724,10 @@ function renderBoard(){
   document.documentElement.style.setProperty('--cols', cols);
   live.forEach(noteClock);
   PRIME_G = prime ? live[0] : null;
-  var bm = prime && cfg.betMode && gameBets(live[0]).length > 0;
+  /* The Bets tab is the one place for bets (Anthony, 6 Dec: it replaced the
+     Bet highlight mode setting). With one game on, it opens that game's bet view
+     (dials, the parlay marquee, the cash banner) instead of a slate of one tile. */
+  var bm = prime && betsOn() && gameBets(live[0]).length > 0;
   box.classList.toggle('betmode', bm);
   document.body.classList.toggle('betmoding', bm);
   if (bm || prime){ W = box.clientWidth; H = box.clientHeight; }     // the bet strip has just gone, or the later strip shrank: measure again
@@ -6787,11 +6804,15 @@ function paintFanBar(){
   fanHalf = unitW;                                   // wrap after one copy
   if (fanX > fanHalf) fanX = fanX % fanHalf;
   track.style.transform = 'translateX(' + (-fanX).toFixed(1) + 'px)';
-  if (!fanRun){ fanRun = true; fanLast = 0; requestAnimationFrame(fanRoll); }
+  // restarted if its frames stopped coming (see layBets); the generation stops a stale loop doubling up
+  if (fanRun && Date.now() - fanAt > 8000) fanRun = false;
+  if (!fanRun){ fanRun = true; fanLast = 0; fanAt = Date.now(); var fg = ++fanGen; requestAnimationFrame(function(ts){ fanRoll(ts, fg); }); }
 }
 
-var fanLast = 0;
-function fanRoll(ts){
+var fanLast = 0, fanAt = 0, fanGen = 0;
+function fanRoll(ts, gen){
+  if (gen !== fanGen) return;
+  fanAt = Date.now();
   var el = document.getElementById('fanBar');
   var track = el && el.firstChild;
   if (!fanRun || !track || el.hidden){ fanRun = false; fanLast = 0; return; }
@@ -6800,7 +6821,7 @@ function fanRoll(ts){
   fanX += 46 * dt;                                  // px per second
   if (fanHalf > 0 && fanX >= fanHalf) fanX -= fanHalf;
   track.style.transform = 'translateX(' + (-fanX).toFixed(1) + 'px)';
-  requestAnimationFrame(fanRoll);
+  requestAnimationFrame(function(t2){ fanRoll(t2, gen); });
 }
 
 
@@ -6917,6 +6938,7 @@ function fit(cols, rows){
      viewport, which on a 55-inch set from thirteen feet is a squint for the one
      thing (quarter and clock) you look at most. */
   var DK = +cfg.detail || 1;
+  FITDK = DK;
   var wpc = box.classList.contains('prime') && !box.classList.contains('betmode') && !!box.querySelector('.wpc');
   var fixedH = 0.55 + DK * ((need.meta ? 0.55 : 0) + (need.info ? 0.5 : 0) + (LPALL ? 0.85 : 0)) + (need.fan ? 0.95 : 0) + (need.fp ? 0.5 : 0) + (wpc ? 1.3 : 0);
   var scaleH = 2.45, scale = cfg.scale || 1;
@@ -6952,7 +6974,11 @@ function fit(cols, rows){
 
   /* The information rows carry their own unit, so a long down-and-distance line
      changes their size rather than the scores'. */
-  var u2 = u, cap = u * 1.45, pass = 0, gp = 0, done = false;
+  /* Detail size used to only reserve height, and the step-up below then capped
+     at the same 1.45x whatever it was set to, so Normal to Extra large moved the
+     clock a pixel or two (a friend's iPad, 6 Dec: "does nothing"). It now sets
+     where the rows start and how far they may grow. */
+  var u2 = u * DK, cap = u * 1.45 * Math.max(1, DK), pass = 0, gp = 0, done = false;
   /* Same shortcut as above: the last answer, if it still fits and one step
      more still doesn't. */
   if (hot && FITC.u2 != null){
@@ -6968,7 +6994,7 @@ function fit(cols, rows){
     if (done){ u2 = g2; pass = FITC.a; gp = FITC.b; }
   }
   if (!done){
-    u2 = u;
+    u2 = u * DK;
     setU2(u2);
     // wrapped rows overflow downward now, so this pulls back on height, not width
     for (pass = 0; pass < 6 && u2 > u * 0.6 && spills(box); pass++){
@@ -7128,10 +7154,11 @@ function setU2(v){
   document.documentElement.style.setProperty('--u2', v.toFixed(2) + 'px');
   document.documentElement.style.setProperty('--U2', v.toFixed(2) + 'px');
 }
+var FITDK = 1;      // the detail size, so the score search leaves the rows their room
 function setU(v){
   document.documentElement.style.setProperty('--u', v.toFixed(2) + 'px');
   document.documentElement.style.setProperty('--U', v.toFixed(2) + 'px');
-  setU2(v);
+  setU2(v * FITDK);
 }
 
 function spills(box){
@@ -8749,13 +8776,23 @@ function layBets(box, chips){
     t.style.transform = 'translateX(' + (-BROW.x[k]).toFixed(1) + 'px)';
   }
   BROW.page = full;
+  /* A loop that died (a timer the browser dropped, a frame callback that never
+     came back) left BROW.run set, so nothing ever started it again and the row
+     sat still for good. A loop that hasn't moved in eight seconds is restarted. */
+  if (BROW.run && BROW.tickAt && Date.now() - BROW.tickAt > 8000){
+    clearInterval(BROW.timer); BROW.run = false;
+  }
   if ((BROW.els[0] || BROW.els[1]) && !BROW.run){
+    BROW.tickAt = Date.now();
     BROW.run = true; BROW.last = 0;
-    if (STILL) BROW.timer = setInterval(betStep, 5000); else requestAnimationFrame(betRoll);
+    BROW.gen = (BROW.gen || 0) + 1;
+    if (STILL) BROW.timer = setInterval(betStep, 5000);
+    else { var gen = BROW.gen; requestAnimationFrame(function(ts){ betRoll(ts, gen); }); }
   }
 }
 function betStep(){
   if (!BROW.els[0] && !BROW.els[1]){ clearInterval(BROW.timer); BROW.run = false; return; }
+  BROW.tickAt = Date.now();
   for (var k = 0; k < 2; k++){
     var t = BROW.els[k];
     if (!t || !t.isConnected || !BROW.half[k]) continue;
@@ -8764,10 +8801,11 @@ function betStep(){
     t.style.transform = 'translateX(' + (-BROW.x[k]).toFixed(1) + 'px)';
   }
 }
-function betRoll(ts){
+function betRoll(ts, gen){
+  if (gen !== BROW.gen) return;                 // a restarted loop replaced this one
   if (!BROW.els[0] && !BROW.els[1]){ BROW.run = false; return; }
   var dt = BROW.last ? Math.min(0.05, (ts - BROW.last) / 1000) : 0;
-  BROW.last = ts;
+  BROW.last = ts; BROW.tickAt = Date.now();
   for (var k = 0; k < 2; k++){
     var t = BROW.els[k];
     if (!t || !t.isConnected || !BROW.half[k]) continue;
@@ -8775,7 +8813,7 @@ function betRoll(ts){
     if (BROW.x[k] >= BROW.half[k]) BROW.x[k] -= BROW.half[k];
     t.style.transform = 'translateX(' + (-BROW.x[k]).toFixed(1) + 'px)';
   }
-  requestAnimationFrame(betRoll);
+  requestAnimationFrame(function(t2){ betRoll(t2, gen); });
 }
 /* The strip is repainted between board renders, when a box score lands. If
    that changes its height the cards were sized against the wrong space, so
@@ -10156,13 +10194,20 @@ function watchdog(){
     flog('update', {from:BUILD, to:WD.newBuild, live:live.length});
     // come straight back up on the new build: nobody is there to press Start
     try { sessionStorage.setItem('sundayBoardAuto', '1'); } catch(e){}
-    location.reload();
+    freshReload();
     return;
   }
   if (cfg.autoUpdate !== false && !WD.newBuild && /^https?:/.test(location.protocol) && now - WD.checked > 10 * 60000){
     WD.checked = now;
     newBuild().then(function(b){ if (b) WD.newBuild = b; });
   }
+}
+/* A plain reload can come back with the old page: GitHub Pages lets a browser
+   keep it ten minutes, and an iPad did exactly that on 6 Dec. A fresh query
+   string makes it fetch the page that is live now. */
+function freshReload(){
+  var q = location.search.replace(/([?&])v=[^&]*(&|$)/, '$1').replace(/[?&]$/, '');
+  location.replace(location.pathname + q + (q ? '&' : '?') + 'v=' + Date.now() + location.hash);
 }
 /* The build number in the published page, if it differs from this one. */
 function newBuild(){
@@ -10184,7 +10229,7 @@ function phoneUpdates(){
       if (!b) return;
       var a = document.activeElement;
       if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;   // try again next time
-      location.reload();
+      freshReload();
     });
   }
   setInterval(look, 10 * 60000);
@@ -10220,7 +10265,7 @@ document.addEventListener('keydown', function(e){
   if (typing || e.target.tagName === 'BUTTON') return;
   var k = e.key.toLowerCase();
   if (k === 's') togglePanel();
-  else if (k === 'b'){ setScreen(document.body.classList.contains('betscr') ? 'scores' : 'bets'); }
+  else if (k === 'b'){ setScreen(betsOn() ? 'scores' : 'bets'); }
   else if (k === 't') syncToTV();
   else if (k === 'f') fullscreen();
   else if (k === 'r' && !DEMO){ clearTimeout(timer); poll(); }
@@ -10231,6 +10276,16 @@ document.addEventListener('keydown', function(e){
   }
 });
 document.getElementById('gear').addEventListener('click', function(){ togglePanel(); });
+/* A Home Screen web app on an iPad has no pull-to-refresh, and a plain reload
+   can bring back a cached page: this one always fetches the live build and
+   comes straight back up on the board. */
+['sRefresh', 'sRefresh2'].forEach(function(id){
+  var b = document.getElementById(id);
+  if (b) b.addEventListener('click', function(){
+    try { sessionStorage.setItem('sundayBoardAuto', '1'); } catch(e){}
+    freshReload();
+  });
+});
 document.getElementById('sSyncTV').addEventListener('click', function(){ syncToTV(); });
 // replace, not a link: on the Fire TV, Back then closes Settings there instead of returning here
 document.getElementById('sCfbBoard').addEventListener('click', function(){ location.replace('./?league=' + (LG === 'nfl' ? 'cfb' : 'nfl')); });
@@ -11960,7 +12015,7 @@ bind('sInterval','interval','num'); bind('sSound','sound','bool');
 bind('sTD','td','bool'); bind('sFG','fg','bool'); bind('sTO','to','bool');
 bind('sFinal','final','bool'); bind('sYards','yards','num'); bind('sDur','dur','num');
 bind('sMinShow','minShow','num'); bind('sOrder','order','str');
-bind('sSpot','spot','str'); bind('sShowNet','showNet','bool'); bind('sShowWp','showWp','bool'); bind('sPrime','prime','bool'); bind('sBetMode','betMode','bool');
+bind('sSpot','spot','str'); bind('sShowNet','showNet','bool'); bind('sShowWp','showWp','bool'); bind('sPrime','prime','bool');
 bind('sCloseMin','closeMin','num'); bind('sCloseMargin','closeMargin','num');
 bind('sTimeouts','timeouts','bool'); bind('sJust','justScored','bool'); bind('sCardPlay','cardPlay','bool'); paintWatchSet(); bind('sWatchApp','watchApp','str'); bind('sScreen','screen','str'); bind('sScrRot','scrRot','num'); bind('sDetail','detail','num'); bind('sBreakLdr','breakLeaders','bool'); bind('sWeather','weather','bool'); bind('sUpsetTag','upsetTag','bool'); bind('sUpCell','upCell','bool'); bind('sFinalHold','finalHold','num'); bind('sField','field','bool');
 bind('sFav','fav','str'); bind('sToday','today','bool'); bind('sScale','scale','num');
@@ -12165,7 +12220,6 @@ var TIPS = {
   sScale: 'How big the type on the cards is. Auto-fit measures the real cards and grows the scores until something would spill; the fixed sizes override that, and the biggest ones drop the records, the down-and-distance line and the timeout pips to make room.',
   sOrder: 'By kickoff keeps each game in the same place all afternoon, so you learn where to look. Most interesting first reshuffles as games heat up, which is livelier but moves things under you.',
   sSpot: 'A spotlit game grows to four times its size where it sits. Auto picks up big moments on its own; manual only ever spotlights a card you click. Off keeps every card the same size.',
-  sBetMode: 'For the single-game layout: the scoreboard on top with downs and field position, every bet on the game as a live meter (dials for yardage, bulbs for touchdowns, lights for parlays), your biggest parlay in a lit marquee, your fantasy players along the bottom, and a full-screen cash banner with a sound when a bet or a leg lands. Needs bets on the game; stays on until you turn it off.',
   sPrime: 'When only one game is live, split the screen: the card on the left, and a panel on the right with the plays as they happen, the drive, team totals and your fantasy starters.',
   sRecap: 'Once the last game is final, replace the empty board with the day in summary: how your matchup ended, how the bets did and the plays worth remembering.',
   sLobby: 'Before the first kick, show a countdown, the friends’ bet code and a rotating set of panels instead of a blank screen. On a day with no games it counts down to the next one.',
@@ -12197,7 +12251,7 @@ var TIPS = {
   sBreakLdr: 'At halftime, the end of a quarter and on a final that is still on its card, the last-play line shows the passing, rushing and receiving leaders instead.',
   sDetail: 'How big the quarter and clock, down and distance, line and last-play rows are next to the scores. Large suits a 55-inch set from across the room; the scores give up a little height for it.',
   sWatchApp: 'Only apps on this TV are listed. The board just opens the app; it never looks inside it for a game or a channel.',
-  sScreen: 'Bets swaps the game cards for one tile per game with everybody\'s bets on it, who is up in the room, the bet closest to cashing and what just cashed or busted. The SCORES / BETS buttons at the top do the same; on the Fire TV press up from the top row of games to reach them.',
+  sScreen: 'Bets swaps the game cards for one tile per game with everybody\'s bets on it, who is up in the room, the bet closest to cashing and what just cashed or busted. With a single game on (or one you double-clicked), it shows that game\'s bets as live meters with your biggest parlay in a lit marquee and a cash banner when one lands. The SCORES / BETS buttons at the top do the same; on the Fire TV press up from the top row of games to reach them.',
   sScrRot: 'Flip between the scores and the bets screen on a timer, so the room sees both without anybody touching the remote.',
   sCardPlay: 'With four live games or fewer the cards have room for the last play, two lines at most. More games than that and the scores need the space.',
   sJust: 'For three minutes after a team scores, a gold tag beside its score says how many points went up, so whoever looks up late can see what happened.',
