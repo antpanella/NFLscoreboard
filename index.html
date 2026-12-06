@@ -1756,7 +1756,7 @@ body.ufc #bets{flex:none}
 
 /* Bump on every change. Shown on the start screen and in Settings so you can
    tell at a glance whether the browser is running the file you just uploaded. */
-var BUILD = 'build 2026-12-06zj';
+var BUILD = 'build 2026-12-06zk';
 
 /* One page, two leagues. ?league=cfb (college.html forwards there) makes this
    the Saturday Board: ESPN's college feed, its own settings, bets and
@@ -6047,6 +6047,16 @@ function surnameOf(name){
   if (!t) return '';
   var parts = t.split(/\s+/);
   var last = parts[parts.length - 1];
+  /* "A. St. Brown" is a St. Brown, not a Brown: as a Brown with an A he was
+     taken for A.J. Brown and his bet sat on New England's game (6 Dec). Sleeper
+     and ESPN both carry the particle in the surname, so it is kept here too. */
+  if (parts.length >= 2){
+    // "A.St. Brown" (a play-by-play line) keeps its initial stuck to the particle
+    var prev = parts[parts.length - 2].replace(/^[a-z]\.(?=\S)/i, '');
+    if ((parts.length >= 3 || prev !== parts[parts.length - 2]) &&
+        /^(st\.?|saint|van|von|der|den|de|da|del|della|di|du|la|le|ter|ten|mc|mac|el|al)$/i.test(prev))
+      return norm(prev + last);
+  }
   if (parts.length === 1){
     var dot = last.split('.');                 // "J.Allen" -> "Allen"
     if (dot.length < 2 || !dot[dot.length - 1]) return '';
