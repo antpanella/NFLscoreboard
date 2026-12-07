@@ -17,9 +17,9 @@
         </intent>
     </queries>
 
-    <!-- Fire TV builds the home-row tile for a sideloaded app from the launch
-         activity's icon, so a square icon sits between grey bars. The activity
-         gets the 16:9 banner as its icon to fill the tile edge to edge. -->
+    <!-- Fire TV builds the home-row tile for a sideloaded app from the app's
+         own icon (the activity icon alone didn't do it, 7 Dec), so every
+         ic_launcher is the 16:9 banner: a square one sat between grey bars. -->
     <application
         android:label="Sports Companion"
         android:icon="@mipmap/ic_launcher"
