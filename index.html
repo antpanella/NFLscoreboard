@@ -1404,7 +1404,7 @@ body.ufc #bets{flex:none}
 <body>
 
 <div id="gate">
-  <h1>Sunday<span>Board</span></h1>
+  <h1>Sports<span>Companion</span></h1>
   <p>Every game on one screen, with a shout when something big happens. Click to start — this also turns on sound and keeps the laptop awake.</p>
   <button id="start">Start the board</button>
   <button id="demo" style="color:var(--sideline);font-size:1.1rem;font-weight:500;text-decoration:underline">Run a demo Sunday instead</button>
@@ -1412,7 +1412,7 @@ body.ufc #bets{flex:none}
 </div>
 
 <header>
-  <h1>SUNDAY<em>BOARD</em></h1>
+  <h1>SPORTS<em>COMPANION</em></h1>
   <span id="weekLabel">loading</span>
   <span id="scrTabs" hidden><button class="scrt" data-s="scores">SCORES</button><button class="scrt" data-s="bets">BETS</button></span>
   <span id="fanBar" hidden></span>
@@ -1820,7 +1820,7 @@ body.ufc #bets{flex:none}
 
 /* Bump on every change. Shown on the start screen and in Settings so you can
    tell at a glance whether the browser is running the file you just uploaded. */
-var BUILD = 'build 2026-12-07a';
+var BUILD = 'build 2026-12-07b';
 
 /* One page, two leagues. ?league=cfb (college.html forwards there) makes this
    the Saturday Board: ESPN's college feed, its own settings, bets and
@@ -13109,7 +13109,7 @@ function pairMode(){
   var wrap = document.createElement('div');
   wrap.id = 'phone';
   function esc(t){ return String(t || '').replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
-  wrap.innerHTML = '<h1>SUNDAY<em>BOARD</em> <span>set up a board</span></h1>' +
+  wrap.innerHTML = '<h1>SPORTS<em>COMPANION</em> <span>set up a board</span></h1>' +
     (args.p && args.k ? '' : '<p class="note">This link is missing its code. Scan the code on the TV again.</p>') +
     '<h4>Send your setup</h4>' +
     '<p class="note">These are filled in from this phone. Check them and tap Send; the board restarts with your settings, bets and Sleeper account.</p>' +
@@ -13170,7 +13170,7 @@ function phoneMode(){
   var wrap = document.createElement('div');
   wrap.id = 'phone';
   if (UFC) ufLearnPhone();
-  wrap.innerHTML = '<h1>' + (UFC ? 'FIGHT<em>NIGHT</em>' : (CFB ? 'SATURDAY' : 'SUNDAY') + '<em>BOARD</em>') + ' <span>bets</span></h1>' +
+  wrap.innerHTML = '<h1>' + (UFC ? 'FIGHT<em>NIGHT</em>' : (CFB ? 'SATURDAY<em>BOARD</em>' : 'SPORTS<em>COMPANION</em>')) + ' <span>bets</span></h1>' +
     '<div id="phoneConn"><h4>Connection</h4></div>';
   document.body.appendChild(wrap);
   var conn = document.getElementById('phoneConn');
@@ -13246,7 +13246,7 @@ function remoteMode(){
   document.body.classList.add('phone');
   var wrap = document.createElement('div');
   wrap.id = 'phone'; wrap.className = 'remote';
-  wrap.innerHTML = '<h1>' + (UFC ? 'FIGHT<em>NIGHT</em>' : (CFB ? 'SATURDAY' : 'SUNDAY') + '<em>BOARD</em>') + ' <span>remote</span></h1>';
+  wrap.innerHTML = '<h1>' + (UFC ? 'FIGHT<em>NIGHT</em>' : (CFB ? 'SATURDAY<em>BOARD</em>' : 'SPORTS<em>COMPANION</em>')) + ' <span>remote</span></h1>';
   if (UFC) ufLearnPhone();                  // fighter names, for reading bets
   /* The remote never runs the board, but college team names come from the
      feed: without it no bet could be read here. So it reads the scoreboard for
