@@ -17,6 +17,9 @@
         </intent>
     </queries>
 
+    <!-- Fire TV builds the home-row tile for a sideloaded app from the launch
+         activity's icon, so a square icon sits between grey bars. The activity
+         gets the 16:9 banner as its icon to fill the tile edge to edge. -->
     <application
         android:label="Sports Companion"
         android:icon="@mipmap/ic_launcher"
@@ -27,6 +30,8 @@
 
         <activity
             android:name=".MainActivity"
+            android:icon="@drawable/banner"
+            android:banner="@drawable/banner"
             android:exported="true"
             android:launchMode="singleTask"
             android:screenOrientation="landscape"
