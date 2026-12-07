@@ -1820,7 +1820,7 @@ body.ufc #bets{flex:none}
 
 /* Bump on every change. Shown on the start screen and in Settings so you can
    tell at a glance whether the browser is running the file you just uploaded. */
-var BUILD = 'build 2026-12-06zy';
+var BUILD = 'build 2026-12-07a';
 
 /* One page, two leagues. ?league=cfb (college.html forwards there) makes this
    the Saturday Board: ESPN's college feed, its own settings, bets and
@@ -6400,7 +6400,17 @@ var ALIAS = {WSH:'WAS', WAS:'WSH', LA:'LAR', JAC:'JAX'};
 function norm(s){ return String(s || '').toLowerCase().replace(/[^a-z]/g, ''); }
 /* Last name from "Josh Allen", "J.Allen" or "Amon-Ra St. Brown". Returns '' when
    there is only a single token, so a bare surname is never indexed as one. */
+/* Memoised: findPlayer asks for the surname of every box-score line, for every
+   leg, on every repaint. On the Fire TV that alone held the page for a few
+   hundred ms a second and the remote felt laggy (7 Dec). */
+var SURN = Object.create(null), SURNN = 0;
 function surnameOf(name){
+  var key = String(name || ''), v = SURN[key];
+  if (v !== undefined) return v;
+  if (++SURNN > 20000){ SURN = Object.create(null); SURNN = 1; }
+  return (SURN[key] = surnameCalc(key));
+}
+function surnameCalc(name){
   // "K. Walker III" is a Walker; generational suffixes are not surnames
   var t = String(name || '').replace(/\b(jr|sr|ii|iii|iv|v)\.?\s*$/i, '').trim();
   if (!t) return '';
@@ -8771,7 +8781,8 @@ function findPlayer(name, teamHint){
     if (box[want]) return {gid:gid, rec:box[want]};
     for (var k in box){
       var r = box[k];
-      if (last && surnameOf(r.name) && surnameOf(r.name).toLowerCase() === last.toLowerCase()){
+      var rl = last && surnameOf(r.name);
+      if (rl && rl.toLowerCase() === last.toLowerCase()){
         // "J. Allen" against "Josh Allen": the initial has to agree too
         var ini = String(name).trim().charAt(0).toLowerCase();
         if (r.name.charAt(0).toLowerCase() === ini) byLast.push({gid:gid, rec:r});

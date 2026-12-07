@@ -345,7 +345,7 @@
     for (var j = 0; j < tabs.length; j++) if (visible(tabs[j])) out.push(tabs[j]);
     return out;
   }
-  var lastOk = {id: null, t: 0}, hinted = false;
+  var lastOk = {id: null, t: 0}, hinted = false, okWait = null;
   // the board redraws its cards when one is spotlit: the cursor's card may be a
   // copy that has just left the page, so find the same game in the new cards
   function sameCard(el, list){
@@ -377,17 +377,42 @@
     if (!el){ boardNav('down'); return 'ok'; }
     setCur(el);                                  // keeps the cursor from fading mid-press
     var gid = el.getAttribute('data-g');
-    if (gid && lastOk.id === gid && now - lastOk.t < 500){
+    /* OK twice = just that game. The first OK used to spotlight straight away,
+       and on the Fire TV that redraw ran past the double-press window, so the
+       second OK read as a fresh single press and the view never opened (7 Dec).
+       Now a single OK waits a moment before it spotlights; a second OK inside
+       that wait opens the game without the redraw in between. */
+    clearTimeout(okWait);
+    /* a second press that queued up behind the spotlight's redraw runs as soon
+       as it ends: count it as the double press it was meant to be */
+    var queued = lastOk.doneAt && now - lastOk.doneAt < 300;
+    if (gid && lastOk.id === gid && (now - lastOk.t < 800 || queued)){
+      var hadSpot = lastOk.fired;
       lastOk = {id: null, t: 0};
+      if (hadSpot) el.click();                   // undo the spotlight the slow first press already made
+      var again0 = sameCard(el, boardTargets()) || document.querySelector('#live .game[data-g="' + gid + '"], #ufc .ufrow[data-g="' + gid + '"]') || el;
       var ev;
       try { ev = new MouseEvent('dblclick', {bubbles: true}); }
       catch(e){ ev = document.createEvent('MouseEvents'); ev.initEvent('dblclick', true, true); }
-      el.dispatchEvent(ev);
+      again0.dispatchEvent(ev);
+    } else if (gid && el.classList.contains('game')){
+      var mine = lastOk = {id: gid, t: now, fired: false};
+      okWait = setTimeout(function(){
+        if (lastOk !== mine) return;
+        mine.fired = true;
+        var c = document.querySelector('#live .game[data-g="' + gid + '"]') || el;
+        c.click(); mine.doneAt = Date.now(); refind(gid);
+      }, 330);
+      return 'ok';
     } else {
       lastOk = {id: gid, t: now};
       el.click();
     }
-    // the board redraws its cards (straight away now): put the cursor on the same game
+    refind(gid);
+    return 'ok';
+  }
+  // the board redraws its cards (straight away now): put the cursor on the same game
+  function refind(gid){
     var again = gid && document.querySelector('#live .game[data-g="' + gid + '"], #ufc .ufrow[data-g="' + gid + '"]');
     if (again && !panelOpen()) setCur(again);
     setTimeout(function(){
@@ -395,7 +420,6 @@
       var later = document.querySelector('#live .game[data-g="' + gid + '"], #ufc .ufrow[data-g="' + gid + '"]');
       if (later && later !== cur) setCur(later);
     }, 450);
-    return 'ok';
   }
   function sig(){
     var l = $('live'); if (!l) return '';
