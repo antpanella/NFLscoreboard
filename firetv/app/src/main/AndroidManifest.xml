@@ -18,7 +18,7 @@
     </queries>
 
     <application
-        android:label="Sunday Board"
+        android:label="Sports Companion"
         android:icon="@mipmap/ic_launcher"
         android:banner="@drawable/banner"
         android:theme="@style/Board"
