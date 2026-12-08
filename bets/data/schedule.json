@@ -1,15 +1,6 @@
 {
- "updated": "2026-12-08T02:55:02Z",
+ "updated": "2026-12-08T14:08:07Z",
  "events": [
-  {
-   "id": "0db4646c964ecdff19957373fe707546",
-   "commence": "2026-12-08T01:16:04Z",
-   "et_date": "2026-12-07",
-   "kickoff_et": "Mon 8:16 PM ET",
-   "home": "Seattle Seahawks",
-   "away": "Dallas Cowboys",
-   "game": "DAL @ SEA"
-  },
   {
    "id": "01548e41e7ba5318bb25c9bc2a32f73d",
    "commence": "2026-12-11T01:15:00Z",
@@ -117,6 +108,15 @@
    "home": "San Francisco 49ers",
    "away": "Los Angeles Rams",
    "game": "LAR @ SF"
+  },
+  {
+   "id": "f5ab9d8455daf9e2a6c4c443fe0cd19f",
+   "commence": "2026-12-13T21:25:00Z",
+   "et_date": "2026-12-13",
+   "kickoff_et": "Sun 4:25 PM ET",
+   "home": "Seattle Seahawks",
+   "away": "New York Giants",
+   "game": "NYG @ SEA"
   },
   {
    "id": "c4877c048defcb80e0ab37c0688f37f6",
