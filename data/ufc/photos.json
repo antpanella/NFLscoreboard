@@ -1,5 +1,11 @@
 {
  "fighters": {
+  "2502364": {
+   "at": "2026-12-08T02:23:31+00:00",
+   "full": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2026-10/GREEN_KING_L_10-03.png?itok=Gyyev0tB",
+   "name": "King Green",
+   "page": "https://www.ufc.com/athlete/king-green"
+  },
   "2504169": {
    "at": "2026-12-06T07:53:09+00:00",
    "full": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2026-03/OLIVEIRA_CHARLES_L_BMFMOCK.png?itok=Up-QPLgQ",
@@ -12,11 +18,23 @@
    "name": "Brandon Moreno",
    "page": "https://www.ufc.com/athlete/brandon-moreno"
   },
+  "3115931": {
+   "at": "2026-12-08T02:23:31+00:00",
+   "full": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2026-05/HILL_ANGELA_L_05-30.png?itok=CwRO3dvX",
+   "name": "Angela Hill",
+   "page": "https://www.ufc.com/athlete/angela-hill"
+  },
   "3163772": {
    "at": "2026-12-06T07:53:09+00:00",
    "full": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2026-08/PADILLA_CHRIS_L_08-22.png?itok=05VyJrky",
    "name": "Chris Padilla",
    "page": "https://www.ufc.com/athlete/chris-padilla"
+  },
+  "3894823": {
+   "at": "2026-12-08T02:23:31+00:00",
+   "full": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2026-11/GORDON_JARED_L_11-14.png?itok=KG1TeHpN",
+   "name": "Jared Gordon",
+   "page": "https://www.ufc.com/athlete/jared-gordon"
   },
   "3895544": {
    "at": "2026-12-06T07:53:09+00:00",
@@ -196,6 +214,12 @@
    "name": "Luke Riley",
    "page": "https://www.ufc.com/athlete/luke-riley"
   },
+  "5157674": {
+   "at": "2026-12-08T02:23:31+00:00",
+   "full": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2026-08/DYER_SHANELLE_L_08-22.png?itok=LZsyfDBX",
+   "name": "Shanelle Dyer",
+   "page": "https://www.ufc.com/athlete/shanelle-dyer"
+  },
   "5206516": {
    "at": "2026-12-06T07:53:09+00:00",
    "full": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2026-12/SATYBALDIEV_URAN_L_12-05.png?itok=VYg_8jnw",
@@ -285,5 +309,5 @@
    "page": "https://www.ufc.com/athlete/pavel-andrusca"
   }
  },
- "updated": "2026-12-06T07:53:09+00:00"
+ "updated": "2026-12-08T02:23:31+00:00"
 }
