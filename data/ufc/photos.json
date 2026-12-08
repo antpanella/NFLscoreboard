@@ -208,6 +208,12 @@
    "name": "Marco Tulio",
    "page": "https://www.ufc.com/athlete/marco-tulio"
   },
+  "5145575": {
+   "at": "2026-12-08T18:52:15+00:00",
+   "full": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2025-07/YANNIS_JOHN_R_08-02.png?itok=6f71jGGi",
+   "name": "John Yannis",
+   "page": "https://www.ufc.com/athlete/john-yannis"
+  },
   "5146696": {
    "at": "2026-12-06T07:53:09+00:00",
    "full": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2026-12/RILEY_LUKE_L_12-05.png?itok=fAANyVG0",
@@ -243,6 +249,12 @@
    "full": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2026-07/DULATOV_ISLAM_L_07-25.png?itok=b4r4oxs_",
    "name": "Islam Dulatov",
    "page": "https://www.ufc.com/athlete/islam-dulatov"
+  },
+  "5212854": {
+   "at": "2026-12-08T18:52:15+00:00",
+   "full": "https://ufc.com/images/styles/athlete_bio_full_body/s3/2026-10/WELLMAKER_MALCOM_L_10-10.png?itok=nYIO2kI_",
+   "name": "Malcolm Wellmaker",
+   "page": "https://www.ufc.com/athlete/malcolm-wellmaker"
   },
   "5236383": {
    "at": "2026-12-06T07:53:09+00:00",
@@ -309,5 +321,5 @@
    "page": "https://www.ufc.com/athlete/pavel-andrusca"
   }
  },
- "updated": "2026-12-08T02:23:31+00:00"
+ "updated": "2026-12-08T18:52:15+00:00"
 }
